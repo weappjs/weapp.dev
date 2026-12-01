@@ -61,7 +61,7 @@ beforeAll(async () => {
           return true;
         },
       };
-      process.exitCode = await runCli(['--lang', 'en', '--no-motion'], {
+      process.exitCode = await runCli(['--no-motion'], {
         stdin: input, stdout: output, interactive: true, color: false,
       });
     `),
@@ -80,7 +80,10 @@ function guarded(args: string[], { catalog = false, execution = false, hall = fa
     timeout: 10000,
     env: {
       ...process.env,
+      LC_ALL: 'en_US.UTF-8',
       NO_COLOR: '1',
+      WEAPP_THEME: '',
+      XDG_CONFIG_HOME: directory,
       WEAPP_TEST_ALLOW_CATALOG: catalog ? '1' : '0',
       WEAPP_TEST_ALLOW_VISUAL: hall ? '1' : '0',
       WEAPP_TEST_ALLOWED_FEATURES: JSON.stringify(hall ? ['terminal', 'session', 'catalog', 'context'] : args.includes('--help') ? [] : feature === 'doctor' ? ['doctor', 'context', 'actions', 'process'] : feature === 'create' ? ['create', 'process'] : [feature]),
@@ -94,7 +97,8 @@ describe('fresh-process command loading boundaries', () => {
     const result = guarded([], { hall: true })
     expect(result.status, result.stderr).toBe(0)
     expect(result.stdout).toContain('WORKBENCH')
-    expect(result.stdout).toContain('Create with weapp-vite')
+    expect(result.stdout).toContain('创建 weapp-vite 项目')
+    expect(result.stdout).toContain('PRISM')
   })
 
   it.each([['--help'], ['--version'], ['create', '--help'], ['play', '--help']].map(args => ({ args })))('keeps $args independent of terminal, execution and visual data', ({ args }) => {

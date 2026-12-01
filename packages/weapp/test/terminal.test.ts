@@ -11,7 +11,9 @@ import { scaffoldPlan } from '../src/commands/create/plan.js'
 import { runCreateWizard, runFx, runHub, runSnake, selectProjects } from '../src/terminal/index.js'
 import { EFFECTS, renderScene } from '../src/terminal/scenes.js'
 import { clipLine, TerminalSession } from '../src/terminal/session.js'
+import { SIXEL_PROBE } from '../src/terminal/sixel.js'
 import { createSnake, resizeSnake, tickSnake, turnSnake } from '../src/terminal/snake.js'
+import { renderStarAtlasLayers } from '../src/terminal/star-atlas-raster.js'
 import { Workbench } from '../src/terminal/workbench.js'
 
 const escape = String.fromCharCode(27)
@@ -126,7 +128,77 @@ async function waitScreen(io: TerminalFixture, title: string) {
 
 afterEach(async () => {
   vi.useRealTimers()
+  vi.unstubAllEnvs()
   await Promise.all(temporary.splice(0).map(directory => rm(directory, { recursive: true, force: true })))
+})
+
+describe('Windows Terminal image negotiation', () => {
+  function windowsTerminal() {
+    fakeClock()
+    for (const flag of ['CI', 'WEAPP_GRAPHICS', 'TMUX', 'STY', 'SSH_CLIENT', 'SSH_CONNECTION', 'SSH_TTY']) {
+      vi.stubEnv(flag, undefined)
+    }
+    vi.stubEnv('WT_SESSION', 'test-session')
+    vi.stubEnv('TERM_PROGRAM', 'Windows_Terminal')
+    vi.stubEnv('TERM', 'xterm-256color')
+    const io = terminal({ width: 120, height: 39, motion: false })
+    io.ctx.color = true
+    return io
+  }
+
+  it('upgrades the running workbench after split replies and revalidates geometry on resize', async () => {
+    const io = windowsTerminal()
+    const running = runHub(io.ctx, vi.fn())
+    await nextFrame()
+    expect(io.output.text).toContain(SIXEL_PROBE)
+    expect(io.output.frame()).toContain('UNICODE · FALLBACK')
+    expect(io.output.text).not.toContain('\u001BP0;1q')
+
+    io.input.write('\u001B[B\u001B[6;2')
+    await nextFrame()
+    expect(io.ctx.resources.workbench!.hall.selected).toBe(1)
+    expect(io.output.text).not.toContain('\u001BP0;1q')
+    io.input.write('0;10t\u001B[?62;')
+    io.input.write('4;22c')
+    await nextFrame()
+    expect(io.ctx.resources.workbench!.hall.selected).toBe(1)
+    expect(io.output.text).toContain('\u001BP0;1q')
+    expect(io.output.frame()).toContain('SIXEL')
+    expect(io.output.frame()).not.toContain('UNICODE · FALLBACK')
+
+    const beforeResize = io.output.text.length
+    io.output.columns = 100
+    io.output.emit('resize')
+    await nextFrame()
+    expect(io.output.text.slice(beforeResize)).toContain(SIXEL_PROBE)
+    expect(io.output.frame()).toContain('UNICODE · FALLBACK')
+    io.input.write('\u001B[6;14;7t\u001B[?62;4c')
+    await nextFrame()
+    expect(io.output.text.slice(beforeResize)).toContain('\u001BP0;1q')
+    io.input.write('q')
+    expect(await running).toBe(0)
+  })
+
+  it.each([
+    { reply: '', label: 'no reply' },
+    { reply: '\u001B[?62;1;22c\u001B[6;20;10t', label: 'no SIXEL support' },
+    { reply: '\u001B[?62;4c\u001B[6;0;10t', label: 'invalid geometry' },
+  ])('retains Unicode and usable keys with $label', async ({ reply }) => {
+    const io = windowsTerminal()
+    const running = runHub(io.ctx, vi.fn())
+    io.input.write(reply)
+    await vi.advanceTimersByTimeAsync(400)
+
+    // A late reply must not trigger numeric shortcuts or open the create wizard.
+    io.input.write('\u001B[6;20;10t\u001B[?62;4c\u001B[B')
+    await nextFrame()
+    expect(io.ctx.resources.workbench!.screen.type).toBe('menu')
+    expect(io.ctx.resources.workbench!.hall.selected).toBe(1)
+    expect(io.output.text).not.toContain('\u001BP0;1q')
+    expect(io.output.frame()).toContain('UNICODE · FALLBACK')
+    io.input.write('q')
+    expect(await running).toBe(0)
+  })
 })
 
 describe('terminal ownership', () => {
@@ -517,6 +589,113 @@ describe('live workbench', () => {
     await result
   })
 
+  it('keeps Kitty orbit labels moving with their stars through the stage center', () => {
+    const params = {
+      cols: 90,
+      rows: 28,
+      focus: 0,
+      nodeCount: 2,
+      palette: ['#e36fae', '#af95f3', '#6f9dea', '#92d6ea'],
+      bgHex: '#101522',
+      borderHex: '#405070',
+      paneDeepHex: '#0b101a',
+      labels: ['脚本', 'tailwind'],
+      labelHex: '#00ff00',
+    }
+    const sample = (time: number) => {
+      const atlas = renderStarAtlasLayers({ ...params, time })
+      expect(atlas.fallbackLabels).toEqual(['脚本'])
+      let sum = 0
+      let count = 0
+      const rgba = atlas.dynamicRgba
+      for (let i = 0; i < rgba.length; i += 4) {
+        if (rgba[i + 1] > 220 && rgba[i] < 30 && rgba[i + 2] < 30 && rgba[i + 3] > 100) {
+          sum += (i / 4) % atlas.pxW
+          count++
+        }
+      }
+      expect(count).toBeGreaterThan(30)
+      return { label: sum / count, star: atlas.layout.stars[1].nx * atlas.pxW }
+    }
+    const before = sample(5.38)
+    const after = sample(5.38 + 1 / 30)
+    expect(before.star).toBeLessThan(360)
+    expect(after.star).toBeGreaterThan(360)
+    expect(Math.abs((after.label - before.label) - (after.star - before.star))).toBeLessThan(1)
+  })
+
+  it('draws the padded Kitty footer after placing the full-height surface', async () => {
+    fakeClock()
+    vi.stubEnv('CI', undefined)
+    vi.stubEnv('TERM', 'xterm-ghostty')
+    vi.stubEnv('WEAPP_GRAPHICS', 'kitty')
+    const io = terminal({ width: 132, height: 41, motion: false })
+    io.ctx.color = true
+    const running = runHub(io.ctx, vi.fn())
+    try {
+      await nextFrame()
+      const update = io.output.frames().reverse().find(value => value.includes('z=-3')) ?? ''
+      const footer = `${escape}[40;1H`
+      expect(update).toContain(`${escape}[1;1H${escape}_Ga=T,f=24`)
+      expect(update.indexOf(footer)).toBeGreaterThan(update.lastIndexOf(`${escape}_G`))
+      const bottom = update.slice(update.indexOf(footer)).replace(colorPattern, '')
+      expect(bottom).toMatch(/Q\s+quit/)
+      expect(bottom).toContain(`${escape}[41;1H`)
+    }
+    finally {
+      io.key('q', 'q')
+      await running
+    }
+  })
+
+  it('uses ASCII for legacy terminal chrome and stars while keeping Chinese search usable', async () => {
+    fakeClock()
+    vi.stubEnv('WEAPP_GLYPHS', 'ascii')
+    vi.stubEnv('WEAPP_GRAPHICS', 'unicode')
+    const io = terminal({ motion: false, width: 120, height: 39 })
+    io.ctx.lang = 'zh-CN'
+    io.ctx.color = true
+    const running = runHub(io.ctx, vi.fn())
+    try {
+      await nextFrame()
+      const frame = io.output.frame()
+      expect(frame).not.toMatch(/[\u2800-\u28FF╭╮╰╯─│]/u)
+      expect(frame).toContain('ASCII FALLBACK')
+      expect(frame).toContain('探索 weapp 生态')
+      expect(frame).toMatch(/\+-+ Commands -+/)
+
+      io.key('/', '/')
+      io.key('text', 'sqlite')
+      await nextFrame()
+      expect(io.output.frame()).toContain('weapp-sqlite')
+    }
+    finally {
+      io.key('escape')
+      io.key('q', 'q')
+      await running
+    }
+  })
+
+  it('shows a compact hall search and keeps it visible for a query with no matches', async () => {
+    fakeClock()
+    const io = terminal({ motion: false, width: 78, height: 24 })
+    const running = runHub(io.ctx, vi.fn())
+    await nextFrame()
+    expect(io.output.frame()).toContain('/ Search commands or projects')
+
+    io.key('/', '/')
+    io.key('text', 'no-matching-command')
+    await nextFrame()
+    expect(io.output.frame()).toMatch(/Search: .*no-matching-command/)
+    expect(io.output.frame()).toContain('No matching results')
+
+    io.key('escape')
+    await nextFrame()
+    expect(io.output.frame()).toContain('/ Search commands or projects')
+    io.key('q', 'q')
+    expect(await running).toBe(0)
+  })
+
   it('cancels only the pending creation on Esc and ignores its late rejection', async () => {
     fakeClock()
     const io = terminal({ motion: false })
@@ -695,6 +874,46 @@ describe('live workbench', () => {
     await result
   })
 
+  it('centers the wide title and reserves footer actions when resized', async () => {
+    fakeClock()
+    const io = terminal({ motion: false, width: 120, height: 39 })
+    const result = runHub(io.ctx, vi.fn())
+    await nextFrame()
+
+    const rows = io.output.frame().split('\n')
+    const title = 'weapp · constellation-workbench · Start with a mini-app.'
+    const titleStart = rows[1].indexOf(title)
+    expect(titleStart).toBeGreaterThan(0)
+    expect(Math.abs(titleStart + title.length / 2 - (io.output.columns - 1) / 2)).toBeLessThan(2)
+    expect(rows[0].trim()).toBe('')
+    expect(rows[2].trim()).toBe('')
+    expect(rows.at(-3)?.trim()).toBe('')
+    expect(rows.at(-2)).toMatch(/T theme +· +Q quit\s*$/)
+    expect(rows.at(-1)?.trim()).toBe('')
+    const createTitle = rows.findIndex(row => row.includes('Guided official scaffold'))
+    expect(createTitle).toBeGreaterThan(0)
+    expect(rows[createTitle + 1]).not.toContain('Flow:')
+    expect(rows[createTitle + 2]).toContain('Flow:')
+
+    io.output.columns = 78
+    io.output.rows = 24
+    io.output.emit('resize')
+    await nextFrame()
+    expect(io.output.frame().split('\n')[io.output.rows - 1]).toMatch(/T theme +· +Q quit\s*$/)
+
+    io.output.columns = 216
+    io.output.rows = 68
+    io.output.emit('resize')
+    await nextFrame()
+    const fullScreen = io.output.frame().split('\n')
+    expect(fullScreen[3].lastIndexOf('╮')).toBeGreaterThan(210)
+    expect(fullScreen[io.output.rows - 4]).toMatch(/╰─+╯ ╰─+╯/)
+    expect(fullScreen[io.output.rows - 2].lastIndexOf('Q quit')).toBeGreaterThan(200)
+
+    io.key('q', 'q')
+    await result
+  })
+
   it('shares one alternate screen across hall, project details, and a nested wizard', async () => {
     fakeClock()
     const io = terminal({ motion: false })
@@ -796,6 +1015,24 @@ describe('live workbench', () => {
     expect(await filtered).toBe(io.ctx.catalog![6])
   })
 
+  it('shows project search only for a scope with searchable projects', async () => {
+    fakeClock()
+    const io = terminal({ motion: false })
+    const project = io.ctx.catalog![6]
+    const result = selectProjects(io.ctx, [project])
+    await nextFrame()
+    expect(io.output.frame()).toContain('No projects available')
+    expect(io.output.frame()).not.toContain('Search:')
+    io.key('x', 'x')
+
+    io.key('tab')
+    await nextFrame()
+    expect(io.output.frame()).toMatch(/Search:\s/)
+    expect(io.output.frame()).toContain('vue-mini')
+    io.key('return')
+    expect(await result).toBe(project)
+  })
+
   it('shows the beta SQLite installation while retaining its project slug', async () => {
     fakeClock()
     const io = terminal({ motion: false, width: 140, height: 30 })
@@ -803,10 +1040,35 @@ describe('live workbench', () => {
     const result = selectProjects(io.ctx, [sqlite], { all: true, filtered: true })
     await nextFrame()
     expect(io.output.frame()).toContain('weapp-sqlite')
-    expect(io.output.frame()).toContain('Status: beta')
+    expect(io.output.frame()).toMatch(/weapp-sqlite +beta/)
     expect(io.output.frame()).toContain('pnpm add @weapp-sqlite/weapp-vite')
     io.key('return')
     expect(await result).toBe(sqlite)
+  })
+
+  it.each([
+    { width: 120, height: 39, summaryGap: 2 },
+    { width: 88, height: 24, summaryGap: 1 },
+  ])('fits project details at $width × $height with space between sections when available', async ({ width, height, summaryGap }) => {
+    fakeClock()
+    const io = terminal({ motion: false, width, height })
+    const project = io.ctx.catalog![0]
+    const result = selectProjects(io.ctx, [project], { filtered: true })
+    await nextFrame()
+
+    const rows = io.output.frame().split('\n')
+    const header = rows.findIndex(row => row.includes('weapp info'))
+    expect(header).toBeGreaterThan(0)
+    const details = rows.slice(header)
+    const tagline = details.findIndex(row => row.includes('Build with weapp-vite'))
+    expect(tagline).toBeGreaterThan(0)
+    expect(details[tagline + summaryGap]).toContain('Fast builds · Component tooling')
+    expect(details[tagline + 2 * summaryGap]).toMatch(/Best for +Mini-app developers/)
+    expect(details[tagline + 2 * summaryGap + 1]).toMatch(/Docs +https:\/\/example\.com\//)
+    expect(details.join('\n')).toContain('$ npm create weapp')
+
+    io.key('return')
+    expect(await result).toBe(project)
   })
 
   it('withholds a planned fixture command independently of SQLite maturity', async () => {

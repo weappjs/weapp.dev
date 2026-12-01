@@ -6,6 +6,7 @@ import type { CreateWizardHooks } from './commands/create/plan.js'
 import type { LabHandle } from './lab.js'
 import type { ProjectActionOptions } from './project/actions.js'
 import type { discoverProject, PackageManagerName } from './project/context.js'
+import type { ThemeName } from './terminal/theme.js'
 import type { Workbench } from './terminal/workbench.js'
 
 export type Language = 'zh-CN' | 'en'
@@ -44,6 +45,7 @@ export interface CliOutput extends Partial<Pick<EventEmitter, 'on' | 'once' | 'r
 
 export interface CliOptions {
   lang?: Language
+  theme?: ThemeName
   noColor?: boolean
   noMotion?: boolean
   help?: boolean
@@ -70,6 +72,7 @@ export interface CliContext {
   stdout: CliOutput
   stderr: CliOutput
   lang: Language
+  theme?: ThemeName
   color: boolean
   motion: boolean
   interactive: boolean

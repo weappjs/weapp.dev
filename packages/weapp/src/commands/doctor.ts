@@ -13,6 +13,7 @@ import validRange from 'semver/ranges/valid.js'
 import { installedPackageManagerVersion } from '../project/actions.js'
 import { discoverProject, projectFileExists, readProjectJson } from '../project/context.js'
 import { sanitize, t, write, writeError } from '../shared.js'
+import { fg, getTheme, paneFooter, paneHeader, pill } from '../terminal/theme.js'
 
 const FRAMEWORK_DOCS: Readonly<Record<string, string>> = {
   'weapp-vite': 'https://vite.weapp.dev/',
@@ -255,6 +256,45 @@ export async function runDoctor(ctx: CliContext, args: string[], options: CliOpt
     const report = await diagnose(args[0], ctx)
     if (options.json) {
       write(ctx, JSON.stringify(report, null, 2))
+    }
+    else if (ctx.color) {
+      const theme = getTheme(ctx.theme)
+      const cardWidth = Math.max(56, Math.min(84, (ctx.stdout.columns || 80) - 2))
+      const counts = { ok: 0, warning: 0, error: 0, info: 0 }
+      for (const check of report.checks) {
+        counts[check.severity] += 1
+      }
+      const summary = `${counts.ok} ok · ${counts.warning} warn · ${counts.error} err`
+      write(ctx, paneHeader('WEAPP / DOCTOR', `${summary} · ${theme.label}`, cardWidth, true, theme, true))
+      write(ctx, `${fg(theme.borderFocus, '│', true)} ${fg(theme.muted, t(ctx, '检查目录', 'Checking'), true)}  ${fg(theme.text, sanitize(report.requestedDirectory), true, true)}`)
+      if (report.projectRoot !== report.requestedDirectory) {
+        write(ctx, `${fg(theme.borderFocus, '│', true)} ${fg(theme.muted, t(ctx, '项目根目', 'Root'), true)}  ${fg(theme.accent3, sanitize(report.projectRoot), true)}`)
+      }
+      const marks = {
+        ok: fg(theme.ok, '✓', true, true),
+        warning: fg(theme.warn, '!', true, true),
+        error: fg(theme.err, '×', true, true),
+        info: fg(theme.accent3, '·', true, true),
+      }
+      const severityColor = {
+        ok: theme.text,
+        warning: theme.warn,
+        error: theme.err,
+        info: theme.body,
+      }
+      report.checks.forEach((check, index) => {
+        const branch = index === report.checks.length - 1 ? '└─' : '├─'
+        write(ctx, `${fg(theme.borderFocus, '│', true)} ${fg(theme.border, branch, true)} ${marks[check.severity]} ${fg(severityColor[check.severity], sanitize(check.message), true, check.severity === 'error')}`)
+        if (check.advice) {
+          const cont = index === report.checks.length - 1 ? '  ' : '│ '
+          write(ctx, `${fg(theme.borderFocus, '│', true)} ${fg(theme.border, `${cont} └`, true)} ${fg(theme.muted, sanitize(check.advice), true)}`)
+        }
+      })
+      const statusBadge = report.ok
+        ? pill(theme.ok, theme.pillBg, ` ✓ ${t(ctx, '检查完成', 'CHECKS PASSED')} `, true, true)
+        : pill(theme.err, theme.pillBg, ` × ${t(ctx, '发现需要处理的错误', 'ERRORS NEED ATTENTION')} `, true, true)
+      write(ctx, `${fg(theme.borderFocus, '│', true)} ${statusBadge}`)
+      write(ctx, paneFooter(cardWidth, true, theme, true))
     }
     else {
       write(ctx, `${t(ctx, '检查目录', 'Checking')}: ${sanitize(report.requestedDirectory)}`)

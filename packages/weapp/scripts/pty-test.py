@@ -17,6 +17,21 @@ ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / '.cache' / 'qa'
 EVIDENCE.mkdir(parents=True, exist_ok=True)
 METRICS = {}
+HALL_CREATE = b'Create with weapp-vite'
+HALL_PROJECT_STATUS = b'Current project status'
+HALL_READY = re.compile(rb'\x1b\[\d+;1H[^\x1b\r\n]*\bEnter\b[^\x1b\r\n]*\bQ\b[^\x1b\r\n]*\x1b\[K')
+CREATE_DIRECTORY = b'Enter continue'
+CREATE_TEMPLATE = b'Enter summary'
+CREATE_SUMMARY = b'Enter create'
+ECOSYSTEM = b'Ecosystem Galaxy'
+
+
+def marker_end(output, trigger, start=0):
+    if isinstance(trigger, re.Pattern):
+        match = trigger.search(output, start)
+        return match.end() if match else -1
+    position = output.find(trigger, start)
+    return position + len(trigger) if position >= 0 else -1
 
 
 def exercise(name, args, events, width=90, height=28, expected=0, command=None, require_events=False, cwd=None):
@@ -43,11 +58,12 @@ def exercise(name, args, events, width=90, height=28, expected=0, command=None, 
             output = b''.join(chunks)
             while sent < len(events):
                 trigger, action = events[sent]
-                position = output.find(trigger, event_cursor) if isinstance(trigger, bytes) else -1
-                ready = position >= 0 if isinstance(trigger, bytes) else elapsed - last_event_time >= trigger
+                timed = isinstance(trigger, (int, float))
+                position = marker_end(output, trigger, event_cursor) if not timed else -1
+                ready = elapsed - last_event_time >= trigger if timed else position >= 0
                 if not ready:
                     break
-                event_cursor = position + len(trigger) if isinstance(trigger, bytes) else len(output)
+                event_cursor = len(output) if timed else position
                 last_event_time = elapsed
                 if isinstance(action, signal.Signals):
                     child.send_signal(action)
@@ -60,7 +76,7 @@ def exercise(name, args, events, width=90, height=28, expected=0, command=None, 
             if select.select([master], [], [], .03)[0]:
                 chunks.append(os.read(master, 65536))
                 visible = b''.join(chunks)
-                if first_actionable is None and (not args or args == ['--no-motion']) and all(marker in visible for marker in [b'WORKBENCH', b'Create with weapp-vite']) and (b'Enter / C' in visible or b'Enter open / C' in visible):
+                if first_actionable is None and (not args or args == ['--no-motion']) and HALL_CREATE in visible and HALL_READY.search(visible):
                     first_actionable = round((time.monotonic() - start) * 1000, 2)
         if child.poll() is None:
             (EVIDENCE / f'terminal-{name}.txt').write_bytes(b''.join(chunks))
@@ -107,34 +123,34 @@ def save_frame(output, name, title=None):
 
 
 results = {}
-opening = exercise('opening', [], [(b'Enter / C', b'\r'), (b'NEW PROJECT DIRECTORY', b'\x1b'), (b'WORKBENCH', b'q')])
+opening = exercise('opening', [], [(HALL_READY, b'\r'), (CREATE_DIRECTORY, b'\x1b'), (b'WORKBENCH', b'q')])
 single_screen(opening, 'opening')
 assert b'WORKBENCH' in opening and b'Create with weapp-vite' in opening
-assert b'NEW PROJECT DIRECTORY' in opening and b'Press any key' not in opening
+assert CREATE_DIRECTORY in opening and b'Press any key' not in opening
 results['first-enter-without-opening-gate'] = len(opening)
 for label, width, height in [('wide', 120, 30), ('normal', 80, 24), ('narrow', 44, 18)]:
-    hall = exercise(f'hall-{label}', [], [(b'Enter / C', b'q')], width=width, height=height)
+    hall = exercise(f'hall-{label}', [], [(HALL_READY, b'q')], width=width, height=height)
     single_screen(hall, f'hall-{label}')
     assert b'Create with weapp-vite' in hall and b'Press any key' not in hall
     save_frame(hall, f'hall-{label}')
     results[f'actionable-{label}'] = len(hall)
-shortcut = exercise('hall-shortcut', [], [(b'WORKBENCH', b'c'), (b'NEW PROJECT DIRECTORY', b'\x1b'), (b'WORKBENCH', b'q')])
-assert b'NEW PROJECT DIRECTORY' in shortcut
+shortcut = exercise('hall-shortcut', [], [(HALL_READY, b'c'), (CREATE_DIRECTORY, b'\x1b'), (b'WORKBENCH', b'q')])
+assert CREATE_DIRECTORY in shortcut
 results['hall-c-shortcut'] = len(shortcut)
-idle = exercise('idle', [], [(b'Enter / C', b'x'), (.7, b'q')], width=120, height=30)
+idle = exercise('idle', [], [(HALL_READY, b'x'), (.7, b'q')], width=120, height=30)
 scene_rows = [row for row in re.findall(rb'\x1b\[\d+;1H(.*?)\x1b\[K', idle) if re.search(rb'[\xe2][\xa0-\xa3]', row)]
 assert len(set(scene_rows)) > 5, 'idle: the live workbench did not animate'
 results['idle-workbench'] = len(idle)
-more = exercise('more', ['--no-motion'], [(b'Enter / C', b'\x1b[A\r'), (b'MORE TOOLS', b'q'), (b'WORKBENCH', b'q')])
+more = exercise('more', ['--no-motion'], [(HALL_READY, b'\x1b[A\r'), (b'MORE TOOLS', b'q'), (b'WORKBENCH', b'q')])
 assert b'MORE TOOLS' in more and b'Generate a QR code' in more
 assert b'snake' not in more.lower() and b'game' not in more.lower(), 'more: hidden games leaked into navigation'
 single_screen(more, 'more')
 results['hidden-game-navigation'] = len(more)
-browse = exercise('browse', ['--no-motion'], [(b'Enter / C', b'\x1b[B\r'), (b'ECOSYSTEM', b'\r'), (b'Capabilities', b'\x1b'), (b'ECOSYSTEM', b'\x1b'), (b'WORKBENCH', b'q')])
+browse = exercise('browse', ['--no-motion'], [(HALL_READY, b'\x1b[B\r'), (ECOSYSTEM, b'\r'), (b'Capabilities', b'\x1b'), (ECOSYSTEM, b'\x1b'), (b'WORKBENCH', b'q')])
 assert b'Capabilities' in browse and b'Vite' in browse
 single_screen(browse, 'browse')
 results['same-screen-project-detail'] = len(browse)
-hall_interrupt = exercise('hall-fx-interrupt', ['--no-motion'], [(b'Enter / C', b'\x1b[A\r'), (b'MORE TOOLS', b'\x1b[A\r'), (b'LOGO', b'\x03')], expected=130)
+hall_interrupt = exercise('hall-fx-interrupt', ['--no-motion'], [(HALL_READY, b'\x1b[A\r'), (b'MORE TOOLS', b'\x1b[A\r'), (b'LOGO', b'\x03')], expected=130)
 assert b'LOGO' in hall_interrupt, 'hall-fx-interrupt: effect was not opened'
 results['hall-effect-global-interrupt'] = len(hall_interrupt)
 results['effects-controls-resize'] = len(exercise('effects', ['fx', 'logo'], [(b'LIVE', b' '), (b'PAUSED', b'r'), (.1, b'\x1b[C'), (.15, (30, 12)), (.15, (100, 30)), (.2, b'q')]))
@@ -148,24 +164,24 @@ with tempfile.TemporaryDirectory(prefix='weapp-pty-') as temporary:
     parent = Path(temporary)
     target = parent / 'my-app'
     for label, events in [
-        ('loading', [(b'Enter / C', b'\r\x1b'), (.6, b'q')]),
+        ('loading', [(HALL_READY, b'\r\x1b'), (.6, b'q')]),
     ]:
         rapid = exercise(f'rapid-cancel-{label}', ['--no-motion'], events, require_events=True)
         single_screen(rapid, f'rapid-cancel-{label}')
         assert not target.exists()
         results[f'rapid-create-cancel-{label}'] = len(rapid)
-    cancelled = exercise('wizard-cancel', ['create', '--no-motion'], [(b'NEW PROJECT DIRECTORY', str(target).encode() + b'\r'), (b'CHOOSE A TEMPLATE', b'\x1b'), (b'NEW PROJECT DIRECTORY', b'\x1b')])
-    assert b'CHOOSE A TEMPLATE' in cancelled
+    cancelled = exercise('wizard-cancel', ['create', '--no-motion'], [(CREATE_DIRECTORY, str(target).encode() + b'\r'), (CREATE_TEMPLATE, b'\x1b'), (CREATE_DIRECTORY, b'\x1b')])
+    assert CREATE_TEMPLATE in cancelled
     assert not target.exists(), 'wizard-cancel: a cancelled wizard created a directory'
     single_screen(cancelled, 'wizard-cancel')
     results['wizard-cancel'] = len(cancelled)
-    preview = exercise('wizard-preview', ['create', '--dry-run', '--no-motion'], [(b'NEW PROJECT DIRECTORY', str(target).encode() + b'\r'), (b'CHOOSE A TEMPLATE', b'\r'), (b'READY TO CREATE', b'\r')])
-    assert b'create-weapp-vite@latest' in preview and b'Working directory' in preview
+    preview = exercise('wizard-preview', ['create', '--dry-run', '--no-motion'], [(CREATE_DIRECTORY, str(target).encode() + b'\r'), (CREATE_TEMPLATE, b'\r'), (CREATE_SUMMARY, b'\r')])
+    assert b'create-weapp-vite@latest' in preview and b'Directory:' in preview
     assert not target.exists(), 'wizard-preview: a dry run created a directory'
     single_screen(preview, 'wizard-preview')
     results['wizard-summary-preview'] = len(preview)
     for label, width, height in [('wide', 120, 30), ('normal', 80, 24), ('narrow', 44, 18)]:
-        constellation = exercise(f'wizard-{label}', ['create', '--dry-run', '--no-motion'], [(b'NEW PROJECT DIRECTORY', str(target).encode() + b'\r'), (b'CHOOSE A TEMPLATE', b'\x1b[B\x1b[B\r'), (b'READY TO CREATE', b'\x1b')], width=width, height=height)
+        constellation = exercise(f'wizard-{label}', ['create', '--dry-run', '--no-motion'], [(CREATE_DIRECTORY, str(target).encode() + b'\r'), (CREATE_TEMPLATE, b'\x1b[B\x1b[B\r'), (CREATE_SUMMARY, b'\x1b')], width=width, height=height)
         assert b'Template: react' in constellation and b'Enter create' in constellation
         assert not target.exists()
         save_frame(constellation, f'wizard-{label}', title='READY TO CREATE')
@@ -177,8 +193,8 @@ with tempfile.TemporaryDirectory(prefix='weapp-pty-') as temporary:
     action_script = project / 'action.cjs'
     action_script.write_text("console.log('PROJECT_SCRIPT_COMPLETED')\n")
     action_events = [
-        (b'Enter open / C', b'\r'),
-        (b'CURRENT PROJECT', b'\x1b'),
+        (HALL_PROJECT_STATUS, b'\r'),
+        (b'Tab overview', b'\x1b'),
         (b'WORKBENCH', b'\x1b[B\x1b[B\x1b[B\r'),
         (b'PROJECT SCRIPTS', b'\r'),
         (b'CONFIRM PROJECT ACTION', b'\r'),
@@ -241,13 +257,13 @@ const code = await runCli(process.argv.slice(2), {{
 }})
 process.exitCode = code
 """)
-    rapid = exercise('rapid-cancel-directory', ['--no-motion'], [(b'Enter / C', b'\r'), (b'NEW PROJECT DIRECTORY', str(target).encode() + b'\r\x1b'), (.6, b'q')], command=['node', str(harness)], require_events=True)
+    rapid = exercise('rapid-cancel-directory', ['--no-motion'], [(HALL_READY, b'\r'), (CREATE_DIRECTORY, str(target).encode() + b'\r\x1b'), (.6, b'q')], command=['node', str(harness)], require_events=True)
     single_screen(rapid, 'rapid-cancel-directory')
     assert not target.exists()
     results['rapid-create-cancel-directory'] = len(rapid)
     for label, width, height in [('wide', 120, 30), ('normal', 80, 24), ('narrow', 44, 18)]:
         created = parent / f'created-{label}'
-        inherited = exercise(f'upstream-input-{label}', ['--no-motion'], [(b'Enter / C', b'\r'), (b'NEW PROJECT DIRECTORY', str(created).encode() + b'\r'), (b'CHOOSE A TEMPLATE', b'\r'), (b'READY TO CREATE', b'\r'), (b'UPSTREAM_READY', b'accepted\r'), (b'Project created', b'\rq')], width=width, height=height, command=['node', str(harness)])
+        inherited = exercise(f'upstream-input-{label}', ['--no-motion'], [(HALL_READY, b'\r'), (CREATE_DIRECTORY, str(created).encode() + b'\r'), (CREATE_TEMPLATE, b'\r'), (CREATE_SUMMARY, b'\r'), (b'UPSTREAM_READY', b'accepted\r'), (b'Project created', b'\rq')], width=width, height=height, command=['node', str(harness)])
         assert b'PARENT_INPUT raw=false flowing=false listeners=0' in inherited, 'upstream-input: parent still owns the terminal'
         assert b'UPSTREAM_MODE raw=false' in inherited and b'UPSTREAM_READ=accepted' in inherited, 'upstream-input: upstream missed input'
         assert b'Project created' in inherited and b'WORKBENCH' in inherited

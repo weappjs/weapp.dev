@@ -26,11 +26,6 @@ export async function safeWrite(path: string, content: string, force = false): P
   await writeFile(path, content, { encoding: 'utf8', flag: force ? 'w' : 'wx' })
 }
 
-export function detectLanguage(env: NodeJS.ProcessEnv = process.env): Language {
-  const locale = env.LC_ALL || env.LC_MESSAGES || env.LANG || ''
-  return /^en(?:[_\-.]|$)/i.test(locale) ? 'en' : 'zh-CN'
-}
-
 export function requestedLanguage(argv: string[], fallback: Language): Language {
   let lang = fallback
   for (let index = 0; index < argv.length && argv[index] !== '--'; index += 1) {
@@ -56,6 +51,7 @@ export function errorMessage(ctx: Pick<CliContext, 'lang'>, message: string): st
     [/^Unknown ecosystem: (.*)\. Choose (.*)$/, '未知生态: $1。可选: $2'],
     [/^Unknown status: (.*)\. Choose (.*)$/, '未知状态: $1。可选: $2'],
     [/^--lang must be zh-CN or en$/, '--lang 须为 zh-CN 或 en'],
+    [/^--theme must be prism, aurora, amber, or paper$/, '--theme 须为 prism、aurora、amber 或 paper'],
     [/^--seed must be an integer between 0 and 4294967295$/, '--seed 须为 0 到 4294967295 之间的整数'],
     [/^--duration must be between 0 and 86400 seconds$/, '--duration 须大于 0 且不超过 86400 秒'],
     [/^--version cannot be combined with a command$/, '--version 不能与子命令同时使用'],

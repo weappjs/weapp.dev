@@ -7,6 +7,7 @@ import { t, write, writeError } from '../shared.js'
 import { EFFECTS, renderScene } from './scenes.js'
 import { TerminalSession } from './session.js'
 import { createSnake, resizeSnake, snakeLines, tickSnake, turnSnake } from './snake.js'
+import { getTheme } from './theme.js'
 import { createWizard, selectProject, Workbench } from './workbench.js'
 
 export { renderScene } from './scenes.js'
@@ -30,7 +31,8 @@ export async function runFx(ctx: CliContext, args: string[] = [], options: CliOp
     return 1
   }
   const seed = options.seed ?? 'weapp'
-  const scene = (width: number, height: number, time: number) => renderScene(EFFECTS[effectIndex], { width, height, time, seed, logo: ctx.logo, catalog: ctx.catalog, color: ctx.color })
+  const theme = getTheme(ctx.theme)
+  const scene = (width: number, height: number, time: number) => renderScene(EFFECTS[effectIndex], { width, height, time, seed, logo: ctx.logo, catalog: ctx.catalog, color: ctx.color, palette: theme.palette })
   if (!ctx.interactive) {
     write(ctx, `weapp fx ${EFFECTS[effectIndex]}\n${scene(Math.min(79, (ctx.stdout.columns || 80) - 1), 16, 2.8).join('\n')}`)
     return 0

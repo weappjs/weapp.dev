@@ -1,7 +1,7 @@
 import type { CliContext, CliOptions } from './types.js'
 import { t } from './shared.js'
 
-const globalOptions = ['lang', 'noColor', 'noMotion', 'help', 'version']
+const globalOptions = ['lang', 'theme', 'noColor', 'noMotion', 'help', 'version']
 export type CommandName = 'fx' | 'play' | 'lab' | 'projects' | 'info' | 'docs' | 'repo' | 'create' | 'doctor' | 'qr' | 'palette'
 interface CommandDefinition { usage: string, min: number, max: number, options: string[], hidden?: boolean, zh: string, en: string }
 export const commands: Record<CommandName, CommandDefinition> = {
@@ -18,7 +18,7 @@ export const commands: Record<CommandName, CommandDefinition> = {
   palette: { usage: 'palette <hex> [--format css] [--json] [--output file] [--force]', min: 1, max: 1, options: ['format', 'json', 'output', 'force'], zh: '生成五阶配色与文字对比度', en: 'Generate five shades and text contrast' },
 }
 
-const values = new Set(['lang', 'seed', 'duration', 'ecosystem', 'status', 'template', 'packageManager', 'output', 'format'])
+const values = new Set(['lang', 'theme', 'seed', 'duration', 'ecosystem', 'status', 'template', 'packageManager', 'output', 'format'])
 const known = new Set([...globalOptions, ...Object.values(commands).flatMap(command => command.options)])
 const camel = (value: string): string => value.replace(/-([a-z])/g, (_: string, letter: string) => letter.toUpperCase())
 
@@ -75,6 +75,9 @@ export function parseArgs(argv: string[]): { command?: CommandName, args: string
   if (options.lang && !['zh-CN', 'en'].includes(String(options.lang))) {
     throw new Error('--lang must be zh-CN or en')
   }
+  if (options.theme !== undefined && !['prism', 'aurora', 'amber', 'paper'].includes(String(options.theme))) {
+    throw new Error('--theme must be prism, aurora, amber, or paper')
+  }
   if (options.packageManager !== undefined && !['npm', 'pnpm', 'yarn', 'bun'].includes(String(options.packageManager))) {
     throw new Error('--package-manager must be npm, pnpm, yarn, or bun')
   }
@@ -112,5 +115,5 @@ export function renderHelp(ctx: Pick<CliContext, 'lang'>, command?: CommandName)
   const usage = command
     ? [`  npx weapp ${commands[command].usage}`, `  ${t(ctx, commands[command].zh, commands[command].en)}`]
     : Object.values(commands).filter(entry => !entry.hidden).flatMap(entry => [`  npx weapp ${entry.usage}`, `    ${t(ctx, entry.zh, entry.en)}`])
-  return [intro, '', ...links, '', 'Usage:', ...(command ? [] : [`  npx weapp — ${t(ctx, '动态工作台，识别当前项目；无项目时优先创建', 'animated workbench, detecting your project or offering creation')}`]), ...usage, ...(command === 'create' ? ['', t(ctx, '交互终端：目录 → 模板 → 创建摘要；默认模板 default。其他路线须明确指定。', 'Interactive terminal: directory → template → summary; default template: default. Specify other routes explicitly.'), t(ctx, '非交互环境必须提供路线与目录。--install 明确安装依赖；默认仅创建。--package-manager 选择包管理器，不能覆盖声明冲突。--dry-run 始终离线且不安装。', 'Provide a route and directory in non-interactive environments. --install explicitly installs dependencies; creation alone is the default. --package-manager selects a manager without overriding declarations. --dry-run stays offline and never installs.')] : []), '', '--lang zh-CN|en  --no-color  --no-motion  --help  --version', '', t(ctx, '方向键 / Enter 选择 · Tab 切换生态 · 空格暂停 · Esc 返回 · q 退出', 'Arrow keys / Enter select · Tab switch ecosystems · Space pause · Esc back · q quit')].join('\n')
+  return [intro, '', ...links, '', 'Usage:', ...(command ? [] : [`  npx weapp — ${t(ctx, '动态工作台，识别当前项目；无项目时优先创建', 'animated workbench, detecting your project or offering creation')}`]), ...usage, ...(command === 'create' ? ['', t(ctx, '交互终端：目录 → 模板 → 创建摘要；默认模板 default。其他路线须明确指定。', 'Interactive terminal: directory → template → summary; default template: default. Specify other routes explicitly.'), t(ctx, '非交互环境必须提供路线与目录。--install 明确安装依赖；默认仅创建。--package-manager 选择包管理器，不能覆盖声明冲突。--dry-run 始终离线且不安装。', 'Provide a route and directory in non-interactive environments. --install explicitly installs dependencies; creation alone is the default. --package-manager selects a manager without overriding declarations. --dry-run stays offline and never installs.')] : []), '', '--lang zh-CN|en  --theme prism|aurora|amber|paper  --no-color  --no-motion  --help  --version', '', t(ctx, '方向键 / Enter 选择 · Tab 切换生态 · T 切换主题 · 空格暂停 · Esc 返回 · q 退出', 'Arrow keys / Enter select · Tab switch ecosystems · T theme · Space pause · Esc back · q quit')].join('\n')
 }

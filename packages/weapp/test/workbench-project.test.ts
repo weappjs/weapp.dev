@@ -197,3 +197,64 @@ it('keeps dry-run offline even with --install and reports failed installation se
   expect(text()).toContain('Project created; installation did not finish')
   expect(await readFile(path.join(root, 'app/package.json'), 'utf8')).toContain('weapp-vite')
 })
+
+it('opens the redesigned interactive Project Hub for project-status with script filtering, overview tab, and confirm-first execution', async () => {
+  const root = await fixture({
+    name: '@weapp-container/website',
+    packageManager: 'pnpm@10.15.1',
+    scripts: {
+      dev: 'astro dev --host 127.0.0.1 --port 4325',
+      build: 'astro build && node tools/verify-site.mjs',
+      test: 'node --test tests/*.test.mjs',
+    },
+    dependencies: { astro: '^5.0.0' },
+  })
+  const { ctx } = context()
+  ctx.interactive = true
+  const spawn = vi.fn()
+  ctx.projectOperations = { spawn, packageManagerVersion: async () => '10.15.1' }
+  const workbench = new Workbench(ctx)
+  await workbench.discoverCurrentProject(root)
+  expect(workbench.hall.entries[0].value).toBe('project-status')
+
+  await press(workbench, 'return')
+  expect(workbench.screen.type).toBe('project')
+  expect(workbench.frame().join('\n')).toContain('Project Hub')
+  expect(workbench.frame().join('\n')).toContain('astro dev')
+  expect(workbench.frame().join('\n')).toContain('Filter:')
+
+  // Filter scripts with / and run selected script via confirm-first summary
+  workbench.key('/', { name: '/' }, () => {})
+  workbench.key('b', { name: 'b' }, () => {})
+  workbench.key('u', { name: 'u' }, () => {})
+  workbench.key('i', { name: 'i' }, () => {})
+  expect(workbench.frame().join('\n')).toContain('astro build')
+  const running = workbench.key('', { name: 'return' }, () => {})
+  await vi.waitFor(() => expect(workbench.screen.title).toBe('CONFIRM PROJECT ACTION'))
+  expect(workbench.frame().join('\n')).toContain('verify-site.mjs')
+  expect(spawn).not.toHaveBeenCalled()
+  await press(workbench, 'escape')
+  await running
+  expect(workbench.screen.type).toBe('project')
+
+  // Tab toggles cleanly to Overview showing project root and manager
+  await press(workbench, 'tab')
+  expect(workbench.screen.type === 'project' && workbench.screen.tab).toBe('overview')
+  expect(workbench.frame().join('\n')).toContain('pnpm@10.15.1')
+  expect(workbench.frame().join('\n')).not.toContain('Filter:')
+})
+
+it('does not offer script search on a project with no runnable scripts', async () => {
+  const root = await fixture({ name: 'no-scripts' })
+  const { ctx } = context()
+  ctx.interactive = true
+  const workbench = new Workbench(ctx)
+  await workbench.discoverCurrentProject(root)
+  await press(workbench, 'return')
+  await press(workbench, 'tab')
+  expect(workbench.screen.type === 'project' && workbench.screen.tab).toBe('scripts')
+  expect(workbench.frame().join('\n')).toContain('No runnable scripts')
+  expect(workbench.frame().join('\n')).not.toContain('Filter:')
+  workbench.key('/', { name: '/' }, () => {})
+  expect(workbench.screen.type === 'project' && workbench.screen.searchFocused).toBe(false)
+})
