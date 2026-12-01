@@ -14,6 +14,7 @@ import { clipLine, TerminalSession } from '../src/terminal/session.js'
 import { SIXEL_PROBE } from '../src/terminal/sixel.js'
 import { createSnake, resizeSnake, tickSnake, turnSnake } from '../src/terminal/snake.js'
 import { renderStarAtlasLayers } from '../src/terminal/star-atlas-raster.js'
+import { getTheme, hexToRgb } from '../src/terminal/theme.js'
 import { Workbench } from '../src/terminal/workbench.js'
 
 const escape = String.fromCharCode(27)
@@ -641,6 +642,36 @@ describe('live workbench', () => {
       const bottom = update.slice(update.indexOf(footer)).replace(colorPattern, '')
       expect(bottom).toMatch(/Q\s+quit/)
       expect(bottom).toContain(`${escape}[41;1H`)
+    }
+    finally {
+      io.key('q', 'q')
+      await running
+    }
+  })
+
+  it.each(['prism', 'paper'] as const)('keeps the iTerm2 logo in the animated %s text frame', async (theme) => {
+    fakeClock()
+    for (const name of ['CI', 'TMUX', 'STY', 'WT_SESSION', 'GHOSTTY_RESOURCES_DIR', 'KITTY_WINDOW_ID', 'WEZTERM_EXECUTABLE', 'KONSOLE_VERSION']) {
+      vi.stubEnv(name, undefined)
+    }
+    vi.stubEnv('TERM_PROGRAM', 'iTerm.app')
+    vi.stubEnv('TERM', 'xterm-256color')
+    vi.stubEnv('WEAPP_GRAPHICS', undefined)
+    vi.stubEnv('WEAPP_GLYPHS', 'unicode')
+    const io = terminal({ width: 132, height: 41 })
+    io.ctx.color = true
+    io.ctx.theme = theme
+    const running = runHub(io.ctx, vi.fn())
+    try {
+      await nextFrame()
+      const first = io.output.frame()
+      expect(first).toContain('ANSI · LOGO')
+      expect(first).toContain('WEAPP-VITE')
+      const bg = hexToRgb(getTheme(theme).bg).join(';')
+      expect(io.output.text).toMatch(new RegExp(`${escape}\\[38;2;\\d+;\\d+;\\d+;48;2;${bg}m[▀▄]`, 'u'))
+      await vi.advanceTimersByTimeAsync(500)
+      expect(io.output.frame()).not.toBe(first)
+      expect(io.output.text).not.toContain(`${escape}]1337;File=`)
     }
     finally {
       io.key('q', 'q')
