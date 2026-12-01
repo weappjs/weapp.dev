@@ -343,28 +343,6 @@ function random(seed = 0x57454150) {
     return ((n ^ (n >>> 14)) >>> 0) / 4294967296
   }
 }
-function localize() {
-  text = copy[lang]
-  document.documentElement.lang = lang
-  document.title = lang === 'en' ? 'weapp · Visual lab' : 'weapp · 视觉实验室'
-  document.querySelectorAll<HTMLElement>('[data-copy]').forEach((node) => {
-    const key = node.dataset.copy
-    if (key && key in text) {
-      node.textContent = text[key as keyof typeof text]
-    }
-  })
-  $('.brand').setAttribute('aria-label', document.title)
-  $('.scene-switch').setAttribute('aria-label', text.scene)
-  $('.stage').setAttribute('aria-label', text.canvas)
-  $('.toolbar').setAttribute(
-    'aria-label',
-    lang === 'en' ? 'Scene controls' : '场景控制',
-  )
-  canvas.setAttribute('aria-label', text.canvas)
-  $('#project-select').setAttribute('aria-label', lang === 'en' ? 'Select a project' : '选择项目')
-  $('#project-capabilities').setAttribute('aria-label', lang === 'en' ? 'Project capabilities' : '项目能力')
-  updateControls()
-}
 function status(message: string) {
   $('#status').textContent = message
 }
@@ -426,6 +404,28 @@ function updateControls() {
   if ($('#phase').textContent !== phase) {
     $('#phase').textContent = phase
   }
+}
+function localize() {
+  text = copy[lang]
+  document.documentElement.lang = lang
+  document.title = lang === 'en' ? 'weapp · Visual lab' : 'weapp · 视觉实验室'
+  document.querySelectorAll<HTMLElement>('[data-copy]').forEach((node) => {
+    const key = node.dataset.copy
+    if (key && key in text) {
+      node.textContent = text[key as keyof typeof text]
+    }
+  })
+  $('.brand').setAttribute('aria-label', document.title)
+  $('.scene-switch').setAttribute('aria-label', text.scene)
+  $('.stage').setAttribute('aria-label', text.canvas)
+  $('.toolbar').setAttribute(
+    'aria-label',
+    lang === 'en' ? 'Scene controls' : '场景控制',
+  )
+  canvas.setAttribute('aria-label', text.canvas)
+  $('#project-select').setAttribute('aria-label', lang === 'en' ? 'Select a project' : '选择项目')
+  $('#project-capabilities').setAttribute('aria-label', lang === 'en' ? 'Project capabilities' : '项目能力')
+  updateControls()
 }
 function count() {
   return Math.max(120, Math.round((width < 600 ? 1300 : 2400) * density))
@@ -545,28 +545,6 @@ function rebuild() {
   }))
   orbitalNodes = []
 }
-function resize() {
-  const bounds = canvas.getBoundingClientRect()
-  const oldWidth = width
-  const oldHeight = height
-  width = Math.max(1, bounds.width)
-  height = Math.max(1, bounds.height)
-  const ratio = Math.min(devicePixelRatio || 1, 2)
-  canvas.width = Math.round(width * ratio)
-  canvas.height = Math.round(height * ratio)
-  context?.setTransform(ratio, 0, 0, ratio, 0, 0)
-  if (oldWidth > 1) {
-    for (const offset of offsets.values()) {
-      offset.x *= width / oldWidth
-      offset.y *= height / oldHeight
-    }
-  }
-  if (ready) {
-    rebuild()
-    draw(0)
-    schedule()
-  }
-}
 function dot(x: number, y: number, radius: number, color: string, alpha = 1) {
   if (!context) {
     return
@@ -577,23 +555,7 @@ function dot(x: number, y: number, radius: number, color: string, alpha = 1) {
   context.arc(x, y, radius, 0, Math.PI * 2)
   context.fill()
 }
-function applyLabTheme(next: LabTheme) {
-  labTheme = next
-  document.documentElement.dataset.theme = next
-  try {
-    localStorage.setItem('weapp-lab-theme', next)
-  }
-  catch { /* Ignore read-only storage. */ }
-  document.querySelectorAll<HTMLButtonElement>('[data-theme-pick]').forEach((button) => {
-    const active = button.dataset.themePick === next
-    button.classList.toggle('is-active', active)
-    button.setAttribute('aria-pressed', String(active))
-  })
-  if (ready) {
-    draw(0)
-  }
-}
-function renderEcoList() {
+function renderEcoList(onSelect: (index: number) => void) {
   const container = document.querySelector('#eco-list')
   if (!container) {
     return
@@ -628,7 +590,7 @@ function renderEcoList() {
     pill.textContent = text[project.status] || project.status
     button.append(logoWrap, copyWrap, pill)
     button.addEventListener('click', () => {
-      selectProject(index)
+      onSelect(index)
       status(`${project.name} · ${project.tagline}`)
     })
     return button
@@ -1026,6 +988,11 @@ function draw(dt = 0) {
   context.globalAlpha = 1
   updateControls()
 }
+function schedule(onFrame: FrameRequestCallback) {
+  if (ready && context && !paused && !reduced && !document.hidden && !frameId) {
+    frameId = requestAnimationFrame(onFrame)
+  }
+}
 function animate(time: number) {
   frameId = 0
   if (!ready || paused || reduced || document.hidden) {
@@ -1036,11 +1003,44 @@ function animate(time: number) {
   lastFrame = time
   elapsed += dt
   draw(dt)
-  schedule()
+  schedule(animate)
 }
-function schedule() {
-  if (ready && context && !paused && !reduced && !document.hidden && !frameId) {
-    frameId = requestAnimationFrame(animate)
+function resize() {
+  const bounds = canvas.getBoundingClientRect()
+  const oldWidth = width
+  const oldHeight = height
+  width = Math.max(1, bounds.width)
+  height = Math.max(1, bounds.height)
+  const ratio = Math.min(devicePixelRatio || 1, 2)
+  canvas.width = Math.round(width * ratio)
+  canvas.height = Math.round(height * ratio)
+  context?.setTransform(ratio, 0, 0, ratio, 0, 0)
+  if (oldWidth > 1) {
+    for (const offset of offsets.values()) {
+      offset.x *= width / oldWidth
+      offset.y *= height / oldHeight
+    }
+  }
+  if (ready) {
+    rebuild()
+    draw(0)
+    schedule(animate)
+  }
+}
+function applyLabTheme(next: LabTheme) {
+  labTheme = next
+  document.documentElement.dataset.theme = next
+  try {
+    localStorage.setItem('weapp-lab-theme', next)
+  }
+  catch { /* Ignore read-only storage. */ }
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-pick]').forEach((button) => {
+    const active = button.dataset.themePick === next
+    button.classList.toggle('is-active', active)
+    button.setAttribute('aria-pressed', String(active))
+  })
+  if (ready) {
+    draw(0)
   }
 }
 function stop() {
@@ -1062,7 +1062,7 @@ function replay() {
   draw(0)
   updateControls()
   status('')
-  schedule()
+  schedule(animate)
 }
 function selectScene(value: string) {
   if (!['particles', 'orbit', 'flow'].includes(value)) {
@@ -1115,7 +1115,7 @@ function selectProject(index: number) {
   if (scene === 'particles') {
     elapsed = 0
   }
-  renderEcoList()
+  renderEcoList(selectProject)
   draw(0)
 }
 function selectScope(value: string) {
@@ -1137,7 +1137,7 @@ function selectScope(value: string) {
   selected = Math.max(0, projects.findIndex(project => project.slug === current))
   canvas.dataset.scope = scope
   canvas.dataset.projectCount = String(projects.length)
-  renderEcoList()
+  renderEcoList(selectProject)
   if (projects.length) {
     selectProject(selected)
   }
@@ -1149,7 +1149,7 @@ function setReduced() {
   stop()
   draw(0)
   updateControls()
-  schedule()
+  schedule(animate)
 }
 function coordinates(event: PointerEvent) {
   const rect = canvas.getBoundingClientRect()
@@ -1208,7 +1208,7 @@ $('#pause').addEventListener('click', () => {
   stop()
   draw(0)
   updateControls()
-  schedule()
+  schedule(animate)
 })
 $('#replay').addEventListener('click', replay)
 $('#scope').addEventListener('change', event => selectScope((event.currentTarget as HTMLSelectElement).value))
@@ -1332,7 +1332,7 @@ document.addEventListener('keydown', (event) => {
 })
 document.addEventListener('visibilitychange', () => {
   stop()
-  schedule()
+  schedule(animate)
 })
 window.addEventListener('pagehide', stop)
 media.addEventListener('change', setReduced)
