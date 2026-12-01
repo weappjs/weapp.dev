@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="prism">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <title>weapp · 视觉实验室</title>
     <link rel="icon" href="data:," />
     <link rel="preload" href="/syne-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
@@ -13,138 +13,227 @@
   <body>
     <main class="shell">
       <header class="masthead">
-        <a class="brand" href="/" aria-label="weapp 视觉实验室">
-          <svg viewBox="0 0 1024 1024" aria-hidden="true">
-            <path
-              d="M512 0a512 512 0 1 0 512 512A512 512 0 0 0 512 0z m256.717 460.186a151.962 151.962 0 0 1-87.347 65.74 83.251 83.251 0 0 1-24.474 4.096 29.082 29.082 0 0 1 0-58.163 15.667 15.667 0 0 0 6.451-1.229 91.443 91.443 0 0 0 55.91-40.96 75.264 75.264 0 0 0 11.06-39.628c0-45.978-42.496-83.866-94.31-83.866a105.267 105.267 0 0 0-51.2 13.414 81.92 81.92 0 0 0-43.725 70.452v244.224a138.445 138.445 0 0 1-72.704 120.422 159.642 159.642 0 0 1-79.77 20.48c-84.378 0-153.6-63.488-153.6-142.029a136.192 136.192 0 0 1 19.763-69.837 151.962 151.962 0 0 1 87.347-65.74 85.914 85.914 0 0 1 24.474-4.096 29.082 29.082 0 1 1 0 58.163 15.667 15.667 0 0 0-6.451 1.229 95.949 95.949 0 0 0-55.91 40.96 75.264 75.264 0 0 0-11.06 39.628c0 45.978 42.496 83.866 94.925 83.866a105.267 105.267 0 0 0 51.2-13.414 81.92 81.92 0 0 0 43.622-70.452V390.35a138.752 138.752 0 0 1 72.807-120.525 151.245 151.245 0 0 1 79.155-21.504c84.378 0 153.6 63.488 153.6 142.029a136.192 136.192 0 0 1-19.763 69.837z"
-            />
-          </svg>
-          <span>weapp<span class="brand-slash"> / </span><span class="brand-lab">lab</span></span>
-        </a>
-        <span class="local"><span aria-hidden="true"></span><span data-copy="local">本地 · 离线</span></span>
-      </header>
-      <section class="introduction" aria-labelledby="title">
-        <div>
-          <h1 id="title" data-copy="title">让灵感动起来。</h1>
-          <p data-copy="intro">从一颗星出发，找到你下一次创作的工具。</p>
+        <div class="masthead-left">
+          <a class="brand" href="/" aria-label="weapp 视觉实验室">
+            <span class="brand-mark">
+              <svg viewBox="0 0 1024 1024" aria-hidden="true">
+                <path
+                  d="M512 0a512 512 0 1 0 512 512A512 512 0 0 0 512 0z m256.717 460.186a151.962 151.962 0 0 1-87.347 65.74 83.251 83.251 0 0 1-24.474 4.096 29.082 29.082 0 0 1 0-58.163 15.667 15.667 0 0 0 6.451-1.229 91.443 91.443 0 0 0 55.91-40.96 75.264 75.264 0 0 0 11.06-39.628c0-45.978-42.496-83.866-94.31-83.866a105.267 105.267 0 0 0-51.2 13.414 81.92 81.92 0 0 0-43.725 70.452v244.224a138.445 138.445 0 0 1-72.704 120.422 159.642 159.642 0 0 1-79.77 20.48c-84.378 0-153.6-63.488-153.6-142.029a136.192 136.192 0 0 1 19.763-69.837 151.962 151.962 0 0 1 87.347-65.74 85.914 85.914 0 0 1 24.474-4.096 29.082 29.082 0 1 1 0 58.163 15.667 15.667 0 0 0-6.451 1.229 95.949 95.949 0 0 0-55.91 40.96 75.264 75.264 0 0 0-11.06 39.628c0 45.978 42.496 83.866 94.925 83.866a105.267 105.267 0 0 0 51.2-13.414 81.92 81.92 0 0 0 43.622-70.452V390.35a138.752 138.752 0 0 1 72.807-120.525 151.245 151.245 0 0 1 79.155-21.504c84.378 0 153.6 63.488 153.6 142.029a136.192 136.192 0 0 1-19.763 69.837z"
+                />
+              </svg>
+            </span>
+            <span>weapp<span class="brand-slash"> / </span><span class="brand-lab">lab</span></span>
+          </a>
+          <span class="local"><span aria-hidden="true"></span><span data-copy="local">本地 · 离线</span></span>
         </div>
+
         <fieldset class="scene-switch" aria-label="视觉场景">
           <legend class="sr-only" data-copy="scene">视觉场景</legend>
           <label
-            ><input type="radio" name="scene" value="particles" /><span data-copy="particles">粒子字标</span></label
+            ><input type="radio" name="scene" value="particles" /><span class="scene-tab"
+              ><span data-copy="particles">粒子字标</span><kbd>1</kbd></span
+            ></label
           >
           <label
-            ><input type="radio" name="scene" value="orbit" checked /><span data-copy="orbit">生态星系</span></label
+            ><input type="radio" name="scene" value="orbit" checked /><span class="scene-tab"
+              ><span data-copy="orbit">生态星系</span><kbd>2</kbd></span
+            ></label
           >
-          <label><input type="radio" name="scene" value="flow" /><span data-copy="flow">指针流场</span></label>
+          <label
+            ><input type="radio" name="scene" value="flow" /><span class="scene-tab"
+              ><span data-copy="flow">指针流场</span><kbd>3</kbd></span
+            ></label
+          >
         </fieldset>
-      </section>
-      <div class="project-navigation">
-        <label class="scope-control"
-          ><span data-copy="scope">探索范围</span
-          ><select id="scope">
-            <option value="weapp" data-copy="scopeWeapp">weapp 生态 · 6</option>
-            <option value="all" data-copy="scopeAll">全部项目 · 11</option>
-          </select></label
-        >
-        <label class="project-control"
-          ><span data-copy="project">项目</span
-          ><select id="project-select" aria-label="选择项目"></select
-        ></label>
-      </div>
-      <section class="stage" aria-label="交互画布">
-        <canvas id="canvas" tabindex="0" aria-describedby="scene-hint" aria-label="weapp 粒子视觉场景"></canvas>
-        <div class="stage-fallback" id="fallback" hidden>
-          <strong>weapp</strong>
-          <p data-copy="fallback">此浏览器无法绘制画布。请换一个支持 Canvas 的浏览器。</p>
-        </div>
-        <noscript
-          ><div class="stage-fallback">
-            <strong>weapp</strong>
-            <p>启用 JavaScript 来体验实验室。Enable JavaScript to play.</p>
-          </div></noscript
-        >
-        <div class="stage-top">
-          <span class="stage-name" id="scene-name">WEAPP / ECOSYSTEM</span
-          ><span class="phase" id="phase" aria-live="polite"></span>
-        </div>
-        <div class="stage-bottom">
-          <p id="scene-hint" data-copy="orbitHint">拖拽一颗星，重新安排你的生态。方向键也可选星。</p>
-          <span class="motion-notice" id="motion-notice" hidden data-copy="reduced">已减少动态效果</span>
-        </div>
-      </section>
-      <section class="project-detail" id="project-detail" aria-labelledby="project-name" hidden>
-        <div class="project-summary">
-          <img id="project-logo" src="/logos/weapp-vite.svg" width="48" height="48" alt="" />
-          <div>
-            <div class="project-heading">
-              <h2 id="project-name"></h2>
-              <span id="project-status"></span>
-            </div>
-            <p id="project-tagline"></p>
-            <p class="logo-note" id="logo-note" hidden data-copy="logoFallback">共享小程序标记 · 暂无独立项目 Logo</p>
+
+        <div class="masthead-right">
+          <div class="theme-pills" role="group" aria-label="主题">
+            <button type="button" class="theme-pill is-active" data-theme-pick="prism" aria-pressed="true">
+              <span class="theme-dot dot-prism" aria-hidden="true"></span>Prism
+            </button>
+            <button type="button" class="theme-pill" data-theme-pick="aurora" aria-pressed="false">
+              <span class="theme-dot dot-aurora" aria-hidden="true"></span>Aurora
+            </button>
+            <button type="button" class="theme-pill" data-theme-pick="amber" aria-pressed="false">
+              <span class="theme-dot dot-amber" aria-hidden="true"></span>Amber
+            </button>
+            <button type="button" class="theme-pill" data-theme-pick="paper" aria-pressed="false">
+              <span class="theme-dot dot-paper" aria-hidden="true"></span>Paper
+            </button>
           </div>
-        </div>
-        <div class="project-facts">
-          <p id="project-description"></p>
-          <ul id="project-capabilities" aria-label="项目能力"></ul>
-        </div>
-        <div class="project-links">
-          <div class="command-action" id="command-action">
-            <code id="project-command"></code
-            ><button id="copy-command" type="button" data-copy="copyCommand">复制开始命令</button>
-          </div>
-          <p id="planned-notice" hidden data-copy="plannedNotice">规划中，暂无安装或创建命令。</p>
-          <div class="official-links">
-            <a id="project-docs" target="_blank" rel="noreferrer" data-copy="docs">官方文档</a
-            ><a id="project-repo" target="_blank" rel="noreferrer" data-copy="repo">源代码</a>
-          </div>
-        </div>
-      </section>
-      <section class="toolbar" aria-label="场景控制">
-        <div class="settings">
-          <label class="range-control"
-            ><span data-copy="density">密度</span
-            ><input id="density" type="range" min="25" max="100" value="70" step="5" /><output
-              for="density"
-              id="density-output"
-              >70%</output
-            ></label
-          >
-          <label class="range-control"
-            ><span data-copy="speed">速度</span
-            ><input id="speed" type="range" min="25" max="200" value="100" step="25" /><output
-              for="speed"
-              id="speed-output"
-              >1×</output
-            ></label
-          >
-          <label class="palette-control"
-            ><span data-copy="palette">配色</span
-            ><select id="palette">
-              <option value="project" data-copy="projectPalette" selected>项目配色</option>
-              <option value="jade" data-copy="jade">玉绿</option>
-              <option value="ice" data-copy="ice">冰蓝</option>
-              <option value="amber" data-copy="amber">琥珀</option>
-              <option value="pearl" data-copy="pearl">珍珠</option>
-            </select></label
-          >
-        </div>
-        <div class="actions">
-          <button id="pause" type="button" aria-pressed="false">
-            <svg id="pause-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12" /></svg
-            ><span data-copy="pause">暂停</span>
-          </button>
-          <button id="replay" type="button">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7a6 6 0 1 1 0 6M4 3v4h4" /></svg
-            ><span data-copy="replay">重播</span>
-          </button>
           <button id="download" type="button" class="download">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m-4-4 4 4 4-4M4 13v4h12v-4" /></svg
-            ><span data-copy="download">保存 PNG</span>
+            <span data-copy="download">保存 PNG</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m-4-4 4 4 4-4M4 13v4h12v-4" /></svg>
           </button>
         </div>
-      </section>
+      </header>
+
+      <div class="workbench">
+        <aside class="left-dock" aria-labelledby="title">
+          <div class="dock-intro">
+            <h1 id="title" data-copy="title">让灵感动起来。</h1>
+            <p data-copy="intro">从一颗星出发，找到你下一次创作的工具。</p>
+          </div>
+
+          <div class="scope-seg" role="group" aria-label="探索范围">
+            <button
+              type="button"
+              class="scope-btn is-active"
+              data-scope-pick="weapp"
+              aria-pressed="true"
+              data-copy="scopeWeappShort"
+            >
+              weapp · 6
+            </button>
+            <button
+              type="button"
+              class="scope-btn"
+              data-scope-pick="all"
+              aria-pressed="false"
+              data-copy="scopeAllShort"
+            >
+              全部 · 11
+            </button>
+          </div>
+
+          <div class="eco-list" id="eco-list" role="listbox" aria-label="生态项目列表"></div>
+
+          <div class="project-navigation">
+            <label class="scope-control"
+              ><span data-copy="scope">探索范围</span
+              ><select id="scope">
+                <option value="weapp" data-copy="scopeWeapp">weapp 生态 · 6</option>
+                <option value="all" data-copy="scopeAll">全部项目 · 11</option>
+              </select></label
+            >
+            <label class="project-control"
+              ><span data-copy="project">项目</span
+              ><select id="project-select" aria-label="选择项目"></select
+            ></label>
+          </div>
+
+          <div class="dock-foot">
+            <span data-copy="dockHint">↑↓ 选星 · 鼠标拖拽星体</span>
+            <span id="dock-count">6 / 11</span>
+          </div>
+        </aside>
+
+        <section class="stage" aria-label="交互画布">
+          <canvas id="canvas" tabindex="0" aria-describedby="scene-hint" aria-label="weapp 粒子视觉场景"></canvas>
+          <div class="stage-fallback" id="fallback" hidden>
+            <strong>weapp</strong>
+            <p data-copy="fallback">此浏览器无法绘制画布。请换一个支持 Canvas 的浏览器。</p>
+          </div>
+          <noscript
+            ><div class="stage-fallback">
+              <strong>weapp</strong>
+              <p>启用 JavaScript 来体验实验室。Enable JavaScript to play.</p>
+            </div></noscript
+          >
+          <div class="stage-top">
+            <span class="stage-name"
+              ><i class="hud-dot" aria-hidden="true"></i><span id="scene-name">WEAPP / ECOSYSTEM</span></span
+            >
+            <div class="stage-top-right">
+              <p id="scene-hint" data-copy="orbitHint">拖拽一颗星，重新安排你的生态。方向键也可选星。</p>
+              <span class="motion-notice" id="motion-notice" hidden data-copy="reduced">已减少动态效果</span>
+              <span class="phase" id="phase" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <section class="toolbar" aria-label="场景控制">
+            <div class="settings">
+              <label class="range-control"
+                ><span data-copy="density">密度</span
+                ><input id="density" type="range" min="25" max="100" value="70" step="5" /><output
+                  for="density"
+                  id="density-output"
+                  >70%</output
+                ></label
+              >
+              <label class="range-control"
+                ><span data-copy="speed">速度</span
+                ><input id="speed" type="range" min="25" max="200" value="100" step="25" /><output
+                  for="speed"
+                  id="speed-output"
+                  >1×</output
+                ></label
+              >
+              <label class="palette-control"
+                ><span data-copy="palette">配色</span
+                ><select id="palette">
+                  <option value="project" data-copy="projectPalette" selected>项目配色</option>
+                  <option value="jade" data-copy="jade">玉绿</option>
+                  <option value="ice" data-copy="ice">冰蓝</option>
+                  <option value="amber" data-copy="amber">琥珀</option>
+                  <option value="pearl" data-copy="pearl">珍珠</option>
+                </select></label
+              >
+            </div>
+            <span class="dock-sep" aria-hidden="true"></span>
+            <div class="actions">
+              <button id="pause" type="button" aria-pressed="false">
+                <svg id="pause-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12M13 4v12" /></svg
+                ><span data-copy="pause">暂停</span><kbd>Space</kbd>
+              </button>
+              <button id="replay" type="button">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7a6 6 0 1 1 0 6M4 3v4h4" /></svg
+                ><span data-copy="replay">重播</span><kbd>R</kbd>
+              </button>
+            </div>
+          </section>
+        </section>
+
+        <section class="project-detail" id="project-detail" aria-labelledby="project-name" hidden>
+          <div class="project-summary">
+            <span class="project-logo-frame">
+              <img id="project-logo" src="/logos/weapp-vite.svg" width="48" height="48" alt="" />
+            </span>
+            <div class="project-summary-body">
+              <div class="project-heading">
+                <h2 id="project-name"></h2>
+                <span id="project-status"></span>
+              </div>
+              <p id="project-tagline"></p>
+              <p class="logo-note" id="logo-note" hidden data-copy="logoFallback">共享小程序标记 · 暂无独立项目 Logo</p>
+            </div>
+          </div>
+
+          <div class="project-facts">
+            <span class="section-label" data-copy="overviewLabel">OVERVIEW · 项目定位</span>
+            <p id="project-description"></p>
+            <span class="section-label" data-copy="capabilitiesLabel">CAPABILITIES · 核心能力</span>
+            <ul id="project-capabilities" aria-label="项目能力"></ul>
+          </div>
+
+          <div class="project-links">
+            <span class="section-label" data-copy="quickStartLabel">QUICK START · 命令行启动</span>
+            <div class="command-action" id="command-action">
+              <div class="command-bar">
+                <span data-copy="commandNote">仅复制命令 · 不执行本地脚手架</span>
+                <button id="copy-command" type="button" data-copy="copyCommand">复制开始命令</button>
+              </div>
+              <div class="command-body">
+                <span class="command-prompt" aria-hidden="true">$</span>
+                <code id="project-command"></code>
+              </div>
+            </div>
+            <p id="planned-notice" hidden data-copy="plannedNotice">规划中，暂无安装或创建命令。</p>
+            <div class="official-links">
+              <a id="project-docs" target="_blank" rel="noreferrer" data-copy="docs">官方文档</a
+              ><a id="project-repo" target="_blank" rel="noreferrer" data-copy="repo">源代码</a>
+            </div>
+          </div>
+
+          <div class="security-boundary">
+            <strong data-copy="securityTitle">● 离线安全边界</strong>
+            <span data-copy="securityDesc"
+              >所有星体、Logo、字体均由 127.0.0.1 本机回环服务提供，零外网遥测；保存 PNG 可导出高清画布。</span
+            >
+          </div>
+        </section>
+      </div>
+
       <footer>
         <p data-copy="keyboard">空格暂停 · R 重播 · 1 / 2 / 3 切换场景</p>
         <p id="status" role="status" aria-live="polite"></p>

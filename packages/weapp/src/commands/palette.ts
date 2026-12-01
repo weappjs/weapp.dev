@@ -1,6 +1,7 @@
 import type { CliContext, CliOptions } from '../types.js'
 import path from 'node:path'
 import { safeWrite, sanitize, t, write, writeError } from '../shared.js'
+import { fg, getTheme, paneFooter, paneHeader, pill } from '../terminal/theme.js'
 
 export interface PaletteColor {
   step: number
@@ -44,10 +45,27 @@ export function generatePalette(value: string): Palette {
 export function paletteCss(palette: Palette): string {
   return `:root {\n${palette.colors.map(color => `  --weapp-${color.step}: ${color.hex};`).join('\n')}\n}\n`
 }
-export function paletteText(palette: Palette, ctx: Pick<CliContext, 'color' | 'lang'>): string {
+export function paletteText(palette: Palette, ctx: Pick<CliContext, 'color' | 'lang'> & Partial<Pick<CliContext, 'theme'>>): string {
+  if (ctx.color) {
+    const theme = getTheme(ctx.theme)
+    const width = 68
+    const rail = fg(theme.borderFocus, '│', true)
+    const rows = palette.colors.map((color, index) => {
+      const branch = index === palette.colors.length - 1 ? '└─' : '├─'
+      const swatch = `\x1B[48;2;${parseHex(color.hex).join(';')}m    \x1B[0m`
+      const bestRatio = Math.max(color.contrast.black, color.contrast.white)
+      const grade = bestRatio >= 7 ? 'AAA' : bestRatio >= 4.5 ? 'AA' : 'AA-L'
+      const badge = pill(bestRatio >= 4.5 ? theme.ok : theme.warn, theme.pillBg, ` ${grade} `, true, true)
+      return `${rail} ${fg(theme.border, branch, true)} ${swatch} ${fg(theme.text, String(color.step), true, true)}  ${fg(theme.accent2, color.hex, true)}  ${fg(theme.muted, `${t(ctx, '黑字', 'black')} ${color.contrast.black}:1`, true)}  ${fg(theme.muted, `${t(ctx, '白字', 'white')} ${color.contrast.white}:1`, true)}  ${fg(theme.body, `${t(ctx, '推荐', 'recommended')} ${color.text}`, true)} ${badge}`
+    })
+    return [
+      paneHeader('WEAPP / PALETTE', `${palette.base} · ${theme.label}`, width, true, theme, true),
+      ...rows,
+      paneFooter(width, true, theme, true),
+    ].join('\n')
+  }
   return palette.colors.map((color) => {
-    const swatch = ctx.color ? `\x1B[48;2;${parseHex(color.hex).join(';')}m  \x1B[0m ` : ''
-    return `${swatch}${color.step}  ${color.hex}  ${t(ctx, '黑字', 'black')} ${color.contrast.black}:1  ${t(ctx, '白字', 'white')} ${color.contrast.white}:1  ${t(ctx, '推荐', 'recommended')} ${color.text}`
+    return `${color.step}  ${color.hex}  ${t(ctx, '黑字', 'black')} ${color.contrast.black}:1  ${t(ctx, '白字', 'white')} ${color.contrast.white}:1  ${t(ctx, '推荐', 'recommended')} ${color.text}`
   }).join('\n')
 }
 export async function runPalette(ctx: CliContext, args: string[], options: CliOptions): Promise<number> {

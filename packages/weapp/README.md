@@ -40,7 +40,9 @@ This keeps npm's latest-version lookup and normal installation prompt. `npx weap
 | `qr <text\|->`                        | Scannable terminal QR, or SVG with `--output file.svg`. `-` reads stdin.                                                                                                                                                                         |
 | `palette <hex>`                       | Five shades and black/white text contrast. `--format css`, `--json`, or `--output file`.                                                                                                                                                         |
 
-Global options: `--lang zh-CN|en`, `--no-color`, `--no-motion`, `--help`, `--version`. Language follows `LC_ALL`, `LC_MESSAGES`, or `LANG`, with Chinese as fallback. `NO_COLOR` is honored. `--no-motion` removes decorative animation; snake movement remains part of gameplay. Redirected output, CI, and `TERM=dumb` get bounded static output; JSON never contains terminal control sequences. Use `--force` to overwrite an exported QR/palette file; existing files are preserved otherwise.
+Global options: `--lang zh-CN|en`, `--theme prism|aurora|amber|paper`, `--no-color`, `--no-motion`, `--help`, `--version`. The CLI starts in Chinese. Use `--lang en` to switch to English. Prism is the default theme unless you configure another one. `NO_COLOR` is honored. `--no-motion` removes decorative animation; snake movement remains part of gameplay. Redirected output, CI, and `TERM=dumb` get bounded static output; JSON never contains terminal control sequences. Use `--force` to overwrite an exported QR/palette file; existing files are preserved otherwise.
+
+On Windows, unidentified consoles use ASCII for workbench borders, status symbols, and the star map. Set `WEAPP_GLYPHS=ascii` or `WEAPP_GLYPHS=unicode` to select a glyph style for your terminal font.
 
 The first frame shows the animated workbench, then reads the current project without spawning a package manager. Existing projects start with status, diagnostics, installation, and their actual scripts; directories without a project start with creation. Discovery walks upward to the nearest project and stops at the Git or filesystem boundary. A malformed manifest is reported, and native WeChat projects without a manifest have no install/script actions. Workspace settings are inherited only after matching pnpm/npm/Yarn include/exclude rules and checking real paths; discovery does not scan every member or execute configuration.
 
@@ -169,7 +171,9 @@ printf 'https://weapp.js.org/' | npx weapp qr -
 npx weapp palette '#07c160' --output colors.css --format css
 ```
 
-默认无遥测，无账号或 API key。目录识别、诊断和内置工具离线可用；主动创建、安装、运行项目脚本或访问外部链接可能联网。`--no-color` / `NO_COLOR` 禁用颜色，`--no-motion` 禁用装饰动画（贪吃蛇仍保留游戏移动），`--lang en` 切换英文。二维码和配色文件默认不覆盖，明确传 `--force` 才覆盖。
+默认使用中文和 Prism 主题。`--lang en` 切换英文。默认无遥测，无账号或 API key。目录识别、诊断和内置工具离线可用；主动创建、安装、运行项目脚本或访问外部链接可能联网。`--no-color` / `NO_COLOR` 禁用颜色，`--no-motion` 禁用装饰动画（贪吃蛇仍保留游戏移动）。二维码和配色文件默认不覆盖，明确传 `--force` 才覆盖。
+
+Windows 下无法识别的终端会用 ASCII 绘制工作台边框、状态符号和星图。可用 `WEAPP_GLYPHS=ascii` 或 `WEAPP_GLYPHS=unicode` 按终端字体选择字形。
 
 交互运行 `weapp create` 或 `weapp create weapp-vite` 直接进入「目录 → 模板 → 创建摘要」，默认官方 `default` 模板；非 TTY 缺目录报用法错误，不联网。项目名决定可复现的星图，选择模板会重组轨道。有效目录确认后，版本查询与模板选择、摘要阅读并行；查询和执行统一使用目标父目录生效的 npm 源、代理、CA 和认证配置，仅在本次创建内复用结果。进度显示真实阶段和耗时。在工作台内，Esc 可取消等待并返回大厅，产物验证成功后立即显示徽章与后续命令；独立创建命令完成后回到 shell。
 

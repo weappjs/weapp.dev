@@ -53,11 +53,22 @@ function run(args: string[], extra: Partial<SpawnSyncOptionsWithStringEncoding> 
   assert.ok(!result.stdout.includes(String.fromCharCode(27)), 'Output must not contain ANSI')
   return result.stdout
 }
-assert.match(run([]), /weapp\.js\.org/)
-assert.match(run(['--help']), /Usage:/)
+const defaultTitle = /以项目为核心的小程序动态工作台/
+assert.match(run([]), defaultTitle)
+assert.match(run(['--help', '--lang', 'en']), /Usage:/)
 assert.doesNotMatch(run(['--help']), /play snake/)
 assert.match(run(['play', '--help']), /play snake/)
 assert.equal(run(['--version']).trim(), manifest.version)
+if (process.platform === 'win32') {
+  const result = spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/v:off', '/s', '/c', '""%WEAPP_SMOKE_NODE%" "%WEAPP_SMOKE_CLI%""'], {
+    encoding: 'utf8',
+    timeout: 15000,
+    windowsVerbatimArguments: true,
+    env: { ...defaultEnv, WEAPP_SMOKE_NODE: process.execPath, WEAPP_SMOKE_CLI: cli },
+  })
+  assert.equal(result.status, 0, result.stderr || result.error?.message)
+  assert.match(result.stdout, defaultTitle, 'The packed CLI defaults to Chinese in cmd.exe')
+}
 const projects = parseProjects(parseJson(run(['projects', '--json'])))
 assert.equal(projects.length, 11)
 assert.equal(projects.filter(project => project.ecosystem === 'weapp').length, 6)
@@ -69,7 +80,7 @@ assert.equal(sqlite.status, 'beta')
 assert.equal(sqlite.installCommand, 'pnpm add @weapp-sqlite/weapp-vite')
 assert.equal(parseProject(parseJson(run(['info', '@weapp-sqlite/weapp-vite', '--json']))).slug, 'weapp-sqlite')
 for (const route of ['sqlite', 'weapp-sqlite', '@weapp-sqlite/weapp-vite']) {
-  const result = spawnSync(process.execPath, [cli, 'create', route, 'unsupported-sqlite', '--dry-run'], { encoding: 'utf8', timeout: 5000, env: defaultEnv })
+  const result = spawnSync(process.execPath, [cli, 'create', route, 'unsupported-sqlite', '--dry-run', '--lang', 'en'], { encoding: 'utf8', timeout: 5000, env: defaultEnv })
   assert.equal(result.status, 1)
   assert.equal(result.stdout, '')
   assert.match(result.stderr, /Unknown creation route/)
@@ -161,7 +172,7 @@ else if (args[0] === 'exec') {
 
   const dryTarget = join(fixture, 'offline-install-preview')
   const capturedBeforePreview = await readFile(capture, 'utf8')
-  const preview = run(['create', 'weapp-vite', dryTarget, '--dry-run', '--install', '--package-manager', 'pnpm'], { cwd: fixture, env })
+  const preview = run(['create', 'weapp-vite', dryTarget, '--dry-run', '--install', '--package-manager', 'pnpm', '--lang', 'en'], { cwd: fixture, env })
   assert.match(preview, /create-weapp-vite@latest/)
   assert.match(preview, /does not access the network/)
   await assert.rejects(access(dryTarget), { code: 'ENOENT' }, 'Install preview must not create the target')
@@ -177,7 +188,7 @@ else if (args[0] === 'exec') {
   assert.equal(nestedReport.projectRoot, packedProject)
   assert.equal(nestedReport.context.kind, 'package')
   assert.equal(nestedReport.context.projectRoot, packedProject)
-  assert.match(run(['doctor', sourceDirectory], { cwd: fixture, env }), /Detected project root:/)
+  assert.match(run(['doctor', sourceDirectory, '--lang', 'en'], { cwd: fixture, env }), /Detected project root:/)
   const probeCalls: unknown[] = (await readFile(capture, 'utf8')).trim().split('\n').map(parseJson)
   const probe = probeCalls.at(-1)
   assert.ok(isRecord(probe))
@@ -222,7 +233,7 @@ else if (args[0] === 'exec') {
   const empty = join(fixture, 'empty-path')
   await mkdir(empty)
   env[process.platform === 'win32' ? 'Path' : 'PATH'] = empty
-  const missing = spawnSync(process.execPath, [cli, 'create', 'weapp-vite', 'missing-npm'], { cwd: fixture, env, encoding: 'utf8', timeout: 5000 })
+  const missing = spawnSync(process.execPath, [cli, 'create', 'weapp-vite', 'missing-npm', '--lang', 'en'], { cwd: fixture, env, encoding: 'utf8', timeout: 5000 })
   assert.equal(missing.status, 1)
   assert.match(missing.stderr, /Unable to run npm/)
 }

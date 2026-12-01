@@ -1,3 +1,4 @@
+import type { ThemeName } from './terminal/theme.js'
 import type { CatalogProject, Language, LogoData, LogoPoint } from './types.js'
 import { Buffer } from 'node:buffer'
 import { readFile } from 'node:fs/promises'
@@ -5,6 +6,7 @@ import { createServer } from 'node:http'
 import process from 'node:process'
 import { projectLogoFiles, projectLogos } from '../lab/project-logos.js'
 import { runtimeAsset } from './runtime.js'
+import { fg, getTheme, linkOsc8, paneFooter, paneHeader } from './terminal/theme.js'
 
 // A closed route table is intentional: the lab never exposes the user's files.
 const assets = new Map<string, readonly [string, string]>([
@@ -36,6 +38,7 @@ export interface LabHandle {
 }
 export interface LabDataContext {
   lang: Language
+  theme?: ThemeName
   motion?: boolean
   catalog?: CatalogProject[]
   logo?: LogoData | readonly LogoPoint[]
@@ -44,6 +47,7 @@ export interface LabContext extends LabDataContext {
   stdout: { write: (value: string) => unknown }
   stderr: { write: (value: string) => unknown }
   openUrl: (url: string) => Promise<unknown>
+  color?: boolean
   resources?: { lab?: LabHandle }
   hub?: boolean
 }
@@ -136,6 +140,9 @@ export async function startLab(ctx: LabDataContext, options: LabOptions = {}): P
   if (ctx.motion === false) {
     params.set('motion', '0')
   }
+  if (ctx.theme) {
+    params.set('theme', ctx.theme)
+  }
   const url = `http://127.0.0.1:${address.port}/?${params}`
   let closePromise: Promise<void> | undefined
   const closed = new Promise<void>((resolve) => {
@@ -165,7 +172,24 @@ export async function runLab(ctx: LabContext, args: string[] = [], options: LabO
       = options.noOpen
         || options['no-open']
         || (Array.isArray(args) && args.includes('--no-open'))
-    ctx.stdout.write(`${lab.url}\n`)
+    if (ctx.color && !ctx.hub) {
+      const theme = getTheme(ctx.theme)
+      const width = 64
+      const port = new URL(lab.url).port
+      const en = ctx.lang === 'en'
+      const lines = [
+        paneHeader('WEAPP / LAB · Loopback Server', `:${port}`, width, true, theme, true),
+        `${fg(theme.borderFocus, '│', true)} ${fg(theme.ok, '● LISTENING', true, true)}  ${fg(theme.accent3, linkOsc8(lab.url, lab.url, true), true)}`,
+        `${fg(theme.borderFocus, '│', true)} ${fg(theme.border, '├─', true)} ${fg(theme.muted, en ? 'Theme' : '主题', true)} ${fg(theme.accent1, theme.label, true, true)}  ${fg(theme.muted, en ? 'Lang' : '语言', true)} ${fg(theme.text, ctx.lang, true)}  ${fg(theme.muted, en ? 'Motion' : '动效', true)} ${fg(ctx.motion === false ? theme.warn : theme.ok, ctx.motion === false ? 'OFF' : 'ON · 60fps', true)}`,
+        `${fg(theme.borderFocus, '│', true)} ${fg(theme.border, '├─', true)} ${fg(theme.muted, en ? 'Assets' : '资源', true)} ${fg(theme.body, en ? '19 offline assets · 11 official brand logos' : '19 项离线资产 · 11 个官方品牌 Logo', true)}`,
+        `${fg(theme.borderFocus, '│', true)} ${fg(theme.border, '└─', true)} ${fg(theme.muted, en ? 'Guard' : '边界', true)}  ${fg(theme.ok, '127.0.0.1', true)} ${fg(theme.muted, '· CSP \'self\' · GET-only · 0 telemetry', true)}`,
+        paneFooter(width, true, theme, true),
+      ]
+      ctx.stdout.write(`${lines.join('\n')}\n`)
+    }
+    else {
+      ctx.stdout.write(`${lab.url}\n`)
+    }
     if (!noOpen && !lab.opened) {
       try {
         await ctx.openUrl(lab.url)

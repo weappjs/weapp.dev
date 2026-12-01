@@ -4,6 +4,7 @@ type Language = 'zh-CN' | 'en'
 type Scene = 'particles' | 'orbit' | 'flow'
 type Scope = 'weapp' | 'all'
 type Palette = 'project' | 'jade' | 'ice' | 'amber' | 'pearl'
+type LabTheme = 'prism' | 'aurora' | 'amber' | 'paper'
 type ProjectStatus = 'stable' | 'beta' | 'planned'
 interface Point { x: number, y: number }
 interface ColoredPoint extends Point { color: string }
@@ -160,6 +161,8 @@ const copy = {
     scope: '探索范围',
     scopeWeapp: 'weapp 生态 · 6',
     scopeAll: '全部项目 · 11',
+    scopeWeappShort: 'weapp · 6',
+    scopeAllShort: '全部 · 11',
     project: '项目',
     copyCommand: '复制开始命令',
     copied: '开始命令已复制。',
@@ -171,6 +174,13 @@ const copy = {
     planned: '规划中',
     plannedNotice: '规划中，暂无安装或创建命令。',
     logoFallback: '共享小程序标记 · 暂无独立项目 Logo',
+    dockHint: '↑↓ 选星 · 鼠标拖拽星体',
+    overviewLabel: 'OVERVIEW · 项目定位',
+    capabilitiesLabel: 'CAPABILITIES · 核心能力',
+    quickStartLabel: 'QUICK START · 命令行启动',
+    commandNote: '仅复制命令 · 不执行本地脚手架',
+    securityTitle: '● 离线安全边界',
+    securityDesc: '所有星体、Logo、字体均由 127.0.0.1 本机回环服务提供，零外网遥测；保存 PNG 可导出高清画布。',
   },
   'en': {
     local: 'Local · offline',
@@ -213,6 +223,8 @@ const copy = {
     scope: 'Explore',
     scopeWeapp: 'weapp ecosystem · 6',
     scopeAll: 'All projects · 11',
+    scopeWeappShort: 'weapp · 6',
+    scopeAllShort: 'All · 11',
     project: 'Project',
     copyCommand: 'Copy start command',
     copied: 'Start command copied.',
@@ -224,7 +236,39 @@ const copy = {
     planned: 'Planned',
     plannedNotice: 'Planned. No install or create command is available yet.',
     logoFallback: 'Shared mini-app mark · no independent project logo yet',
+    dockHint: '↑↓ select · drag planets',
+    overviewLabel: 'OVERVIEW',
+    capabilitiesLabel: 'CAPABILITIES',
+    quickStartLabel: 'QUICK START',
+    commandNote: 'Copy only · never executes locally',
+    securityTitle: '● OFFLINE BOUNDARY',
+    securityDesc: 'All stars, logos, and fonts are served locally from 127.0.0.1 with zero telemetry; Save PNG exports the canvas.',
   },
+}
+const labThemes: Record<LabTheme, {
+  stage: string
+  star: string
+  ring: string
+  subtitle: string
+  label: string
+  labelActive: string
+  badge: string
+  pal: readonly [string, string, string, string]
+}> = {
+  prism: { stage: '#0d101b', star: '#c7d2f0', ring: '#a78bfa', subtitle: '#8b96b8', label: '#aeb8d8', labelActive: '#f472b6', badge: '#101524', pal: ['#f472b6', '#a78bfa', '#60a5fa', '#4ade80'] },
+  aurora: { stage: '#0a1211', star: '#bdd6cf', ring: '#34d399', subtitle: '#7fa69d', label: '#a6c2ba', labelActive: '#34d399', badge: '#0f1a18', pal: ['#34d399', '#2dd4bf', '#60a5fa', '#a7f3d0'] },
+  amber: { stage: '#120f0c', star: '#d6c6b6', ring: '#fbbf24', subtitle: '#9f8d7a', label: '#c4b19e', labelActive: '#fbbf24', badge: '#181410', pal: ['#fbbf24', '#fb923c', '#fde68a', '#4ade80'] },
+  paper: { stage: '#f4f6f9', star: '#64748b', ring: '#6d28d9', subtitle: '#475569', label: '#475569', labelActive: '#be185d', badge: '#ffffff', pal: ['#be185d', '#6d28d9', '#2563eb', '#047857'] },
+}
+function hexAlpha(hex: string, alpha: number) {
+  const value = Number.parseInt(hex.slice(1), 16)
+  return `rgba(${(value >> 16) & 255},${(value >> 8) & 255},${value & 255},${alpha.toFixed(3)})`
+}
+function syncSliderFill(input: HTMLInputElement) {
+  const min = Number(input.min)
+  const max = Number(input.max)
+  const pct = max > min ? ((Number(input.value) - min) / (max - min)) * 100 : 0
+  input.style.setProperty('--val', `${pct.toFixed(1)}%`)
 }
 const palettes = {
   jade: ['#71d6ae', '#87bdec', '#f2c28a', '#d7e8e5'],
@@ -242,6 +286,21 @@ catch {
 }
 const query = new URLSearchParams(location.search)
 let lang: Language = query.get('lang') === 'en' ? 'en' : 'zh-CN'
+function initialTheme(): LabTheme {
+  const fromQuery = query.get('theme')
+  if (fromQuery && fromQuery in labThemes) {
+    return fromQuery as LabTheme
+  }
+  try {
+    const saved = localStorage.getItem('weapp-lab-theme')
+    if (saved && saved in labThemes) {
+      return saved as LabTheme
+    }
+  }
+  catch { /* Storage may be disabled in private contexts. */ }
+  return 'prism'
+}
+let labTheme: LabTheme = initialTheme()
 let text = copy[lang]
 let data: LabData = { lang: 'zh-CN', catalog: [], projectLogos: {}, logo: { points: [] }, motion: true }
 let scene: Scene = 'orbit'
@@ -345,6 +404,8 @@ function updateControls() {
   $('#motion-notice').hidden = !reduced
   $('#density-output').value = `${Math.round(density * 100)}%`
   $('#speed-output').value = `${Number(speed.toFixed(2))}×`
+  syncSliderFill($('#density'))
+  syncSliderFill($('#speed'))
   $('#scene-hint').textContent
     = text[
       scene === 'particles'
@@ -516,15 +577,89 @@ function dot(x: number, y: number, radius: number, color: string, alpha = 1) {
   context.arc(x, y, radius, 0, Math.PI * 2)
   context.fill()
 }
+function applyLabTheme(next: LabTheme) {
+  labTheme = next
+  document.documentElement.dataset.theme = next
+  try {
+    localStorage.setItem('weapp-lab-theme', next)
+  }
+  catch { /* Ignore read-only storage. */ }
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-pick]').forEach((button) => {
+    const active = button.dataset.themePick === next
+    button.classList.toggle('is-active', active)
+    button.setAttribute('aria-pressed', String(active))
+  })
+  if (ready) {
+    draw(0)
+  }
+}
+function renderEcoList() {
+  const container = document.querySelector('#eco-list')
+  if (!container) {
+    return
+  }
+  const items = projects.map((project, index) => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = `eco-item${index === selected ? ' is-selected' : ''}`
+    button.setAttribute('role', 'option')
+    button.setAttribute('aria-selected', String(index === selected))
+    button.dataset.slug = project.slug
+    const logoWrap = document.createElement('span')
+    logoWrap.className = 'eco-logo'
+    const img = document.createElement('img')
+    img.src = data.projectLogos[project.slug]?.url || ''
+    img.alt = ''
+    img.width = 20
+    img.height = 20
+    logoWrap.append(img)
+    const copyWrap = document.createElement('span')
+    copyWrap.className = 'eco-copy'
+    const name = document.createElement('span')
+    name.className = 'eco-name'
+    name.textContent = project.name
+    const sub = document.createElement('span')
+    sub.className = 'eco-sub'
+    sub.textContent = project.tagline
+    copyWrap.append(name, sub)
+    const pill = document.createElement('span')
+    pill.className = 'eco-pill'
+    pill.dataset.status = project.status
+    pill.textContent = text[project.status] || project.status
+    button.append(logoWrap, copyWrap, pill)
+    button.addEventListener('click', () => {
+      selectProject(index)
+      status(`${project.name} · ${project.tagline}`)
+    })
+    return button
+  })
+  container.replaceChildren(...items)
+  const dockCount = document.querySelector('#dock-count')
+  if (dockCount) {
+    dockCount.textContent = `${projects.length} / ${allProjects.length}`
+  }
+}
 function backdrop() {
   if (!context) {
     return
   }
+  const theme = labThemes[labTheme]
   context.globalAlpha = 1
-  context.fillStyle = '#040607'
+  context.fillStyle = theme.stage
   context.fillRect(0, 0, width, height)
-  for (const star of stars) {
-    dot(star.x, star.y, star.r, '#d7e8e5', star.alpha)
+  // Atmospheric nebula centered on the observatory focal axis.
+  const cx = width * 0.5
+  const cy = height * 0.48
+  const nebula = context.createRadialGradient(cx, cy, 18, cx, cy, Math.max(width, height) * 0.48)
+  nebula.addColorStop(0, hexAlpha(theme.pal[1], labTheme === 'paper' ? 0.09 : 0.16))
+  nebula.addColorStop(0.55, hexAlpha(theme.pal[2], labTheme === 'paper' ? 0.035 : 0.05))
+  nebula.addColorStop(1, 'rgba(0,0,0,0)')
+  context.fillStyle = nebula
+  context.fillRect(0, 0, width, height)
+  for (let index = 0; index < stars.length; index++) {
+    const star = stars[index]
+    const twinkle = 0.72 + Math.sin(elapsed * 0.9 + index * 1.37) * (reduced ? 0 : 0.28)
+    dot(star.x, star.y, star.r, theme.pal[index % 4], star.alpha * twinkle * (labTheme === 'paper' ? 0.48 : 0.95))
   }
   context.globalAlpha = 1
 }
@@ -608,11 +743,13 @@ function nodeBase(index: number, trail = 0) {
   const ringIndex = outer ? index - 6 : index
   const angle = ringIndex / ringCount * Math.PI * 2 - Math.PI / 2 + (outer ? 0.35 : 0) + (reduced ? 0 : Math.max(0, elapsed - 2.2) * (outer ? -0.03 : 0.045)) - trail
   const radiusX = width * (outer ? 0.42 : projects.length > 6 ? 0.29 : 0.35)
-  const radiusY = height * (outer ? 0.34 : projects.length > 6 ? 0.22 : 0.3)
+  const radiusY = height * (outer ? 0.32 : projects.length > 6 ? 0.21 : 0.28)
+  const lx = Math.cos(angle) * radiusX
+  const ly = Math.sin(angle) * radiusY
   const depth = (Math.sin(angle) + 1) / 2
   return {
-    x: width / 2 + Math.cos(angle) * radiusX,
-    y: height / 2 + Math.sin(angle) * radiusY,
+    x: width / 2 + lx * 0.96 - ly * 0.14,
+    y: height / 2 + lx * 0.14 + ly * 0.96,
     depth,
   }
 }
@@ -638,85 +775,160 @@ function drawOrbit() {
       dot(x, y, Math.max(0.7, Math.min(1.8, point.size * size * 0.32)), color, point.brightness * (1 - reveal))
     }
   }
-  context.globalAlpha = 1
-  context.strokeStyle = '#20352e'
-  context.lineWidth = 0.8
+  const theme = labThemes[labTheme]
+  const cx = width / 2
+  const cy = height * (width >= 760 ? 0.46 : 0.5)
+  // Dual celestial astrolabe rings with subtle tilt and dashed precision.
+  context.save()
+  context.globalAlpha = progress
+  context.translate(cx, cy)
+  context.rotate(-0.12)
+  context.strokeStyle = hexAlpha(theme.pal[1], labTheme === 'paper' ? 0.28 : 0.26)
+  context.lineWidth = 1
+  context.setLineDash([2, 6])
   for (const outer of projects.length > 6 ? [false, true] : [false]) {
     context.beginPath()
     context.ellipse(
-      width / 2,
-      height / 2,
+      0,
+      0,
       width * (outer ? 0.42 : projects.length > 6 ? 0.29 : 0.35) * unfolded,
-      height * (outer ? 0.34 : projects.length > 6 ? 0.22 : 0.3) * unfolded,
+      height * (outer ? 0.32 : projects.length > 6 ? 0.21 : 0.28) * unfolded,
       0,
       0,
       Math.PI * 2,
     )
-    context.globalAlpha = progress
     context.stroke()
   }
+  context.rotate(0.24)
+  context.strokeStyle = hexAlpha(theme.pal[2], labTheme === 'paper' ? 0.16 : 0.15)
+  context.beginPath()
+  context.ellipse(0, 0, width * 0.22 * unfolded, height * 0.17 * unfolded, 0, 0, Math.PI * 2)
+  context.stroke()
+  context.restore()
+  context.setLineDash([])
+
+  // Central floating official SVG logo of the focused project + soft radial aura.
+  const activeProject = projects[selected] || projects[0]
+  const hubGlow = context.createRadialGradient(cx, cy, 4, cx, cy, width < 600 ? 54 : 68)
+  hubGlow.addColorStop(0, hexAlpha(theme.pal[1], labTheme === 'paper' ? 0.18 : 0.28))
+  hubGlow.addColorStop(1, 'rgba(0,0,0,0)')
   context.globalAlpha = reveal
-  context.fillStyle = stageInk(sceneColors()[0])
-  context.font = `700 ${width < 600 ? 43 : 64}px Syne`
+  context.fillStyle = hubGlow
+  context.beginPath()
+  context.arc(cx, cy, width < 600 ? 54 : 68, 0, Math.PI * 2)
+  context.fill()
+
+  const centerImg = activeProject ? images.get(activeProject.slug) : undefined
+  if (centerImg && centerImg.complete && centerImg.naturalWidth > 0) {
+    const iconBox = width < 600 ? 44 : 56
+    const ratio = iconBox / Math.max(centerImg.naturalWidth, centerImg.naturalHeight)
+    const cw = centerImg.naturalWidth * ratio
+    const ch = centerImg.naturalHeight * ratio
+    context.drawImage(centerImg, cx - cw / 2, cy - ch / 2 - 8, cw, ch)
+  }
+  context.globalAlpha = reveal
+  context.font = '700 11.5px "JetBrains Mono", ui-monospace, monospace'
   context.textAlign = 'center'
   context.textBaseline = 'middle'
-  context.fillText('weapp', width / 2, height / 2 - 5)
-  context.font = '12px Geist Variable'
-  context.fillStyle = '#98aaa4'
-  context.fillText(
-    lang === 'en'
-      ? `${projects.length} projects · ${scope === 'weapp' ? 'weapp ecosystem' : 'mini-app tools'}`
-      : `${projects.length} 个项目 · ${scope === 'weapp' ? 'weapp 生态' : '小程序工具'}`,
-    width / 2,
-    height / 2 + 38,
-  )
+  context.fillStyle = theme.pal[1]
+  context.fillText((activeProject?.name || 'weapp').toUpperCase(), cx, cy + (width < 600 ? 28 : 34))
+  // Crisp brand wordmark beneath the active project emblem (retains >= 3.5:1 stage contrast).
+  context.font = '600 10.5px Syne'
+  context.fillStyle = labTheme === 'paper' ? '#1e1b4b' : stageInk(sceneColors()[0])
+  context.fillText('weapp', cx, cy + (width < 600 ? 44 : 50))
+  const bottomLimit = width >= 1140 ? height - 102 : height - 64
   const nodes = projects.map((project, index) => {
     const base = nodeBase(index)
     const offset = offsets.get(project.slug) || { x: 0, y: 0 }
-    const depthRadius = (width < 600 ? 16 : 22) * (0.78 + base.depth * 0.28) * (selected === index ? 1.2 : 1)
+    const depthRadius = selected === index
+      ? (width < 600 ? 18 : 21)
+      : (width < 600 ? 13 : 14) + base.depth * 3
     // The official SQLite icon needs at least 32 CSS px, including on the far orbit.
     const radius = project.slug === 'weapp-sqlite' ? Math.max(depthRadius, 32 / ORBIT_LOGO_SCALE) : depthRadius
     const edge = project.slug === 'weapp-sqlite' ? Math.max(22, radius) : 22
     const x = Math.max(
       edge,
-      Math.min(width - edge, index === dragging ? pointer.x : width / 2 + (base.x - width / 2) * unfolded + offset.x),
+      Math.min(width - edge, index === dragging ? pointer.x : cx + (base.x - width / 2) * unfolded + offset.x),
     )
     const y = Math.max(
-      58,
-      Math.min(height - 64, index === dragging ? pointer.y : height / 2 + (base.y - height / 2) * unfolded + offset.y),
+      62,
+      Math.min(bottomLimit, index === dragging ? pointer.y : cy + (base.y - height / 2) * unfolded + offset.y),
     )
     return { project, index, x, y, radius, depth: base.depth, offset }
   })
   orbitalNodes = reveal > 0.95 ? nodes.map(({ x, y, radius }) => ({ x, y, radius: Math.max(22, radius + 8) })) : []
+  // Constellation polygon links connecting orbiting projects + radiant focal tether beam.
+  if (reveal > 0.05 && nodes.length > 1) {
+    context.save()
+    context.setLineDash([3, 5])
+    context.lineWidth = 1
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i]
+      const b = nodes[(i + 1) % nodes.length]
+      const linkedActive = a.index === selected || b.index === selected
+      context.globalAlpha = reveal * (linkedActive ? 0.42 : 0.16)
+      context.strokeStyle = linkedActive ? theme.pal[0] : theme.pal[2]
+      context.beginPath()
+      context.moveTo(a.x, a.y)
+      context.lineTo(b.x, b.y)
+      context.stroke()
+    }
+    const activeNode = nodes[selected]
+    if (activeNode) {
+      context.setLineDash([4, 4])
+      const beam = context.createLinearGradient(cx, cy, activeNode.x, activeNode.y)
+      beam.addColorStop(0, hexAlpha(theme.pal[1], 0.18))
+      beam.addColorStop(1, hexAlpha(theme.pal[0], 0.92))
+      context.globalAlpha = reveal
+      context.strokeStyle = beam
+      context.lineWidth = 1.6
+      context.beginPath()
+      context.moveTo(cx, cy)
+      context.lineTo(activeNode.x, activeNode.y)
+      context.stroke()
+    }
+    context.restore()
+  }
   for (const { project, index, x, y, radius, depth, offset } of nodes.sort((a, b) => a.depth - b.depth)) {
     if (!reveal) {
       continue
     }
+    const ringColor = selected === index ? theme.pal[0] : theme.pal[(index + 1) % 4]
     if (!reduced && dragging !== index && progress === 1) {
       for (let segment = 0; segment < 12; segment++) {
         const from = nodeBase(index, (segment + 1) * 0.012)
         const to = nodeBase(index, segment * 0.012)
         context.globalAlpha = (1 - segment / 12) * (selected === index ? 0.55 : 0.22)
-        context.strokeStyle = project.accent
+        context.strokeStyle = ringColor
         context.lineWidth = (selected === index ? 2 : 1.2) * (0.7 + depth * 0.5)
         context.beginPath()
-        context.moveTo(from.x + offset.x, from.y + offset.y)
-        context.lineTo(to.x + offset.x, to.y + offset.y)
+        context.moveTo(from.x + offset.x, cy + (from.y - height / 2) + offset.y)
+        context.lineTo(to.x + offset.x, cy + (to.y - height / 2) + offset.y)
         context.stroke()
       }
     }
     if (selected === index) {
-      context.globalAlpha = 0.9 * reveal
-      context.strokeStyle = project.accent
-      context.lineWidth = 1
+      const aura = context.createRadialGradient(x, y, 4, x, y, radius + 22)
+      aura.addColorStop(0, hexAlpha(theme.pal[0], 0.42))
+      aura.addColorStop(1, 'rgba(0,0,0,0)')
+      context.globalAlpha = reveal
+      context.fillStyle = aura
       context.beginPath()
-      context.arc(x, y, radius + 7, 0, Math.PI * 2)
-      context.stroke()
+      context.arc(x, y, radius + 22, 0, Math.PI * 2)
+      context.fill()
     }
-    dot(x, y, radius, '#eff2ef', reveal * (selected === index ? 1 : 0.65 + depth * 0.23))
+    // Draw the obsidian/paper node sphere immediately before drawImage so SQLite geometry check tracks this radius.
+    context.globalAlpha = reveal * (selected === index ? 1 : 0.78 + depth * 0.2)
+    context.fillStyle = theme.badge
+    context.strokeStyle = hexAlpha(ringColor, selected === index ? 0.96 : 0.52 + depth * 0.36)
+    context.lineWidth = selected === index ? 2 : 1.2
+    context.beginPath()
+    context.arc(x, y, radius, 0, Math.PI * 2)
+    context.fill()
+    context.stroke()
     const image = images.get(project.slug)
     if (image) {
-      context.globalAlpha = reveal * (selected === index ? 1 : 0.65 + depth * 0.23)
+      context.globalAlpha = reveal * (selected === index ? 1 : 0.8 + depth * 0.2)
       const size = radius * ORBIT_LOGO_SCALE
       const ratio = size / Math.max(image.naturalWidth, image.naturalHeight)
       const w = image.naturalWidth * ratio
@@ -724,9 +936,9 @@ function drawOrbit() {
       context.drawImage(image, x - w / 2, y - h / 2, w, h)
     }
     if (width >= 600 || selected === index) {
-      context.globalAlpha = reveal * (selected === index ? 1 : 0.78)
-      context.fillStyle = selected === index ? '#f5f5f7' : '#bec7c3'
-      context.font = `${selected === index ? 550 : 450} ${width < 600 ? 11 : 12}px Geist Variable`
+      context.globalAlpha = reveal * (selected === index ? 1 : 0.84)
+      context.fillStyle = selected === index ? theme.labelActive : theme.label
+      context.font = `${selected === index ? 650 : 500} ${width < 600 ? 11 : 12}px Geist Variable`
       context.textBaseline = 'top'
       const labelX = Math.max(82, Math.min(width - 82, x))
       context.fillText(project.name, labelX, y + radius + 10)
@@ -903,11 +1115,18 @@ function selectProject(index: number) {
   if (scene === 'particles') {
     elapsed = 0
   }
+  renderEcoList()
   draw(0)
 }
 function selectScope(value: string) {
   const current = projects[selected]?.slug || 'weapp-vite'
   scope = value === 'all' ? 'all' : 'weapp'
+  $('#scope').value = scope
+  document.querySelectorAll<HTMLButtonElement>('[data-scope-pick]').forEach((button) => {
+    const active = button.dataset.scopePick === scope
+    button.classList.toggle('is-active', active)
+    button.setAttribute('aria-pressed', String(active))
+  })
   projects = allProjects.filter(project => scope === 'all' || project.ecosystem === 'weapp')
   $('#project-select').replaceChildren(...projects.map((project) => {
     const option = document.createElement('option')
@@ -918,6 +1137,7 @@ function selectScope(value: string) {
   selected = Math.max(0, projects.findIndex(project => project.slug === current))
   canvas.dataset.scope = scope
   canvas.dataset.projectCount = String(projects.length)
+  renderEcoList()
   if (projects.length) {
     selectProject(selected)
   }
@@ -944,6 +1164,23 @@ function showFallback(message = text.fallback) {
   updateControls()
 }
 
+document
+  .querySelectorAll<HTMLButtonElement>('[data-scope-pick]')
+  .forEach(button =>
+    button.addEventListener('click', () => {
+      selectScope(button.dataset.scopePick || 'weapp')
+    }),
+  )
+document
+  .querySelectorAll<HTMLButtonElement>('[data-theme-pick]')
+  .forEach(button =>
+    button.addEventListener('click', () => {
+      const pick = button.dataset.themePick
+      if (pick && pick in labThemes) {
+        applyLabTheme(pick as LabTheme)
+      }
+    }),
+  )
 document
   .querySelectorAll<HTMLInputElement>('[name="scene"]')
   .forEach(input =>
@@ -1028,9 +1265,11 @@ canvas.addEventListener('pointermove', (event) => {
   Object.assign(pointer, coordinates(event), { active: true })
   if (scene === 'orbit' && dragging >= 0 && event.pointerId === dragPointer) {
     const base = nodeBase(dragging)
+    const cy = height * (width >= 760 ? 0.46 : 0.5)
+    const bottomLimit = width >= 1140 ? height - 102 : height - 64
     offsets.set(projects[dragging].slug, {
       x: Math.max(22, Math.min(width - 22, pointer.x)) - base.x,
-      y: Math.max(58, Math.min(height - 64, pointer.y)) - base.y,
+      y: Math.max(62, Math.min(bottomLimit, pointer.y)) - (cy + (base.y - height / 2)),
     })
   }
   if (paused || reduced || dragging >= 0) {
@@ -1098,7 +1337,8 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', stop)
 media.addEventListener('change', setReduced)
 const resizeObserver = new ResizeObserver(resize)
-resizeObserver.observe($('.stage'))
+resizeObserver.observe(canvas)
+applyLabTheme(labTheme)
 localize()
 status(text.loading)
 async function initialize() {

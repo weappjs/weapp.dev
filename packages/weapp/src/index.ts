@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises'
 import process from 'node:process'
 import { parseArgs, renderHelp } from './registry.js'
 import { runtimeAsset } from './runtime.js'
-import { detectLanguage, errorMessage, isInteractive, requestedLanguage, sanitize, t, write, writeError } from './shared.js'
+import { errorMessage, isInteractive, requestedLanguage, sanitize, t, write, writeError } from './shared.js'
+import { resolveTheme } from './terminal/theme.js'
 
 interface DataFiles { catalog: CatalogProject[], logo: LogoData, meta: { version: string } }
 async function loadData<K extends keyof DataFiles>(name: K): Promise<DataFiles[K]> {
@@ -25,7 +26,7 @@ export async function openUrl(url: string): Promise<void> {
 export async function dispatch(argv: string[], ctx: CliContext): Promise<number> {
   const parsed = parseArgs(argv)
   const { command, args, options } = parsed
-  const current: CliContext = { ...ctx, lang: options.lang || ctx.lang, color: ctx.color && !options.noColor, motion: ctx.motion && !options.noMotion }
+  const current: CliContext = { ...ctx, lang: options.lang || ctx.lang, theme: options.theme || ctx.theme, color: ctx.color && !options.noColor, motion: ctx.motion && !options.noMotion }
   current.createWizard = async (route, wizardOptions, hooks) => {
     const { runCreateWizard } = await import('./terminal/index.js')
     return runCreateWizard(current, route, wizardOptions, hooks)
@@ -129,7 +130,7 @@ export async function runCli(argv: string[], overrides: CliOverrides = {}): Prom
     stdin: process.stdin,
     stdout: process.stdout,
     stderr: process.stderr,
-    lang: detectLanguage(env),
+    lang: 'zh-CN',
     color: false,
     motion: true,
     resources: {},
@@ -139,6 +140,7 @@ export async function runCli(argv: string[], overrides: CliOverrides = {}): Prom
   }
   ctx.interactive = overrides.interactive ?? isInteractive(ctx.stdin, ctx.stdout, env)
   ctx.lang = requestedLanguage(argv, ctx.lang)
+  ctx.theme = overrides.theme ?? resolveTheme({ env })
   ctx.color = overrides.color ?? Boolean(ctx.stdout.isTTY && env.TERM !== 'dumb' && !Object.hasOwn(env, 'NO_COLOR'))
   try {
     return await dispatch(argv, ctx)

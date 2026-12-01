@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { findProject, mainProjects, renderProject, searchProjects } from '../src/catalog.js'
 import { parseArgs } from '../src/registry.js'
-import { detectLanguage, isInteractive, sanitize } from '../src/shared.js'
+import { isInteractive, sanitize } from '../src/shared.js'
 
 const catalog = JSON.parse(readFileSync(new URL('../dist/data/catalog.json', import.meta.url), 'utf8')) as CatalogProject[]
 
@@ -85,10 +85,7 @@ describe('command boundaries', () => {
     expect(() => parseArgs(args)).toThrow()
   })
 
-  it('honors locale precedence and CI/terminal capabilities', () => {
-    expect(detectLanguage({ LANG: 'en_US.UTF-8', LC_ALL: 'zh_CN' })).toBe('zh-CN')
-    expect(detectLanguage({ LANG: 'en_US.UTF-8' })).toBe('en')
-    expect(detectLanguage({})).toBe('zh-CN')
+  it('honors CI and terminal capabilities and escapes terminal controls', () => {
     const stdin = { isTTY: true, setRawMode() {} }
     const stdout = { isTTY: true }
     expect(isInteractive(stdin, stdout, { TERM: 'xterm' })).toBe(true)
