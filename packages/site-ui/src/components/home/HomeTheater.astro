@@ -1,185 +1,369 @@
 ---
+import Check from '@lucide/astro/icons/check'
+import Copy from '@lucide/astro/icons/copy'
 import type { Locale, ProjectDefinition, ProjectMetricsMap } from '@weapp-io/project-catalog/types'
 interface Entry { id: string; data: ProjectDefinition }
-interface Props {locale:Locale; projects:Entry[]; metrics: ProjectMetricsMap}
-const {locale, projects, metrics} = Astro.props
+interface Props { locale: Locale; projects: Entry[]; metrics: ProjectMetricsMap }
+const { locale, projects, metrics } = Astro.props
 const zh = locale === 'zh-CN'
+
 const exhibits = [
- ['weapp-vite','vite-components','weapp-vite Web runtime 基础组件视觉矩阵','weapp-vite Web runtime component matrix','现代 Vite 构建管线与 Vue SFC / Wevu 支持，保留原生目录边界。'],
- ['weapp-tailwindcss','tailwind-weapp','Tailwind CSS v4 小程序目标渲染结果','Tailwind CSS v4 mini-program rendering','Tailwind CSS v4 小程序编译输出，另有 Panda CSS 与 StyleX 可选。'],
- ['varo','varo-home','Varo 可编辑组件源码展示界面','Varo editable component source','源码复制交付，直接进入业务仓库自由裁剪，无黑盒依赖。'],
- ['weapp-sqlite','vite-shell','weapp-vite 运行外壳与 SQLite 测试版边界','weapp-vite shell and SQLite beta scope','推荐包 @weapp-sqlite/weapp-vite，Web 与微信开发者工具已验收，真机待验证。'],
- ['vite-plugin-taro','vpt-hmr-after','vite-plugin-taro 接入 Vite 后的热更新画面','Hot reload with vite-plugin-taro','']
-].map(([id,file,cn,en,desc])=>{const data = projects.find(p=>p.id===id)!.data; return {id, src:'/media/projects/'+file+'.webp', label:zh?cn:en, desc:zh?desc:data.locales.en.tagline, title:data.locales[locale].name, logo:data.logo, cmd:data.installCommand ?? data.quickStart?.command ?? '', m:metrics[id]}})
+  ['weapp-vite', 'vite-components', 'weapp-vite Web runtime 基础组件视觉矩阵', 'weapp-vite Web runtime component matrix', '现代 Vite 构建管线与 Vue SFC / Wevu 支持，保留原生目录边界。'],
+  ['weapp-tailwindcss', 'tailwind-weapp', 'Tailwind CSS v4 小程序目标渲染结果', 'Tailwind CSS v4 mini-program rendering', 'Tailwind CSS v4 小程序编译输出，另有 Panda CSS 与 StyleX 可选。'],
+  ['varo', 'varo-home', 'Varo 可编辑组件源码展示界面', 'Varo editable component source', '源码复制交付，直接进入业务仓库自由裁剪，无黑盒依赖。'],
+  ['weapp-sqlite', 'vite-shell', 'weapp-vite 运行外壳与 SQLite 测试版边界', 'weapp-vite shell and SQLite beta scope', '推荐包 @weapp-sqlite/weapp-vite，Web 与微信开发者工具已验收，真机待验证。'],
+].map(([id, file, cn, en, desc]) => {
+  const data = projects.find(p => p.id === id)!.data
+  const m = metrics[id]
+  const isBeta = id === 'weapp-sqlite'
+  const dlNum = !isBeta && id !== 'varo' && m?.weeklyDownloads != null ? m.weeklyDownloads : 0
+  const metricText = isBeta
+    ? (zh ? 'Beta 测试版' : 'Beta')
+    : id === 'varo'
+      ? (zh ? '稳定版' : 'Stable')
+      : `${(m?.weeklyDownloads ?? 0).toLocaleString('en-US')}${zh ? ' 周下载' : ' /wk'}`
+  return {
+    id,
+    src: `/media/projects/${file}.webp`,
+    label: zh ? cn : en,
+    desc: zh ? desc : data.locales.en.tagline,
+    title: data.locales[locale].name,
+    logo: data.logo,
+    cmd: data.installCommand ?? data.quickStart?.command ?? '',
+    version: `v${m?.version ?? '1.0.0'}`,
+    dlNum,
+    dlSuffix: zh ? ' 周下载' : ' /wk',
+    metricText,
+    isBeta,
+  }
+})
+
 const first = exhibits[0]
 const counters = [
- [metrics['weapp-tailwindcss']?.weeklyDownloads, zh?'weapp-tailwindcss 周下载快照':'weapp-tailwindcss weekly downloads'],
- [metrics['weapp-vite']?.weeklyDownloads,zh?'weapp-vite 周下载快照':'weapp-vite weekly downloads'],
- [metrics['vue-mini']?.stars,'Vue Mini GitHub Stars'],[projects.length,zh?'纯开源收录项目（MIT）':'Open-source projects']
+  [metrics['weapp-tailwindcss']?.weeklyDownloads, zh ? 'weapp-tailwindcss 周下载快照' : 'weapp-tailwindcss weekly downloads'],
+  [metrics['weapp-vite']?.weeklyDownloads, zh ? 'weapp-vite 周下载快照' : 'weapp-vite weekly downloads'],
+  [metrics['vue-mini']?.stars, 'Vue Mini GitHub Stars'],
+  [projects.length, zh ? '纯开源收录项目（MIT）' : 'Open-source projects'],
 ] as const
 ---
+
 <section class="theater" id="theater">
-      <div class="shell">
-        <div class="theater-grid">
-          <div>
-            <div class="tilt-stage">
-              <div class="tilted-card" id="tilt-card">
-                <div class="tilt-glare"></div>
-                <div class="screen-bar">
-                  <span id="t-label">{first.label}</span>
-                  <span id="t-pkg" style="color: var(--jade)">{first.cmd}</span>
-                </div>
-                <div class="screen-media">
-                  <img id="t-img" src={first.src} alt={first.label} />
-                </div>
-              </div>
-            </div>
+  <div class="shell">
+    <div class="theater-head">
+      <h2>{zh ? '构建、样式、组件与数据，直接看真实产出' : 'Real outputs across build, styling, UI, and local data'}</h2>
+      <p>{zh ? '收录 weapp-vite、weapp-tailwindcss、Varo 与 weapp-sqlite 来自官方仓库的实际运行截图，点击左侧项目切换并一键复制安装命令。' : 'Inspect actual rendered screens from weapp-vite, weapp-tailwindcss, Varo, and weapp-sqlite repositories, and copy each install command.'}</p>
+    </div>
 
-            <div class="dock-wrap">
-              <div class="dock" id="dock" aria-label={zh ? "快速切换项目" : "Select project"}>
-                {exhibits.map((p, i)=><a class:list={['dock-btn',{active:i===0}]} data-id={p.id} href={p.src} data-label={p.label} data-cmd={p.cmd} aria-label={p.title}><img src={p.logo} alt="" /></a>)}
-              </div>
-            </div>
+    <div class="theater-grid" id="theater-grid">
+      <div class="rail-col" role="tablist" aria-label={zh ? '切换展示项目' : 'Switch showcased project'}>
+        {exhibits.map((p, i) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={i === 0 ? 'true' : 'false'}
+            class:list={['spotlight-card', { active: i === 0 }]}
+            data-id={p.id}
+            data-src={p.src}
+            data-label={p.label}
+            data-cmd={p.cmd}
+            data-ver={p.version}
+            data-metric={p.metricText}
+            data-dl={p.dlNum}
+            data-suffix={p.dlSuffix}
+            data-beta={p.isBeta ? 'true' : 'false'}
+          >
+            <span class="rail-icon"><img src={p.logo} alt="" width="24" height="24" loading="lazy" decoding="async" /></span>
+            <span class="rail-copy">
+              <strong>{p.title}</strong>
+              <p>{p.desc}</p>
+              <span class:list={['spot-meta', { beta: p.isBeta }]}>{p.version} · {p.metricText}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div class="tilt-stage">
+        <div class="tilted-card" id="tilt-card">
+          <div class="tilt-glare" aria-hidden="true"></div>
+          <div class="screen-bar">
+            <span class="bar-left">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span id="t-label">{first.label}</span>
+            </span>
+            <span class="bar-ver" id="t-ver">{first.version}</span>
           </div>
-
-          <div class="spot-col">
-            {exhibits.slice(0,4).map((p,i)=><button type="button" class:list={['spotlight-card',{active:i===0}]} data-id={p.id} aria-pressed={i===0}><strong>{p.title}</strong><p>{p.desc}</p><span class="spot-meta">v{p.m.version} / {p.id==='weapp-sqlite' ? (zh?'测试版':'Beta') : p.id==='varo' ? (zh?'稳定版':'Stable') : (p.m.weeklyDownloads?.toLocaleString('en-US') ?? 'N/A')+(zh?' 周下载':' /wk')}</span></button>)}
+          <div class="stage-canvas">
+            <div class="screen-media">
+              <img id="t-img" src={first.src} alt={first.label} decoding="async" />
+            </div>
+            <aside class="stage-aside tabular-nums">
+              <div class="aside-stat">
+                <small>{zh ? '当前版本' : 'Current version'}</small>
+                <strong id="t-stat-ver">{first.version}</strong>
+              </div>
+              <div class="aside-stat">
+                <small>{zh ? '生态指标' : 'Ecosystem metric'}</small>
+                <strong id="t-stat-metric" class="metric-val">{first.metricText}</strong>
+              </div>
+              <button
+                type="button"
+                class="cmd-copy-btn"
+                id="t-cmd-btn"
+                data-cmd={first.cmd}
+                data-copy-label={zh ? '复制安装命令' : 'Copy install command'}
+                data-copied-label={zh ? '已复制到剪贴板' : 'Copied to clipboard'}
+              >
+                <span class="cmd-head">
+                  <span id="t-copy-hint">{zh ? '复制安装命令' : 'Copy install command'}</span>
+                  <span class="cmd-icons" aria-hidden="true">
+                    <Copy class="icon-copy" size={14} />
+                    <Check class="icon-check" size={14} />
+                  </span>
+                </span>
+                <code id="t-pkg">{first.cmd}</code>
+              </button>
+            </aside>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  </div>
+</section>
 
-    <section class="compare-section" id="compare">
-      <div class="shell">
-        <div class="count-row tabular-nums" id="count-row">
-          {counters.map(([value,label])=><button type="button" class="count-card"><span class="count-num" data-target={value}>{value?.toLocaleString('en-US') ?? 'N/A'}</span><span class="count-label">{label}</span></button>)}
-        </div>
+<section class="compare-section" id="compare">
+  <div class="shell">
+    <div class="count-row tabular-nums" id="count-row">
+      {counters.map(([value, label]) => (
+        <button type="button" class="count-card">
+          <span class="count-num" data-target={value}>{value?.toLocaleString('en-US') ?? 'N/A'}</span>
+          <span class="count-label">{label}</span>
+        </button>
+      ))}
+    </div>
 
-        <div class="compare-layout">
-          <div class="compare-copy">
-            <h2>{zh ? "拖动对比 VPT 接入前后的热更新实景" : "Compare hot reload before and after VPT"}</h2>
-            <p>{zh ? "已有 Taro 项目通过 vite-plugin-taro 平滑接入 Vite，不重写业务页面即可获得现代构建体验。" : "Bring Vite to an existing Taro project with vite-plugin-taro, without rewriting your pages."}</p>
-            <div class="slider-control">
-              <span>{zh ? "迁移前" : "Before"}</span>
-              <input id="hmr-slider" type="range" min="10" max="90" value="50" aria-label={zh ? "对比 VPT 迁移前后" : "Compare before and after VPT"} />
-              <span>{zh ? "接入 VPT 后" : "With VPT"}</span>
-            </div>
-          </div>
-          <div class="compare-box" id="compare-box">
-            <img src="/media/projects/vpt-hmr-before.webp" alt={zh ? "VPT 迁移前" : "Before VPT"} />
-            <img id="after-img" class="compare-after" src="/media/projects/vpt-hmr-after.webp" alt={zh ? "接入 VPT 后" : "With VPT"} />
-            <div id="divider" class="compare-divider"><span class="compare-knob" aria-hidden="true">↔</span></div>
-            <span class="compare-tag" style="left: 14px">{zh ? "迁移前" : "Before"}</span>
-            <span class="compare-tag" style="right: 14px; border-color: rgba(105, 199, 165, 0.55); color: var(--jade)">{zh ? "接入 VPT 后" : "With VPT"}</span>
-          </div>
+    <div class="compare-layout">
+      <div class="compare-copy">
+        <h2>{zh ? '拖动对比 VPT 接入前后的热更新实景' : 'Compare hot reload before and after VPT'}</h2>
+        <p>{zh ? '已有 Taro 项目通过 vite-plugin-taro 平滑接入 Vite，不重写业务页面即可获得现代构建体验。' : 'Bring Vite to an existing Taro project with vite-plugin-taro, without rewriting your pages.'}</p>
+        <div class="slider-control">
+          <span>{zh ? '迁移前' : 'Before'}</span>
+          <input id="hmr-slider" type="range" min="10" max="90" value="50" aria-label={zh ? '对比 VPT 迁移前后' : 'Compare before and after VPT'} />
+          <span>{zh ? '接入 VPT 后' : 'With VPT'}</span>
         </div>
       </div>
-    </section>
-
+      <div class="compare-box" id="compare-box">
+        <img src="/media/projects/vpt-hmr-before.webp" alt={zh ? 'VPT 迁移前' : 'Before VPT'} />
+        <img id="after-img" class="compare-after" src="/media/projects/vpt-hmr-after.webp" alt={zh ? '接入 VPT 后' : 'With VPT'} />
+        <div id="divider" class="compare-divider"><span class="compare-knob" aria-hidden="true">↔</span></div>
+        <span class="compare-tag" style="left: 14px">{zh ? '迁移前' : 'Before'}</span>
+        <span class="compare-tag" style="right: 14px; border-color: rgba(105, 199, 165, 0.55); color: var(--jade)">{zh ? '接入 VPT 后' : 'With VPT'}</span>
+      </div>
+    </div>
+  </div>
+</section>
 
 <script is:inline>
 {
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-if(!reduce){
-// 6. React Bits 3D TiltedCard + Specular Glare
-  const tilt = document.getElementById('tilt-card')
-  tilt.addEventListener('mousemove', e => {
-    const r = tilt.getBoundingClientRect()
-    const px = (e.clientX - r.left) / r.width
-    const py = (e.clientY - r.top) / r.height
-    const rx = (0.5 - py) * 10
-    const ry = (px - 0.5) * 10
-    tilt.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`
-    tilt.style.setProperty('--gx', `${px * 100}%`)
-    tilt.style.setProperty('--gy', `${py * 100}%`)
-  })
-  tilt.addEventListener('mouseleave', () => {
-    tilt.style.transform = 'rotateX(0deg) rotateY(0deg)'
-  })
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  // 7. React Bits SpotlightCard
-  document.querySelectorAll('.spotlight-card').forEach(card => {
-    card.addEventListener('mousemove', e => {
-      const r = card.getBoundingClientRect()
-      card.style.setProperty('--sx', `${e.clientX - r.left}px`)
-      card.style.setProperty('--sy', `${e.clientY - r.top}px`)
-    })
-  })
+  // React Bits DecryptedText micro-scramble for version badge
+  let decryptTimer = 0
+  function scrambleText(el, target) {
+    if (!el) return
+    clearInterval(decryptTimer)
+    if (reduce) {
+      el.textContent = target
+      return
+    }
+    const chars = '0123456789.v'
+    let iter = 0
+    decryptTimer = window.setInterval(() => {
+      el.textContent = target
+        .split('')
+        .map((ch, idx) => (idx < iter || ch === '.' ? ch : chars[Math.floor(Math.random() * chars.length)]))
+        .join('')
+      iter += 0.7
+      if (iter >= target.length) {
+        el.textContent = target
+        clearInterval(decryptTimer)
+      }
+    }, 24)
+  }
 
-  // 8. React Bits macOS Dock Magnification
-  const dockBtns = Array.from(document.querySelectorAll('.dock-btn'))
-  const dock = document.getElementById('dock')
-  dock.addEventListener('mousemove', e => {
-    dockBtns.forEach(btn => {
-      const r = btn.getBoundingClientRect()
-      const dist = Math.abs(e.clientX - (r.left + r.width / 2))
-      const scale = Math.max(1, 1.48 - dist / 120)
-      btn.style.transform = `scale(${scale.toFixed(2)}) translateY(${-((scale - 1) * 14).toFixed(1)}px)`
-    })
-  })
-  dock.addEventListener('mouseleave', () => {
-    dockBtns.forEach(btn => (btn.style.transform = 'scale(1) translateY(0)'))
-  })
-
-  
-// 10. React Bits CountUp + Spotlight on Telemetry Cards
-  function animateCount(el) {
-    const target = Number(el.dataset.target || 0)
-    const dur = 1100
+  // React Bits CountUp for numeric metrics
+  function animateCount(el, target, suffix = '') {
+    if (!el) return
+    if (reduce) {
+      el.textContent = target.toLocaleString('en-US') + suffix
+      return
+    }
+    const dur = 680
     const start = performance.now()
     function step(now) {
       const p = Math.min(1, (now - start) / dur)
       const eased = 1 - Math.pow(1 - p, 4)
-      el.textContent = Math.round(target * eased).toLocaleString('en-US')
+      el.textContent = Math.round(target * eased).toLocaleString('en-US') + suffix
       if (p < 1) requestAnimationFrame(step)
     }
     requestAnimationFrame(step)
   }
-  const countCards = document.querySelectorAll('.count-card')
-  countCards.forEach(card => {
-    card.addEventListener('mousemove', e => {
-      const r = card.getBoundingClientRect()
-      card.style.setProperty('--cx', `${e.clientX - r.left}px`)
-      card.style.setProperty('--cy', `${e.clientY - r.top}px`)
+
+  if (!reduce) {
+    // 1. React Bits 3D TiltedCard + Specular Glare
+    const tilt = document.getElementById('tilt-card')
+    if (tilt) {
+      tilt.addEventListener('mousemove', e => {
+        const r = tilt.getBoundingClientRect()
+        const px = (e.clientX - r.left) / r.width
+        const py = (e.clientY - r.top) / r.height
+        const rx = (0.5 - py) * 5.5
+        const ry = (px - 0.5) * 5.5
+        tilt.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
+        tilt.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`)
+        tilt.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`)
+      })
+      tilt.addEventListener('mouseleave', () => {
+        tilt.style.transform = 'rotateX(0deg) rotateY(0deg)'
+      })
+    }
+
+    // 2. React Bits SpotlightCard pointer tracking + staggered scroll entrance
+    const railCards = document.querySelectorAll('#theater .spotlight-card')
+    railCards.forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect()
+        card.style.setProperty('--sx', `${e.clientX - r.left}px`)
+        card.style.setProperty('--sy', `${e.clientY - r.top}px`)
+      })
     })
-    card.addEventListener('click', () => {
-      const num = card.querySelector('.count-num')
-      if (num) animateCount(num)
+    const theaterGrid = document.getElementById('theater-grid')
+    if ('IntersectionObserver' in window && theaterGrid) {
+      let shown = false
+      const tio = new IntersectionObserver(entries => {
+        if (entries.some(e => e.isIntersecting) && !shown) {
+          shown = true
+          railCards.forEach((card, i) => {
+            card.animate(
+              [
+                { opacity: 0.3, transform: 'translateY(12px)', filter: 'blur(3px)' },
+                { opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)' },
+              ],
+              { duration: 440, delay: i * 65, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' },
+            )
+          })
+          tio.disconnect()
+        }
+      }, { threshold: 0.18 })
+      tio.observe(theaterGrid)
+    }
+
+    // 3. CountUp + Spotlight on Telemetry Cards
+    const countCards = document.querySelectorAll('.count-card')
+    countCards.forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect()
+        card.style.setProperty('--cx', `${e.clientX - r.left}px`)
+        card.style.setProperty('--cy', `${e.clientY - r.top}px`)
+      })
+      card.addEventListener('click', () => {
+        const num = card.querySelector('.count-num')
+        if (num) animateCount(num, Number(num.dataset.target || 0))
+      })
     })
-  })
-  const countRow = document.getElementById('count-row')
-  if ('IntersectionObserver' in window && countRow) {
-    let wasVisible = false
-    const io = new IntersectionObserver(entries => {
-      const isNow = entries.some(e => e.isIntersecting)
-      if (isNow && !wasVisible) {
-        countCards.forEach((card, i) => {
-          card.animate(
-            [
-              { opacity: 0.25, transform: 'translateY(18px)', filter: 'blur(4px)' },
-              { opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)' },
-            ],
-            { duration: 520, delay: i * 80, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' },
-          )
-          const num = card.querySelector('.count-num')
-          if (num) setTimeout(() => animateCount(num), i * 80)
-        })
-      }
-      wasVisible = isNow
-    }, { threshold: 0.2 })
-    io.observe(countRow)
+    const countRow = document.getElementById('count-row')
+    if ('IntersectionObserver' in window && countRow) {
+      let wasVisible = false
+      const io = new IntersectionObserver(entries => {
+        const isNow = entries.some(e => e.isIntersecting)
+        if (isNow && !wasVisible) {
+          countCards.forEach((card, i) => {
+            card.animate(
+              [
+                { opacity: 0.25, transform: 'translateY(18px)', filter: 'blur(4px)' },
+                { opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)' },
+              ],
+              { duration: 520, delay: i * 80, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' },
+            )
+            const num = card.querySelector('.count-num')
+            if (num) setTimeout(() => animateCount(num, Number(num.dataset.target || 0)), i * 80)
+          })
+        }
+        wasVisible = isNow
+      }, { threshold: 0.2 })
+      io.observe(countRow)
+    }
   }
 
-  
-}
-let timer;const tabs = [...document.querySelectorAll('.dock-btn')];
- for(const control of document.querySelectorAll('.dock-btn,.spotlight-card')) control.addEventListener('click',e=>{
- if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault();const t=tabs.find(t=>t.dataset.id===control.dataset.id);if(!t)return;
- const img=document.getElementById('t-img');clearTimeout(timer);img.classList.toggle('swapping',!reduce);
- timer=setTimeout(()=>{img.src=t.href;img.alt=t.dataset.label;document.getElementById('t-label').textContent=t.dataset.label;document.getElementById('t-pkg').textContent=t.dataset.cmd;img.classList.remove('swapping')},reduce?0:160);
- for(const c of document.querySelectorAll('.dock-btn,.spotlight-card')) {const active=c.dataset.id===t.dataset.id;c.classList.toggle('active',active);if(c.tagName==='BUTTON')c.setAttribute('aria-pressed',active)}
- })
-// 11. Draggable VPT HMR Before/After Slider + Direct Canvas Pointer Drag
+  // 4. Unified Rail Switching with Blur-Scale Crossfade + Parameter Animation
+  let swapTimer = 0
+  const tabs = [...document.querySelectorAll('#theater .spotlight-card')]
+  const tImg = document.getElementById('t-img')
+  const tLabel = document.getElementById('t-label')
+  const tVer = document.getElementById('t-ver')
+  const tStatVer = document.getElementById('t-stat-ver')
+  const tStatMetric = document.getElementById('t-stat-metric')
+  const tPkg = document.getElementById('t-pkg')
+  const tCmdBtn = document.getElementById('t-cmd-btn')
+  const tCopyHint = document.getElementById('t-copy-hint')
+
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      if (tab.classList.contains('active')) return
+      for (const item of tabs) {
+        const active = item === tab
+        item.classList.toggle('active', active)
+        item.setAttribute('aria-selected', String(active))
+      }
+      const { src, label, cmd, ver, metric, dl, suffix, beta } = tab.dataset
+      clearTimeout(swapTimer)
+      if (tImg) tImg.classList.toggle('swapping', !reduce)
+      swapTimer = window.setTimeout(() => {
+        if (tImg && src) {
+          tImg.src = src
+          tImg.alt = label || ''
+          tImg.classList.remove('swapping')
+        }
+        if (tLabel) tLabel.textContent = label || ''
+        if (tVer) tVer.textContent = ver || ''
+        if (tStatVer) scrambleText(tStatVer, ver || '')
+        if (tStatMetric) {
+          tStatMetric.classList.toggle('is-beta', beta === 'true')
+          const dlCount = Number(dl || 0)
+          if (dlCount > 0) animateCount(tStatMetric, dlCount, suffix || '')
+          else tStatMetric.textContent = metric || ''
+        }
+        if (tPkg) tPkg.textContent = cmd || ''
+        if (tCmdBtn) {
+          tCmdBtn.dataset.cmd = cmd || ''
+          tCmdBtn.classList.remove('is-copied')
+          if (tCopyHint) tCopyHint.textContent = tCmdBtn.dataset.copyLabel || ''
+        }
+      }, reduce ? 0 : 160)
+    })
+  }
+
+  // 5. One-click copy command
+  let copyTimer = 0
+  if (tCmdBtn) {
+    tCmdBtn.addEventListener('click', async () => {
+      const text = tCmdBtn.dataset.cmd || ''
+      if (!text) return
+      try {
+        await navigator.clipboard.writeText(text)
+      } catch {
+        // Ignore clipboard denial in restricted environments
+      }
+      tCmdBtn.classList.add('is-copied')
+      if (tCopyHint) tCopyHint.textContent = tCmdBtn.dataset.copiedLabel || ''
+      clearTimeout(copyTimer)
+      copyTimer = window.setTimeout(() => {
+        tCmdBtn.classList.remove('is-copied')
+        if (tCopyHint) tCopyHint.textContent = tCmdBtn.dataset.copyLabel || ''
+      }, 1800)
+    })
+  }
+
+  // 6. Draggable VPT HMR Before/After Slider + Direct Canvas Pointer Drag
   const slider = document.getElementById('hmr-slider')
   const compareBox = document.getElementById('compare-box')
   function setCompare(pct) {
@@ -189,10 +373,11 @@ let timer;const tabs = [...document.querySelectorAll('.dock-btn')];
     slider.value = String(Math.round(clamped))
   }
   let touched = false
-  slider.addEventListener('input', e => { touched=true; setCompare(Number(e.target.value)) })
+  slider.addEventListener('input', e => { touched = true; setCompare(Number(e.target.value)) })
   let dragging = false
   compareBox.addEventListener('pointerdown', e => {
-    touched = true; dragging = true
+    touched = true
+    dragging = true
     compareBox.setPointerCapture(e.pointerId)
     const r = compareBox.getBoundingClientRect()
     setCompare(((e.clientX - r.left) / r.width) * 100)
@@ -226,442 +411,565 @@ let timer;const tabs = [...document.querySelectorAll('.dock-btn')];
 </script>
 
 <style>
-.shell {
-  width: 100%;
-  max-width: 1184px;
-  margin: 0 auto;
-  padding: 0 36px;
-  position: relative;
-  z-index: 3;
-}
-/* 3D TiltedCard + SpotlightCard + macOS Dock Theater */
-.theater {
-  padding: 84px 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-.theater-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-bottom: 36px;
-  gap: 32px;
-}
-.theater-head h2 {
-  font-size: 42px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  margin: 0;
-}
-.theater-head p {
-  font-size: 15px;
-  color: var(--muted);
-  margin: 0;
-  max-width: 420px;
-}
+  .shell {
+    width: 100%;
+    max-width: 1184px;
+    margin: 0 auto;
+    padding: 0 36px;
+    position: relative;
+    z-index: 3;
+  }
 
-.theater-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.68fr);
-  gap: 28px;
-  align-items: start;
-}
+  /* Option B: Aligned Rail + Parameter Stage with React Bits Motion */
+  .theater {
+    padding: 84px 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .theater-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+  .theater-head h2 {
+    font-size: clamp(28px, 3.2vw, 38px);
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    margin: 0;
+  }
+  .theater-head p {
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--muted);
+    margin: 0;
+    max-width: 460px;
+  }
 
-/* React Bits TiltedCard with specular glare */
-.tilt-stage {
-  perspective: 1100px;
-}
-.tilted-card {
-  position: relative;
-  border-radius: 22px;
-  background: #0b0e12;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  overflow: hidden;
-  transform-style: preserve-3d;
-  transition: transform 0.16s ease-out;
-  box-shadow: 0 34px 80px rgba(0, 0, 0, 0.72);
-}
-.tilt-glare {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgba(105, 199, 165, 0.22), transparent 60%);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s;
-  z-index: 4;
-}
-.tilted-card:hover .tilt-glare {
-  opacity: 1;
-}
-.screen-bar {
-  height: 44px;
-  padding: 0 18px;
-  border-bottom: 1px solid var(--line-soft);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--muted);
-}
-.screen-media {
-  height: 420px;
-  background: #06080b;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-.screen-media img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  border-radius: 12px;
-  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), filter 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.screen-media img.swapping {
-  opacity: 0;
-  filter: blur(8px);
-  transform: scale(0.97);
-}
+  .theater-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    gap: 20px;
+    align-items: stretch;
+  }
 
-/* React Bits macOS Magnification Dock */
-.dock-wrap {
-  margin-top: 20px;
-  display: flex;
-  justify-content: center;
-}
-.dock {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 12px;
-  padding: 10px 18px;
-  border-radius: 22px;
-  background: rgba(18, 22, 28, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(20px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.6);
-}
-.dock-btn {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1.5px solid rgba(255, 255, 255, 0.1);
-  padding: 8px;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
-  transform-origin: bottom center;
-}
-.dock-btn.active {
-  background: rgba(105, 199, 165, 0.14);
-  border-color: var(--jade);
-  box-shadow: 0 0 20px rgba(105, 199, 165, 0.42);
-}
-:global([data-theme='light']) .dock-btn {
-  background: var(--surface-alt);
-  border-color: var(--line);
-}
-:global([data-theme='light']) .dock-btn.active {
-  background: rgba(14, 121, 88, 0.1);
-  border-color: var(--jade);
-  box-shadow: 0 0 16px rgba(14, 121, 88, 0.22);
-}
-.dock-btn img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
+  /* Left SpotlightCard Rail */
+  .rail-col {
+    display: grid;
+    gap: 10px;
+  }
+  .spotlight-card {
+    position: relative;
+    text-align: left;
+    border-radius: 18px;
+    padding: 18px 20px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.22s, background-color 0.22s, transform 0.22s;
+  }
+  .spotlight-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(260px circle at var(--sx, 50%) var(--sy, 50%), rgba(105, 199, 165, 0.16), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+  .spotlight-card::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 22%;
+    bottom: 22%;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--jade);
+    opacity: 0;
+    transform: scaleY(0.4);
+    transition: opacity 0.22s, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .spotlight-card:hover::before,
+  .spotlight-card.active::before {
+    opacity: 1;
+  }
+  .spotlight-card.active {
+    border-color: rgba(105, 199, 165, 0.52);
+    background: color-mix(in srgb, var(--jade) 7%, var(--surface));
+  }
+  .spotlight-card.active::after {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  .rail-icon {
+    position: relative;
+    z-index: 1;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    padding: 7px;
+    display: grid;
+    place-items: center;
+  }
+  .rail-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .rail-copy {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+  }
+  .spotlight-card strong {
+    display: block;
+    font-size: 15.5px;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .spotlight-card p {
+    margin: 0 0 8px;
+    font-size: 13px;
+    line-height: 1.52;
+    color: var(--muted);
+  }
+  .spot-meta {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--jade);
+  }
+  .spot-meta.beta {
+    color: var(--amber);
+  }
 
-/* React Bits SpotlightCard Stack */
-.spot-col {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.spotlight-card {
-  position: relative;
-  border-radius: 18px;
-  padding: 20px 22px;
-  background: #0b0e12;
-  border: 1px solid var(--line-soft);
-  overflow: hidden;
-  cursor: pointer;
-  transition: border-color 0.2s;
-}
-.spotlight-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(280px circle at var(--sx, 50%) var(--sy, 50%), rgba(105, 199, 165, 0.18), transparent 65%);
-  opacity: 0;
-  transition: opacity 0.25s;
-  pointer-events: none;
-}
-.spotlight-card:hover::before,
-.spotlight-card.active::before {
-  opacity: 1;
-}
-.spotlight-card.active {
-  border-color: rgba(105, 199, 165, 0.55);
-}
-.spotlight-card strong {
-  display: block;
-  font-size: 16.5px;
-  margin-bottom: 6px;
-  position: relative;
-  z-index: 1;
-}
-.spotlight-card p {
-  margin: 0 0 10px;
-  font-size: 13.5px;
-  color: var(--muted);
-  position: relative;
-  z-index: 1;
-}
-.spot-meta {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--jade);
-  position: relative;
-  z-index: 1;
-}
+  /* Right 3D TiltedCard + Specular Glare + Parameter Aside */
+  .tilt-stage {
+    perspective: 1100px;
+    display: flex;
+  }
+  .tilted-card {
+    position: relative;
+    width: 100%;
+    border-radius: 22px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    transform-style: preserve-3d;
+    transition: transform 0.18s ease-out;
+    box-shadow: 0 28px 68px rgba(0, 0, 0, 0.62);
+    display: flex;
+    flex-direction: column;
+  }
+  .tilt-glare {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgba(105, 199, 165, 0.18), transparent 60%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s;
+    z-index: 4;
+  }
+  .tilted-card:hover .tilt-glare {
+    opacity: 1;
+  }
+  .screen-bar {
+    min-height: 46px;
+    padding: 8px 20px;
+    border-bottom: 1px solid var(--line-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .bar-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--jade);
+    box-shadow: 0 0 10px rgba(105, 199, 165, 0.75);
+    flex-shrink: 0;
+  }
+  .bar-ver {
+    color: var(--jade);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .stage-canvas {
+    flex: 1;
+    background:
+      radial-gradient(380px 260px at 38% 12%, rgba(105, 199, 165, 0.12), transparent 70%),
+      #06090d;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 232px;
+    gap: 22px;
+    align-items: center;
+  }
+  .screen-media {
+    height: 390px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .screen-media img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+    transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), filter 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .screen-media img.swapping {
+    opacity: 0;
+    filter: blur(8px);
+    transform: scale(0.96);
+  }
 
-/* CountUp Telemetry + Spotlight + Specular Border */
-.compare-section {
-  padding: 80px 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-.count-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-  margin-bottom: 56px;
-}
-.count-card {
-  position: relative;
-  padding: 24px 24px 22px;
-  border-radius: 20px;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(10, 13, 16, 0.92));
-  border: 1px solid var(--line-soft);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  overflow: hidden;
-  cursor: pointer;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s, box-shadow 0.22s;
-}
-.count-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(240px circle at var(--cx, 50%) var(--cy, 50%), rgba(105, 199, 165, 0.22), transparent 65%);
-  opacity: 0;
-  transition: opacity 0.25s;
-  pointer-events: none;
-}
-.count-card::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 16%;
-  right: 16%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(105, 199, 165, 0.7), transparent);
-  opacity: 0.45;
-  transition: opacity 0.25s;
-}
-.count-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(105, 199, 165, 0.5);
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 28px rgba(105, 199, 165, 0.14);
-}
-.count-card:hover::before,
-.count-card:hover::after {
-  opacity: 1;
-}
-.count-num {
-  position: relative;
-  z-index: 1;
-  font-family: "Syne", sans-serif;
-  font-size: clamp(30px, 2.8vw, 38px);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-  color: #ffffff;
-  margin-bottom: 10px;
-  white-space: nowrap;
-}
-.count-label {
-  position: relative;
-  z-index: 1;
-  font-size: 13px;
-  color: var(--muted);
-}
-.count-bar {
-  position: relative;
-  z-index: 1;
-  margin-top: 14px;
-  height: 3px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  overflow: hidden;
-}
-.count-bar i {
-  display: block;
-  height: 100%;
-  width: var(--w, 72%);
-  border-radius: 999px;
-  background: linear-gradient(90deg, #69c7a5, #87bdec);
-  box-shadow: 0 0 12px rgba(105, 199, 165, 0.6);
-}
+  .stage-aside {
+    display: grid;
+    gap: 12px;
+  }
+  .aside-stat {
+    padding: 15px 16px;
+    border-radius: 14px;
+    background: rgba(11, 14, 18, 0.78);
+    border: 1px solid var(--line-soft);
+    backdrop-filter: blur(10px);
+  }
+  .aside-stat small {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .aside-stat strong {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .aside-stat .metric-val {
+    color: var(--jade);
+  }
+  .aside-stat .metric-val.is-beta {
+    color: var(--amber);
+  }
 
-.compare-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-  gap: 44px;
-  align-items: center;
-}
-.compare-copy h2 {
-  font-size: 34px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  margin: 0 0 14px;
-}
-.compare-copy p {
-  font-size: 15px;
-  color: var(--muted);
-  margin: 0 0 22px;
-}
-.slider-control {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  color: var(--jade);
-}
-.slider-control input[type="range"] {
-  flex: 1;
-  accent-color: #69c7a5;
-}
-.compare-box {
-  position: relative;
-  height: 350px;
-  border-radius: 20px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: #0b0d10;
-  cursor: ew-resize;
-  user-select: none;
-}
-.compare-box img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-}
-.compare-after {
-  clip-path: inset(0 0 0 50%);
-}
-.compare-divider {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 2px;
-  background: var(--jade);
-  box-shadow: 0 0 20px rgba(105, 199, 165, 0.9);
-  pointer-events: none;
-}
-.compare-knob {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgba(6, 14, 11, 0.92);
-  border: 1.5px solid var(--jade);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 18px rgba(105, 199, 165, 0.45);
-  color: #e2fff4;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  display: grid;
-  place-items: center;
-}
-.compare-tag {
-  position: absolute;
-  bottom: 14px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.78);
-  border: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
+  .cmd-copy-btn {
+    position: relative;
+    overflow: hidden;
+    text-align: left;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(11, 14, 18, 0.86);
+    border: 1px solid rgba(105, 199, 165, 0.34);
+    color: var(--ink);
+    cursor: pointer;
+    display: grid;
+    gap: 8px;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.18s;
+  }
+  .cmd-copy-btn:hover {
+    border-color: var(--jade);
+    box-shadow: 0 0 24px rgba(105, 199, 165, 0.2);
+    transform: translateY(-1px);
+  }
+  .cmd-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .cmd-icons {
+    display: inline-flex;
+    color: var(--jade);
+  }
+  .cmd-copy-btn .icon-check { display: none; }
+  .cmd-copy-btn.is-copied .icon-copy { display: none; }
+  .cmd-copy-btn.is-copied .icon-check { display: block; }
+  .cmd-copy-btn.is-copied .cmd-head { color: var(--jade); }
+  .cmd-copy-btn code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--jade);
+    overflow-wrap: anywhere;
+  }
 
+  /* CountUp Telemetry + Spotlight + Specular Border */
+  .compare-section {
+    padding: 80px 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .count-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 56px;
+  }
+  .count-card {
+    position: relative;
+    padding: 24px 24px 22px;
+    border-radius: 20px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(10, 13, 16, 0.92));
+    border: 1px solid var(--line-soft);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s, box-shadow 0.22s;
+  }
+  .count-card span { display: block; }
+  .count-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(240px circle at var(--cx, 50%) var(--cy, 50%), rgba(105, 199, 165, 0.22), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+  .count-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 16%;
+    right: 16%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(105, 199, 165, 0.7), transparent);
+    opacity: 0.45;
+    transition: opacity 0.25s;
+  }
+  .count-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(105, 199, 165, 0.5);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 28px rgba(105, 199, 165, 0.14);
+  }
+  .count-card:hover::before,
+  .count-card:hover::after {
+    opacity: 1;
+  }
+  .count-num {
+    position: relative;
+    z-index: 1;
+    font-family: "Syne", sans-serif;
+    font-size: clamp(30px, 2.8vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    color: #ffffff;
+    margin-bottom: 10px;
+    white-space: nowrap;
+  }
+  .count-label {
+    position: relative;
+    z-index: 1;
+    font-size: 13px;
+    color: var(--muted);
+  }
 
-.spotlight-card { text-align:left; } .count-card span{display:block}.compare-box{touch-action:pan-y}.spotlight-card,.count-card{cursor:pointer}
-:global([data-theme='light']) :is(.tilted-card,.spotlight-card,.count-card,.dock) {
-  background: var(--surface);
-  color: var(--ink);
-  border-color: var(--line);
-}
-:global([data-theme='light']) .tilted-card {
-  box-shadow: 0 22px 50px rgb(15 23 42 / 8%), 0 2px 8px rgb(15 23 42 / 4%);
-}
-:global([data-theme='light']) .screen-bar {
-  background: rgb(255 255 255 / 92%);
-  border-bottom-color: var(--line-soft);
-}
-:global([data-theme='light']) .screen-media {
-  background:
-    radial-gradient(520px 260px at 50% 0%, rgb(14 121 88 / 6%), transparent 72%),
-    #f2f4f7;
-}
-:global([data-theme='light']) .screen-media img {
-  border: 1px solid rgb(15 23 42 / 8%);
-  box-shadow: 0 14px 36px rgb(15 23 42 / 10%), 0 2px 6px rgb(15 23 42 / 5%);
-}
-:global([data-theme='light']) .dock {
-  background: rgb(255 255 255 / 92%);
-  box-shadow: 0 14px 34px rgb(15 23 42 / 8%), 0 2px 6px rgb(15 23 42 / 4%);
-}
-:global([data-theme='light']) .spotlight-card:hover,
-:global([data-theme='light']) .spotlight-card.active {
-  border-color: rgb(14 121 88 / 38%);
-  box-shadow: 0 10px 26px rgb(15 23 42 / 6%);
-}
-:global([data-theme='light']) .count-card {
-  background: linear-gradient(160deg, #fff, #f7f9fb);
-  box-shadow: 0 10px 28px rgb(15 23 42 / 5%);
-}
-:global([data-theme='light']) .count-card:hover {
-  border-color: rgb(14 121 88 / 38%);
-  box-shadow: 0 16px 36px rgb(15 23 42 / 9%);
-}
-:global([data-theme='light']) .count-num { color: var(--ink); }
-:global([data-theme='light']) .compare-box {
-  background: #f2f4f7;
-  box-shadow: 0 16px 38px rgb(15 23 42 / 8%);
-}
-:global([data-theme='light']) .compare-knob {
-  background: rgb(255 255 255 / 96%);
-  color: var(--jade);
-  box-shadow: 0 6px 18px rgb(15 23 42 / 14%), 0 0 0 3px rgb(14 121 88 / 12%);
-}
-:global([data-theme='light']) .compare-tag {
-  background: rgb(255 255 255 / 92%);
-  color: var(--ink);
-  backdrop-filter: blur(8px);
-}
-@media(max-width:820px){.theater-grid,.compare-layout{grid-template-columns:minmax(0,1fr);gap:28px}.count-row{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{padding-inline:20px}.tilt-stage,.screen-media,.compare-box{max-width:100%}.screen-bar{flex-wrap:wrap}.theater,.compare-section{padding:44px 0}}
-@media (max-width: 400px) {
-  .dock { gap: 5px; padding-inline: 8px; max-width: 100%; }
-  .dock-btn { width: 42px; height: 44px; }
-}
+  .compare-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    gap: 44px;
+    align-items: center;
+  }
+  .compare-copy h2 {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin: 0 0 14px;
+  }
+  .compare-copy p {
+    font-size: 15px;
+    color: var(--muted);
+    margin: 0 0 22px;
+  }
+  .slider-control {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--jade);
+  }
+  .slider-control input[type="range"] {
+    flex: 1;
+    accent-color: var(--jade);
+  }
+  .compare-box {
+    position: relative;
+    height: 350px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #0b0d10;
+    cursor: ew-resize;
+    user-select: none;
+    touch-action: pan-y;
+  }
+  .compare-box img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .compare-after {
+    clip-path: inset(0 0 0 50%);
+  }
+  .compare-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    background: var(--jade);
+    box-shadow: 0 0 20px rgba(105, 199, 165, 0.9);
+    pointer-events: none;
+  }
+  .compare-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(6, 14, 11, 0.92);
+    border: 1.5px solid var(--jade);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 18px rgba(105, 199, 165, 0.45);
+    color: #e2fff4;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    display: grid;
+    place-items: center;
+  }
+  .compare-tag {
+    position: absolute;
+    bottom: 14px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.78);
+    border: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  /* Light Theme Overrides */
+  :global([data-theme='light']) .rail-icon {
+    background: var(--surface-alt);
+    border-color: var(--line-soft);
+  }
+  :global([data-theme='light']) .spotlight-card:hover,
+  :global([data-theme='light']) .spotlight-card.active {
+    border-color: rgb(14 121 88 / 38%);
+    background: rgb(14 121 88 / 4%);
+    box-shadow: 0 10px 24px rgb(15 23 42 / 5%);
+  }
+  :global([data-theme='light']) .tilted-card {
+    box-shadow: 0 22px 50px rgb(15 23 42 / 8%), 0 2px 8px rgb(15 23 42 / 4%);
+  }
+  :global([data-theme='light']) .stage-canvas {
+    background:
+      radial-gradient(420px 260px at 38% 0%, rgb(14 121 88 / 7%), transparent 72%),
+      #f2f4f7;
+  }
+  :global([data-theme='light']) .screen-media img {
+    border-color: rgb(15 23 42 / 8%);
+    box-shadow: 0 14px 36px rgb(15 23 42 / 10%), 0 2px 6px rgb(15 23 42 / 5%);
+  }
+  :global([data-theme='light']) .aside-stat,
+  :global([data-theme='light']) .cmd-copy-btn {
+    background: rgb(255 255 255 / 92%);
+    border-color: var(--line);
+  }
+  :global([data-theme='light']) .cmd-copy-btn:hover {
+    border-color: var(--jade);
+    box-shadow: 0 8px 20px rgb(14 121 88 / 12%);
+  }
+  :global([data-theme='light']) .count-card {
+    background: linear-gradient(160deg, #fff, #f7f9fb);
+    border-color: var(--line);
+    box-shadow: 0 10px 28px rgb(15 23 42 / 5%);
+  }
+  :global([data-theme='light']) .count-card:hover {
+    border-color: rgb(14 121 88 / 38%);
+    box-shadow: 0 16px 36px rgb(15 23 42 / 9%);
+  }
+  :global([data-theme='light']) .count-num { color: var(--ink); }
+  :global([data-theme='light']) .compare-box {
+    background: #f2f4f7;
+    box-shadow: 0 16px 38px rgb(15 23 42 / 8%);
+  }
+  :global([data-theme='light']) .compare-knob {
+    background: rgb(255 255 255 / 96%);
+    color: var(--jade);
+    box-shadow: 0 6px 18px rgb(15 23 42 / 14%), 0 0 0 3px rgb(14 121 88 / 12%);
+  }
+  :global([data-theme='light']) .compare-tag {
+    background: rgb(255 255 255 / 92%);
+    color: var(--ink);
+    backdrop-filter: blur(8px);
+  }
+
+  @media (max-width: 1020px) {
+    .theater-grid,
+    .stage-canvas {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stage-aside {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cmd-copy-btn {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 820px) {
+    .compare-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+    }
+    .count-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .shell {
+      padding-inline: 20px;
+    }
+    .theater,
+    .compare-section {
+      padding: 48px 0;
+    }
+    .screen-media {
+      height: 300px;
+    }
+  }
+  @media (max-width: 520px) {
+    .stage-aside {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 </style>
