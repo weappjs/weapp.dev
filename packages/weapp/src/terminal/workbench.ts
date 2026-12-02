@@ -20,7 +20,7 @@ import { projectPreview } from './preview.js'
 import { renderProjectPreview, renderScene } from './scenes.js'
 import { clipLine, graphemes, padLine, TerminalSession } from './session.js'
 import { placeStarLabels, renderStarAtlasLayers } from './star-atlas-raster.js'
-import { bgCode, cardHiBg, clipEllipsis, DEFAULT_THEME, dimTheme, fg, fixedPill, getTheme, highlightRow, hoverRowBg, keycap, linkOsc8, mixHex, paneFooter, paneHeader, paneRow, pill, rule, saveTheme, subBox, surfaceLine, THEME_SPECS, themeDescription, themeLabel, THEMES } from './theme.js'
+import { bgCode, cardHiBg, clipEllipsis, DEFAULT_THEME, dimTheme, fg, fixedPill, getTheme, highlightRow, hoverRowBg, keycap, linkOsc8, mixHex, paneFooter, paneHeader, paneRow, pill, renderLogoSprite, rule, saveTheme, subBox, surfaceLine, THEME_SPECS, themeDescription, themeLabel, THEMES } from './theme.js'
 import { compileDesktopUiFrame } from './ui-surface-raster.js'
 
 const projectId = (project: CatalogProject) => project.slug || project.id || project.packageName
@@ -2601,7 +2601,11 @@ export class Workbench {
     if (cursorPos) {
       cursorPos.row += chromeGap + chromePadding
     }
-    return { screen, underlyingScreen, isThemeModal, protocol, width, height, projects, focusTo, hideVisual, wide, chromePadding, chromeGap, leftWidth, leftBoxWidth, rightBoxWidth, visualWidth, visualHeight, cockpitHeight, lines, stageTop, stageCaption, emblemSlug, emblemTitle, nodeLabels, left: leftColumn, inspectorBox, footer: styledFooter, preview, hitZones, cursorPos }
+    // iTerm2 inline images occupy character cells that the animated orbit rewrites.
+    const logoSprite = protocol === 'iterm2' && wide && !isThemeModal && visualWidth >= 40
+      ? renderLogoSprite(emblemSlug, theme.bg, this.ctx.color)
+      : []
+    return { screen, underlyingScreen, isThemeModal, protocol, width, height, projects, focusTo, hideVisual, wide, chromePadding, chromeGap, leftWidth, leftBoxWidth, rightBoxWidth, visualWidth, visualHeight, cockpitHeight, lines, stageTop, stageCaption, emblemSlug, emblemTitle, logoSprite, nodeLabels, left: leftColumn, inspectorBox, footer: styledFooter, preview, hitZones, cursorPos }
   }
 
   frame() {
@@ -2620,7 +2624,7 @@ export class Workbench {
       ? cached.value
       : this.layout(width, viewportHeight, progressLabel)
     this.layoutCache = { width, height: viewportHeight, screen: this.screen, lang: this.ctx.lang, theme: themeName, color: this.ctx.color, motion: this.ctx.motion, progressLabel, hoveredKey: this.hoveredKey, value: layout }
-    const { screen, underlyingScreen, isThemeModal, protocol, height, projects, focusTo, hideVisual, wide, chromePadding, chromeGap, leftBoxWidth, rightBoxWidth, visualWidth, visualHeight, cockpitHeight, stageTop, stageCaption, emblemSlug, emblemTitle, nodeLabels, left, inspectorBox, footer, preview, hitZones, cursorPos } = layout
+    const { screen, underlyingScreen, isThemeModal, protocol, height, projects, focusTo, hideVisual, wide, chromePadding, chromeGap, leftBoxWidth, rightBoxWidth, visualWidth, visualHeight, cockpitHeight, stageTop, stageCaption, emblemSlug, emblemTitle, logoSprite, nodeLabels, left, inspectorBox, footer, preview, hitZones, cursorPos } = layout
     this.hitZones = hitZones
     this.session.setCursor(cursorPos)
     if (focusTo !== this.focusTo) {
@@ -2641,7 +2645,11 @@ export class Workbench {
     const previewTransition = !this.ctx.motion || this.paused ? 1 : Math.min(1, (this.time - this.previewAt) / 0.25)
     const isOpeningLogo = underlyingScreen === this.hall && this.ctx.motion && this.time < 1.2 && protocol === 'unicode'
     const isCelebration = Boolean(preview && underlyingScreen.type === 'result' && underlyingScreen.successAt !== undefined)
-    const showInlineLogo = Boolean(wide && this.ctx.color && !isCelebration && !isThemeModal && !isOpeningLogo && protocol !== 'unicode' && visualHeight >= 7 && visualWidth >= 40)
+    const showInlineLogo = Boolean(wide && this.ctx.color && !isCelebration && !isThemeModal && (protocol === 'kitty' || protocol === 'sixel') && visualHeight >= 7 && visualWidth >= 40)
+    // Match the scene's inline-logo caption row, leaving it clear of the sprite.
+    const spriteTop = Math.min(visualHeight - 2, Math.floor(visualHeight / 2) + 2) - logoSprite.length
+    const spriteLeft = logoSprite.length ? Math.floor((visualWidth - stringWidth(logoSprite[0])) / 2) : 0
+    const showLogoSprite = logoSprite.length > 0 && spriteTop >= 1 && spriteLeft >= 1 && !isCelebration
     const stageInnerRow = 3 + chromeGap + chromePadding
     const stageInnerLeftCol = leftBoxWidth + 5
     if (showInlineLogo) {
@@ -2658,7 +2666,7 @@ export class Workbench {
 
     const visualTheme = isThemeModal ? dimTheme(theme) : theme
     const fallbackBadge = this.session.asciiGlyphs ? 'ASCII FALLBACK' : 'UNICODE · FALLBACK'
-    const protocolBadge = !showInlineLogo ? fallbackBadge : protocol === 'sixel' ? 'SIXEL' : protocol === 'kitty' ? 'KITTY · PNG' : 'iTerm2 · PNG'
+    const protocolBadge = showLogoSprite ? 'ANSI · LOGO' : showInlineLogo ? (protocol === 'sixel' ? 'SIXEL' : 'KITTY · PNG') : fallbackBadge
     const useDesktopUi = Boolean(wide && this.ctx.color && protocol === 'kitty')
     const useKittyBackdrop = Boolean(showInlineLogo && protocol === 'kitty' && !isCelebration)
     let atlasText: DesktopText[] = []
@@ -2715,10 +2723,14 @@ export class Workbench {
 
     const visual = (artWidth: number, artHeight: number) => isCelebration && preview
       ? renderProjectPreview({ width: artWidth, height: artHeight, from: this.previewFrom, to: this.previewTo, transition: previewTransition, time: this.ctx.motion ? this.time : 0, color: this.ctx.color, celebration: this.ctx.motion ? (this.time - (underlyingScreen.type === 'result' ? underlyingScreen.successAt! : 0)) / 0.8 : 1, palette: visualTheme.palette, surfaceBg: wide && this.ctx.color ? visualTheme.bg : undefined })
-      : renderScene(isOpeningLogo ? 'logo' : 'orbit', { width: artWidth, height: artHeight, time: this.ctx.motion ? this.time : 1.2, opening: underlyingScreen === this.hall, catalog: projects, logo: this.ctx.logo, color: this.ctx.color, focus: this.focus, palette: visualTheme.palette, emblem: emblemSlug, emblemTitle, nodeLabels, surfaceBg: wide && this.ctx.color ? visualTheme.bg : undefined, inlineImage: showInlineLogo, kittyBackdrop: useKittyBackdrop, fitViewport: wide, protocolBadge: wide && !isThemeModal ? protocolBadge : undefined })
+      : renderScene(isOpeningLogo ? 'logo' : 'orbit', { width: artWidth, height: artHeight, time: this.ctx.motion ? this.time : 1.2, opening: underlyingScreen === this.hall, catalog: projects, logo: this.ctx.logo, color: this.ctx.color, focus: this.focus, palette: visualTheme.palette, emblem: emblemSlug, emblemTitle, nodeLabels, surfaceBg: wide && this.ctx.color ? visualTheme.bg : undefined, inlineImage: showInlineLogo || showLogoSprite, kittyBackdrop: useKittyBackdrop, fitViewport: wide, protocolBadge: wide && !isThemeModal ? protocolBadge : undefined })
     const lines = [...layout.lines]
     if (wide) {
-      const stageRows = visual(visualWidth, visualHeight).map(row => paneRow(clipLine(row, visualWidth), rightBoxWidth, this.ctx.color, visualTheme, false, visualTheme.bg, useKittyBackdrop))
+      const stageRows = visual(visualWidth, visualHeight).map((row, index) => {
+        const sprite = showLogoSprite ? logoSprite[index - spriteTop] : undefined
+        const content = sprite ? this.spliceOverlayRow(row, sprite, spriteLeft, visualWidth, visualTheme.bg) : row
+        return paneRow(clipLine(content, visualWidth), rightBoxWidth, this.ctx.color, visualTheme, false, visualTheme.bg, useKittyBackdrop)
+      })
       const stageBox = [
         stageTop,
         ...stageRows,
