@@ -143,8 +143,8 @@ const counters = [
 
     <div class="compare-layout">
       <div class="compare-copy">
-        <h2>{zh ? '拖动对比 VPT 接入前后的热更新实景' : 'Compare hot reload before and after VPT'}</h2>
-        <p>{zh ? '已有 Taro 项目通过 vite-plugin-taro 平滑接入 Vite，不重写业务页面即可获得现代构建体验。' : 'Bring Vite to an existing Taro project with vite-plugin-taro, without rewriting your pages.'}</p>
+        <h2>{zh ? 'VPT 热更新对比' : 'VPT hot reload'}</h2>
+        <p>{zh ? 'Taro 项目无缝接入 Vite，无需重写业务代码。' : 'Drop Vite into existing Taro apps with zero rewrites.'}</p>
         <div class="slider-control">
           <span>{zh ? '迁移前' : 'Before'}</span>
           <input id="hmr-slider" type="range" min="10" max="90" value="50" aria-label={zh ? '对比 VPT 迁移前后' : 'Compare before and after VPT'} />
