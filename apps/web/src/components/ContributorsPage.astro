@@ -1,4 +1,5 @@
 ---
+import ChevronDown from '@lucide/astro/icons/chevron-down'
 import type {Locale} from '../types/project'
 import { getSiteCopy,localizePath } from '../i18n/ui'
 interface Props {locale:Locale}
@@ -44,7 +45,34 @@ const copy=getSiteCopy(locale).contributors
           </div>
         </aside>
       </section>
-    <details class="policy"><summary>{zh ? "审核与发放规则" : "Review and allocation rules"}</summary>{copy.sections.map(s=><p><b>{s.title}</b> · {s.body}</p>)}<p>{copy.payout.join(' ')}</p>{copy.repos.map(r=><a href={r.url}>{r.name} ↗ </a>)} <a href={localizePath(locale,'/sponsors/')}>{zh ? "查看赞助图谱" : "View sponsor graph"}</a></details></main>
+      <section class="policy-sec">
+        <details class="policy" open>
+          <summary class="policy-summary">
+            <span>{zh ? "审核与发放规则" : "Review and allocation rules"}</span>
+            <ChevronDown class="chevron" size={18} aria-hidden="true" />
+          </summary>
+          <div class="policy-body">
+            <div class="policy-grid">
+              {copy.sections.map(s => (
+                <div class="policy-item">
+                  <strong>{s.title}</strong>
+                  <p>{s.body}</p>
+                </div>
+              ))}
+            </div>
+            <div class="policy-payout">
+              {copy.payout.map((step, idx) => (
+                <span class="payout-step"><i>{idx + 1}</i>{step}</span>
+              ))}
+            </div>
+            <div class="policy-links">
+              {copy.repos.map(r => <a class="policy-pill" href={r.url} target="_blank" rel="noopener noreferrer">{r.name} ↗</a>)}
+              <a class="policy-pill policy-pill--primary" href={localizePath(locale, '/sponsors/')}>{zh ? "查看赞助图谱" : "View sponsor graph"} →</a>
+            </div>
+          </div>
+        </details>
+      </section>
+</main>
 <script is:inline>
 {
 const rows=[...document.querySelectorAll('.calc-row')];for(const row of rows){row.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const c=row.querySelector('[data-count]');c.textContent=Math.max(0,Number(c.textContent)+Number(b.dataset.d));const total=rows.reduce((sum,r)=>sum+Number(r.dataset.weight)*Number(r.querySelector('[data-count]').textContent),0);document.getElementById('v-total').textContent=total+(document.documentElement.lang.startsWith('zh')?' 分':' pts')})}
@@ -142,5 +170,100 @@ const rows=[...document.querySelectorAll('.calc-row')];for(const row of rows){ro
     justify-content: space-between;
     align-items: center;
   }
-h2,h3,strong{font-weight:700}td,th{text-align:start}.policy{color:var(--muted);padding-bottom:28px}.policy summary{cursor:pointer}.policy a{color:var(--jade)}@media(max-width:800px){.shell{padding-inline:20px}.hero,.rules-grid{grid-template-columns:1fr;gap:18px}.hero h1{font-size:38px}.buckets{grid-template-columns:1fr}.rules-grid{padding:32px 0}.stepper{flex-shrink:0}}
+  .policy-sec { padding: 0 0 72px; }
+  .policy {
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .policy[open] { border-color: var(--line); }
+  .policy-summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    user-select: none;
+    transition: color 0.18s;
+  }
+  .policy-summary::-webkit-details-marker { display: none; }
+  .policy-summary:hover { color: var(--jade); }
+  .chevron { flex-shrink: 0; color: var(--muted); transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s; }
+  .policy[open] > .policy-summary .chevron { transform: rotate(180deg); color: var(--jade); }
+  .policy-body { padding: 0 24px 24px; display: grid; gap: 18px; }
+  .policy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .policy-item {
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: var(--surface-alt);
+    border: 1px solid var(--line-soft);
+  }
+  .policy-item strong { display: block; font-size: 14.5px; color: var(--ink); margin-bottom: 6px; }
+  .policy-item p { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--muted); }
+  .policy-payout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: var(--surface-alt);
+    border: 1px solid var(--line-soft);
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .payout-step { display: inline-flex; align-items: center; gap: 8px; }
+  .payout-step i {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    font: 700 11px/1 var(--font-mono);
+    font-style: normal;
+    color: var(--jade);
+    background: rgb(105 199 165 / 14%);
+    border: 1px solid rgb(105 199 165 / 32%);
+  }
+  .policy-links { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px; }
+  .policy-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-alt);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    transition: border-color 0.18s, color 0.18s;
+  }
+  .policy-pill:hover { border-color: var(--jade); color: var(--jade); }
+  .policy-pill--primary {
+    color: var(--jade);
+    background: rgb(105 199 165 / 12%);
+    border-color: rgb(105 199 165 / 35%);
+  }
+  :global([data-theme='light']) .policy-pill--primary {
+    background: rgb(14 121 88 / 8%);
+    border-color: rgb(14 121 88 / 28%);
+  }
+  h2, h3, strong { font-weight: 700; }
+  td, th { text-align: start; }
+  @media (max-width: 800px) {
+    .shell { padding-inline: 20px; }
+    .hero, .rules-grid, .policy-grid { grid-template-columns: 1fr; gap: 18px; }
+    .hero h1 { font-size: 38px; }
+    .buckets { grid-template-columns: 1fr; }
+    .rules-grid { padding: 32px 0; }
+    .stepper { flex-shrink: 0; }
+    .policy-summary, .policy-body { padding-inline: 18px; }
+  }
 </style>

@@ -1,5 +1,6 @@
 ---
 import BrandMark from '@weapp-io/site-ui/BrandMark.astro'
+import ChevronDown from '@lucide/astro/icons/chevron-down'
 import type {Locale} from '../types/project'
 import {localizePath} from '../i18n/ui'
 import { getDisplaySponsors, loadPublicSponsors } from '../lib/sponsors'
@@ -166,14 +167,25 @@ const sponsors = getDisplaySponsors(ledger.items)
           </article>
         </div>
       </section>
-    <details id="ledger" open>
-      <summary>{zh ? "公开赞助名单" : "Public sponsor list"} ({sponsors.length})</summary>
-      <ul class="sponsor-list">{sponsors.map(p => <li>
-        <SponsorLogo sponsor={p} alt="" />
-        {p.brandUrl || p.profileUrl ? <a href={p.brandUrl ?? p.profileUrl}>{p.brandName ?? p.login}</a> : p.brandName ?? p.login ?? (zh ? '匿名支持者' : 'Anonymous supporter')}
-      </li>)}</ul>
-      <a href={ledger.repositoryUrl}>{zh ? "核对公开账本" : "Verify public records"} ↗</a>
-    </details></main>
+      <section class="ledger-sec">
+        <details class="ledger-card" id="ledger" open>
+          <summary class="ledger-summary">
+            <span class="ledger-title-group">
+              <span>{zh ? "公开赞助名单" : "Public sponsor list"}</span>
+              <span class="ledger-count">{sponsors.length}</span>
+            </span>
+            <ChevronDown class="chevron" size={18} aria-hidden="true" />
+          </summary>
+          <div class="ledger-body">
+            <ul class="sponsor-list">{sponsors.map(p => <li class="sponsor-chip">
+              <SponsorLogo sponsor={p} alt="" />
+              {p.brandUrl || p.profileUrl ? <a href={p.brandUrl ?? p.profileUrl} target="_blank" rel="noopener noreferrer">{p.brandName ?? p.login}</a> : <span>{p.brandName ?? p.login ?? (zh ? '匿名支持者' : 'Anonymous supporter')}</span>}
+            </li>)}</ul>
+            <a class="ledger-link" href={ledger.repositoryUrl} target="_blank" rel="noopener noreferrer">{zh ? "核对公开账本" : "Verify public records"} ↗</a>
+          </div>
+        </details>
+      </section>
+</main>
 <script is:inline>
 {
 const fmt = n => '¥' + n.toLocaleString('zh-CN')
@@ -375,4 +387,73 @@ const fmt = n => '¥' + n.toLocaleString('zh-CN')
   .r-card strong { display: block; font-size: 16px; margin-bottom: 6px; }
   .r-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
 h2,h3,strong{font-weight:700}summary{cursor:pointer}#ledger{padding-bottom:32px;color:var(--muted)}#ledger a{color:var(--jade)}:global([data-theme='light']) :is(.graph-card,.target-node,.source-orb){background:var(--surface);color:var(--ink);box-shadow:var(--shadow-card)}@media(max-width:860px){.shell{padding-inline:20px}.hero h1{font-size:38px}.graph-top,.sim-disclaimer{flex-direction:column;align-items:flex-start;gap:12px}.energy-stage{grid-template-columns:minmax(0,.8fr) minmax(12px,.3fr) minmax(0,1fr)}.graph-card{padding:18px}.target-node,.source-orb{padding:12px}.node-head{flex-wrap:wrap}.record-grid{grid-template-columns:1fr}}@media(max-width:580px){.energy-stage{grid-template-columns:minmax(0,1fr);gap:20px}.stream-svg{display:none}.target-stack{border-left:2px solid var(--jade);padding-left:12px}.sim-controls,.hero-actions{flex-wrap:wrap}}
+  .ledger-sec { padding: 0 0 72px; }
+  .ledger-card {
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .ledger-card[open] { border-color: var(--line); }
+  .ledger-summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    user-select: none;
+    transition: color 0.18s;
+  }
+  .ledger-summary::-webkit-details-marker { display: none; }
+  .ledger-summary:hover { color: var(--jade); }
+  .ledger-title-group { display: inline-flex; align-items: center; gap: 10px; }
+  .ledger-count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: var(--jade);
+    background: rgb(105 199 165 / 14%);
+    border: 1px solid rgb(105 199 165 / 30%);
+  }
+  .chevron { flex-shrink: 0; color: var(--muted); transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s; }
+  .ledger-card[open] > .ledger-summary .chevron { transform: rotate(180deg); color: var(--jade); }
+  .ledger-body { padding: 0 24px 24px; display: grid; gap: 16px; justify-items: start; }
+  .sponsor-list { display: flex; flex-wrap: wrap; gap: 12px; list-style: none; padding: 0; margin: 0; }
+  .sponsor-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: var(--surface-alt);
+    border: 1px solid var(--line-soft);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .sponsor-chip a { color: var(--ink); transition: color 0.18s; }
+  .sponsor-chip a:hover { color: var(--jade); }
+  .ledger-link {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--jade);
+    background: rgb(105 199 165 / 12%);
+    border: 1px solid rgb(105 199 165 / 32%);
+    transition: border-color 0.18s;
+  }
+  .ledger-link:hover { border-color: var(--jade); }
+  :global([data-theme='light']) .ledger-link { background: rgb(14 121 88 / 8%); border-color: rgb(14 121 88 / 26%); }
 </style>
