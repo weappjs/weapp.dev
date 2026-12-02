@@ -334,7 +334,9 @@ export function initAnalytics(): void {
   const quickToggle = document.querySelector<HTMLButtonElement>('[data-consent-toggle]')
   const status = document.querySelector<HTMLOutputElement>('[data-consent-status]')
   const syncQuickToggle = (enabled: boolean) => {
-    if (!quickToggle || !status) return
+    if (!quickToggle || !status) {
+      return
+    }
     const state = enabled ? 'on' : 'off'
     quickToggle.disabled = privacySignal
     quickToggle.setAttribute('aria-pressed', String(enabled))

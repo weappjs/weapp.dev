@@ -6,8 +6,13 @@ for (const button of themeButtons) {
     const next = root.dataset.theme === 'light' ? 'dark' : 'light'
     const apply = () => {
       root.dataset.theme = next
-      for (const control of themeButtons) control.setAttribute('aria-pressed', String(next === 'dark'))
-      try { localStorage.setItem('weapp-theme', next) } catch { /* The current page still changes theme. */ }
+      for (const control of themeButtons) {
+        control.setAttribute('aria-pressed', String(next === 'dark'))
+      }
+      try {
+        localStorage.setItem('weapp-theme', next)
+      }
+      catch { /* The current page still changes theme. */ }
     }
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       apply()
@@ -20,7 +25,9 @@ for (const button of themeButtons) {
     const transition = document.startViewTransition(apply)
     void transition.ready.then(() => {
       root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] }, {
-        duration: 480, easing: 'cubic-bezier(.22, 1, .36, 1)', pseudoElement: '::view-transition-new(root)',
+        duration: 480,
+        easing: 'cubic-bezier(.22, 1, .36, 1)',
+        pseudoElement: '::view-transition-new(root)',
       })
     }).catch(() => { /* A subsequent navigation can skip the visual transition. */ })
   })
@@ -32,17 +39,21 @@ addEventListener('scroll', () => {
   root.classList.add('is-scrolling')
   clearTimeout(timer)
   timer = window.setTimeout(() => root.classList.remove('is-scrolling'), 700)
-  if (progress) progress.style.transform = `scaleX(${Math.min(1, Math.max(0, scrollY / Math.max(1, root.scrollHeight - innerHeight)))})`
+  if (progress) {
+    progress.style.transform = `scaleX(${Math.min(1, Math.max(0, scrollY / Math.max(1, root.scrollHeight - innerHeight)))})`
+  }
 }, { passive: true })
 addEventListener('pointermove', event => root.classList.toggle('scrollbar-hover', event.pointerType !== 'touch' && event.clientX >= root.clientWidth - 16), { passive: true })
 root.addEventListener('pointerleave', () => root.classList.remove('scrollbar-hover'))
 
 const menu = document.querySelector<HTMLDetailsElement>('[data-mobile-menu]')
 if (menu) {
-  document.addEventListener('click', event => {
-    if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false
+  document.addEventListener('click', (event) => {
+    if (menu.open && event.target instanceof Node && !menu.contains(event.target)) {
+      menu.open = false
+    }
   })
-  menu.addEventListener('keydown', event => {
+  menu.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && menu.open) {
       menu.open = false
       menu.querySelector('summary')?.focus()

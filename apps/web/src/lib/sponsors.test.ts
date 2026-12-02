@@ -17,8 +17,12 @@ describe('website sponsor acknowledgments', () => {
 
   it('uses the confirmed link and both supplied wordmarks when the feed also lists GCC', () => {
     const sponsors = getDisplaySponsors([{
-      id: 'org:partner', kind: 'business', tier: 'gold', brandName: 'GCC',
-      brandUrl: 'https://example.org/', displaySites: ['weapp'],
+      id: 'org:partner',
+      kind: 'business',
+      tier: 'gold',
+      brandName: 'GCC',
+      brandUrl: 'https://example.org/',
+      displaySites: ['weapp'],
     }])
     expect(sponsors).toHaveLength(1)
     expect(sponsors[0]).toMatchObject({ brandUrl: 'https://example.org/', logoUrl: '/sponsors/gcc-black.png', darkLogoUrl: '/sponsors/gcc-white.png' })

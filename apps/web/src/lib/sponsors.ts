@@ -29,8 +29,13 @@ export interface DisplaySponsor extends PublicSponsor {
 /** Site acknowledgments do not add receipts or amounts to the external ledger. */
 export function getDisplaySponsors(items: readonly PublicSponsor[]): DisplaySponsor[] {
   const gcc: DisplaySponsor = {
-    id: 'manual:gcc', kind: 'business', tier: 'gold', brandName: 'GCC',
-    displaySites: ['weapp'], logoUrl: '/sponsors/gcc-black.png', darkLogoUrl: '/sponsors/gcc-white.png',
+    id: 'manual:gcc',
+    kind: 'business',
+    tier: 'gold',
+    brandName: 'GCC',
+    displaySites: ['weapp'],
+    logoUrl: '/sponsors/gcc-black.png',
+    darkLogoUrl: '/sponsors/gcc-white.png',
   }
   const result: DisplaySponsor[] = [gcc]
   for (const item of items) {

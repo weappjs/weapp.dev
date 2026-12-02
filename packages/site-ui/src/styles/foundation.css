@@ -13,13 +13,14 @@
   --color-highlight: var(--highlight);
   --font-display: var(--font-sans);
   --font-sans: 'Inter Variable', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, sfmono-regular, menlo, monospace;
   --radius-panel: 20px;
   --shadow-panel: 0 18px 48px var(--shadow);
 }
 
 :root {
   color-scheme: dark;
+
   --void: #000;
   --bg: #030406;
   --background: var(--bg);
@@ -63,6 +64,7 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
+
   --void: #fafaf8;
   --bg: var(--void);
   --surface: #fff;
@@ -90,8 +92,8 @@
 
 html {
   scrollbar-gutter: stable;
-  scrollbar-width: thin;
   scrollbar-color: transparent transparent;
+  scrollbar-width: thin;
 }
 
 html.is-scrolling,
@@ -202,5 +204,11 @@ html[data-page='contributors'] body {
 }
 
 ::view-transition-old(root),
-::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-new(root) { z-index: 1; }
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+::view-transition-new(root) {
+  z-index: 1;
+}
