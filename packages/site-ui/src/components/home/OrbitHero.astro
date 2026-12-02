@@ -29,7 +29,7 @@ const metric = (id:string) => {
               <span id="decrypt-txt">{badge}</span>
             </div>
             <h1 id="home-hero-title" class:list={['hero-title', { 'hero-title--en': !zh }]}>
-              {zh ? (<>让小程序开发<br />回归现代前端</>) : (<>Modern frontend tooling<br />for <span class="nowrap">mini-programs</span></>)}
+              {zh ? (<><span class="hero-line">让小程序开发</span><span class="hero-line">回归现代前端</span></>) : (<><span class="hero-line">Modern frontend tooling</span><span class="hero-line">for mini-programs</span></>)}
             </h1>
             <div class="rotating-row">
               <span>{zh ? '自由组合' : 'Combine'}</span>
@@ -271,8 +271,8 @@ const cap = document.querySelector('.cosmos-caption'), initial = cap.textContent
   width: 100%;
 }
 .hero-grid--en {
-  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
-  gap: 36px;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  gap: 28px;
 }
 /* Bespoke On-Brand Mini-Program Orbital Constellation */
 .weapp-cosmos {
@@ -582,13 +582,17 @@ const cap = document.querySelector('.cosmos-caption'), initial = cap.textContent
   animation: shinySweep 5.5s linear infinite;
 }
 .hero-title--en {
-  font-size: clamp(36px, 3.6vw, 48px);
-  line-height: 1.1;
+  font-size: clamp(32px, 3.1vw, 44px);
+  line-height: 1.12;
   letter-spacing: -0.03em;
-  text-wrap: balance;
 }
-.nowrap {
-  white-space: nowrap;
+.hero-line {
+  display: block;
+}
+@media (min-width: 901px) {
+  .hero-line {
+    white-space: nowrap;
+  }
 }
 @keyframes shinySweep {
   0% { background-position: 120% 0; }
