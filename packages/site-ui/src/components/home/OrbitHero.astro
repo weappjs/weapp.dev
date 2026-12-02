@@ -22,13 +22,15 @@ const metric = (id:string) => {
       <div class="light-rays"></div>
       <canvas id="particles"></canvas>
       <div class="shell">
-        <div class="hero-grid">
+        <div class:list={['hero-grid', { 'hero-grid--en': !zh }]}>
           <div class="hero-content">
             <div class="decrypt-badge" id="decrypt-el" data-text={badge}>
               <span class="pulse-dot"></span>
               <span id="decrypt-txt">{badge}</span>
             </div>
-            <h1 id="home-hero-title" class="hero-title">{zh ? '让小程序开发' : 'Modern frontend tooling'}<br />{zh ? '回归现代前端' : 'for mini-programs'}</h1>
+            <h1 id="home-hero-title" class:list={['hero-title', { 'hero-title--en': !zh }]}>
+              {zh ? (<>让小程序开发<br />回归现代前端</>) : (<>Modern frontend tooling<br />for <span class="nowrap">mini-programs</span></>)}
+            </h1>
             <div class="rotating-row">
               <span>{zh ? '自由组合' : 'Combine'}</span>
               <span class="rotate-pill" data-words={JSON.stringify(words)}><span class="rotate-word" id="rot-word">{words[0]}</span></span>
@@ -267,6 +269,10 @@ const cap = document.querySelector('.cosmos-caption'), initial = cap.textContent
   align-items: center;
   gap: 48px;
   width: 100%;
+}
+.hero-grid--en {
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  gap: 36px;
 }
 /* Bespoke On-Brand Mini-Program Orbital Constellation */
 .weapp-cosmos {
@@ -574,6 +580,15 @@ const cap = document.querySelector('.cosmos-caption'), initial = cap.textContent
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: shinySweep 5.5s linear infinite;
+}
+.hero-title--en {
+  font-size: clamp(36px, 3.6vw, 48px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.nowrap {
+  white-space: nowrap;
 }
 @keyframes shinySweep {
   0% { background-position: 120% 0; }
