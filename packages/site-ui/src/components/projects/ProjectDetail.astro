@@ -42,8 +42,13 @@ const visuals=d.visuals?[d.visuals.primary,d.visuals.secondary].filter((v,i,a)=>
     width: 64px;
     height: 64px;
     border-radius: 16px;
-    background: #f4f6f7;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     padding: 10px;
+  }
+  :global([data-theme='light']) .hero-emblem {
+    background: var(--surface-alt);
+    border-color: var(--line-soft);
   }
   .hero-emblem img { width: 100%; height: 100%; object-fit: contain; }
   .detail-hero h1 { font-size: 48px; font-weight: 750; letter-spacing: -0.03em; margin: 0; }
