@@ -22,7 +22,7 @@ const metric = (id:string) => {
       <div class="light-rays"></div>
       <canvas id="particles"></canvas>
       <div class="shell">
-        <div class:list={['hero-grid', { 'hero-grid--en': !zh }]}>
+        <div class="hero-grid">
           <div class="hero-content">
             <div class="decrypt-badge" id="decrypt-el" data-text={badge}>
               <span class="pulse-dot"></span>
@@ -265,14 +265,10 @@ const cap = document.querySelector('.cosmos-caption'), initial = cap.textContent
 }
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
   align-items: center;
-  gap: 48px;
+  gap: 32px;
   width: 100%;
-}
-.hero-grid--en {
-  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
-  gap: 28px;
 }
 /* Bespoke On-Brand Mini-Program Orbital Constellation */
 .weapp-cosmos {
