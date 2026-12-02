@@ -1,4 +1,5 @@
 ---
+import BrandMark from './BrandMark.astro'
 import GitFork from '@lucide/astro/icons/git-fork'
 import Heart from '@lucide/astro/icons/heart'
 import Languages from '@lucide/astro/icons/languages'
@@ -19,7 +20,7 @@ const navLabel = zh ? '主导航' : 'Primary navigation'
 <div class="scroll-progress" aria-hidden="true"></div>
 <header class="topbar" data-site-header>
   <div class="bar-shell"><div class="bar-inner">
-    <a class="brand" href={home} aria-current={landing ? 'page' : undefined}><img class="brand-mark" src="/brands/miniprogram.svg" alt="" width="24" height="24" />{name}</a>
+    <a class="brand" href={home} aria-current={landing ? 'page' : undefined}><BrandMark size={24} />{name}</a>
     {links.length > 0 && <nav class="site-nav" aria-label={navLabel}>
       {links.map(link => <a href={link.href} class:list={{ active: link.active }} aria-current={currentPath === link.href ? 'page' : undefined}>{link.label}{link.count && <span class="nav-count">{link.count}</span>}</a>)}
     </nav>}

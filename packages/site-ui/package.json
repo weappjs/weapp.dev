@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
+    "./BrandMark.astro": "./src/components/chrome/BrandMark.astro",
     "./SiteFonts.astro": "./src/components/chrome/SiteFonts.astro",
     "./SiteHeader.astro": "./src/components/chrome/SiteHeader.astro",
     "./SiteFooter.astro": "./src/components/chrome/SiteFooter.astro",

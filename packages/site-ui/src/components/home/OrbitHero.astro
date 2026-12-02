@@ -1,6 +1,7 @@
 ---
 import type { Locale, ProjectDefinition, ProjectMetricsMap } from '@weapp-io/project-catalog/types'
 interface Entry { id: string; data: ProjectDefinition }
+import BrandMark from '../chrome/BrandMark.astro'
 import GitFork from '@lucide/astro/icons/git-fork'
 interface Props { locale: Locale; projects: Entry[]; metrics: ProjectMetricsMap; name: string; directory: string; github: string }
 const {locale, projects, metrics, name, directory, github} = Astro.props
@@ -61,7 +62,7 @@ const metric = (id:string) => {
               <path class="filament-pulse" d="M 300 216 Q 400 315 500 392" style="animation-delay: -0.6s" />
             </svg>
             <div class="core-hub">
-              <img src="/brands/miniprogram.svg" alt="" />
+              <BrandMark size={58} variant="glyph" />
             </div>
             {nodes.map(([id,label,position]) => {
               const project = projects.find(p => p.id === id)!
@@ -312,10 +313,13 @@ const cap = document.querySelector('.cosmos-caption'), initial = cap.textContent
   place-items: center;
   animation: hubFloat 5s ease-in-out infinite alternate;
 }
-.core-hub img {
-  width: 58px;
-  height: 58px;
-  filter: invert(var(--brand-mark-invert, 0)) drop-shadow(0 0 18px rgba(7, 193, 96, 0.6));
+.core-hub svg {
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 0 18px rgba(7, 193, 96, 0.55));
+}
+:global([data-theme="light"]) .core-hub svg {
+  filter: drop-shadow(0 4px 12px rgba(14, 121, 88, 0.22));
 }
 @keyframes hubFloat {
   from { transform: translateY(0px); }

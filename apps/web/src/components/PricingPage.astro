@@ -1,4 +1,5 @@
 ---
+import ChevronDown from '@lucide/astro/icons/chevron-down'
 import DonationGuidance from './DonationGuidance.astro'
 import type {Locale} from '../types/project'
 import { getSiteCopy,localizePath } from '../i18n/ui'
@@ -41,17 +42,80 @@ const pricing=getSiteCopy(locale).pricing
         </div>
       </section>
 
-      <section class="sec" id="boundary" style="border-bottom: none">
+      <section class="sec" id="boundary">
         <h2>{pricing.boundaryTitle}</h2>
         <div class="boundary-grid">
           {pricing.boundary.map(b=><article class="b-card"><strong>{b.label}</strong><p>{b.body}</p></article>)}
         </div>
       </section>
-    <section id="contact"><DonationGuidance {locale} steps /></section>
- <details id="roadmap"><summary>{pricing.roadmapTitle}</summary><p>{pricing.roadmapDescription}</p><h3>{pricing.templatesTitle}</h3><p>{pricing.templatesDescription}</p></details>
- <details id="cloud-build"><summary>{pricing.buildTitle}</summary><p>{pricing.buildDescription}</p></details>
- <details id="support"><summary>{pricing.slaTitle}</summary>{pricing.slaRows.map(r=><p><strong>{r.name}</strong> · {r.channel} · {r.response}</p>)}</details>
- <details id="faq"><summary>{pricing.faqTitle}</summary>{pricing.faq.map(f=><details><summary>{f.question}</summary><p>{f.answer}</p></details>)}</details>
+
+      <section class="sec contact-sec" id="contact">
+        <DonationGuidance {locale} steps />
+      </section>
+
+      <section class="sec" aria-label={zh ? '建设中能力与路线图' : 'In-progress capabilities'}>
+        <div class="roadmap-grid">
+          <details class="info-card" id="roadmap" open>
+            <summary class="info-summary">
+              <span class="info-title-group">
+                <span class="status-pill">{zh ? '建设中' : 'In progress'}</span>
+                <span class="info-title">{pricing.roadmapTitle}</span>
+              </span>
+              <ChevronDown class="chevron" size={18} aria-hidden="true" />
+            </summary>
+            <div class="info-body">
+              <p>{pricing.roadmapDescription}</p>
+              <div class="info-callout">
+                <h3>{pricing.templatesTitle}</h3>
+                <p>{pricing.templatesDescription}</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="info-card" id="cloud-build" open>
+            <summary class="info-summary">
+              <span class="info-title-group">
+                <span class="status-pill">{zh ? '建设中' : 'In progress'}</span>
+                <span class="info-title">{pricing.buildTitle}</span>
+              </span>
+              <ChevronDown class="chevron" size={18} aria-hidden="true" />
+            </summary>
+            <div class="info-body">
+              <p>{pricing.buildDescription}</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="sec" id="support">
+        <h2>{pricing.slaTitle}</h2>
+        <div class="sla-list">
+          {pricing.slaRows.map(r => (
+            <div class="sla-row">
+              <strong>{r.name}</strong>
+              <span class="sla-channel">{r.channel}</span>
+              <p>{r.response}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="sec faq-sec" id="faq">
+        <h2>{pricing.faqTitle}</h2>
+        <div class="faq-list">
+          {pricing.faq.map((f, index) => (
+            <details class="faq-item" open={index === 0 || undefined}>
+              <summary class="faq-summary">
+                <span>{f.question}</span>
+                <ChevronDown class="chevron" size={18} aria-hidden="true" />
+              </summary>
+              <div class="faq-answer">
+                <p>{f.answer}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
 </main>
 <script is:inline>
 {
@@ -184,5 +248,102 @@ document.querySelectorAll('.spot').forEach(c => {
   }
   .b-card strong { display: block; font-size: 16px; margin-bottom: 8px; color: var(--jade); }
   .b-card p { margin: 0; font-size: 14px; color: var(--muted); }
-h2,h3,strong{font-weight:700}summary{cursor:pointer}main>details{border-top:1px solid var(--line-soft);padding:14px 0}summary:hover,.note-box a:hover{color:var(--jade)}@media(max-width:800px){.shell{padding-inline:20px}.hero{grid-template-columns:1fr;gap:18px}.tiers,.boundary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h1{font-size:38px}}@media(max-width:620px){.service-row{grid-template-columns:minmax(0,1fr);gap:8px}.price{text-align:left;white-space:normal}.tiers,.boundary-grid{grid-template-columns:1fr}}
+  .contact-sec { padding: 48px 0; }
+  .roadmap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  .info-card {
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .info-card[open] { border-color: var(--line); }
+  .info-summary, .faq-summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    user-select: none;
+    transition: color 0.18s;
+  }
+  .info-summary::-webkit-details-marker, .faq-summary::-webkit-details-marker { display: none; }
+  .info-summary { padding: 20px 24px; }
+  .info-title-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+  .info-title { font-size: 19px; font-weight: 700; color: var(--ink); letter-spacing: -0.015em; }
+  .status-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: var(--amber);
+    background: rgb(242 201 76 / 14%);
+    border: 1px solid rgb(242 201 76 / 32%);
+    white-space: nowrap;
+  }
+  :global([data-theme='light']) .status-pill { color: #8a5a00; background: rgb(242 201 76 / 20%); border-color: rgb(180 120 0 / 28%); }
+  .info-body { padding: 0 24px 24px; display: grid; gap: 14px; }
+  .info-body p { margin: 0; font-size: 14.5px; line-height: 1.68; color: var(--muted); }
+  .info-callout {
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: var(--surface-alt);
+    border: 1px solid var(--line-soft);
+  }
+  .info-callout h3 { margin: 0 0 6px; font-size: 14.5px; font-weight: 700; color: var(--ink); }
+  .info-callout p { font-size: 13.5px; }
+  .sla-list { border-top: 1px solid var(--line-soft); }
+  .sla-row {
+    display: grid;
+    grid-template-columns: minmax(140px, 0.7fr) minmax(180px, 0.9fr) minmax(0, 1.4fr);
+    align-items: center;
+    gap: 20px;
+    padding: 18px 16px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .sla-row strong { font-size: 15.5px; color: var(--ink); }
+  .sla-channel {
+    justify-self: start;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--jade);
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgb(105 199 165 / 12%);
+    border: 1px solid rgb(105 199 165 / 26%);
+  }
+  :global([data-theme='light']) .sla-channel { background: rgb(14 121 88 / 8%); border-color: rgb(14 121 88 / 22%); }
+  .sla-row p { margin: 0; font-size: 14px; color: var(--muted); }
+  .faq-sec { border-bottom: none; padding-bottom: 72px; }
+  .faq-list { display: grid; gap: 12px; }
+  .faq-item {
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+  .faq-item[open] { border-color: rgb(105 199 165 / 42%); }
+  :global([data-theme='light']) .faq-item[open] { border-color: rgb(14 121 88 / 36%); }
+  .faq-summary { padding: 18px 22px; min-height: 56px; font-size: 15.5px; font-weight: 600; color: var(--ink); }
+  .faq-item[open] .faq-summary { color: var(--jade); }
+  .faq-answer { padding: 0 22px 20px; }
+  .faq-answer p { margin: 0; font-size: 14.5px; line-height: 1.72; color: var(--muted); max-width: 72ch; }
+  .chevron { flex-shrink: 0; color: var(--muted); transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s; }
+  details[open] > summary .chevron { transform: rotate(180deg); color: var(--jade); }
+  .info-summary:hover, .faq-summary:hover, .note-box a:hover { color: var(--jade); }
+  h2, h3, strong { font-weight: 700; }
+  @media (max-width: 800px) {
+    .shell { padding-inline: 20px; }
+    .hero, .roadmap-grid { grid-template-columns: 1fr; gap: 18px; }
+    .tiers, .boundary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero h1 { font-size: 38px; }
+  }
+  @media (max-width: 680px) {
+    .service-row, .sla-row { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-inline: 8px; }
+    .price { text-align: left; white-space: normal; }
+    .tiers, .boundary-grid { grid-template-columns: 1fr; }
+    .info-summary, .info-body, .faq-summary, .faq-answer { padding-inline: 18px; }
+  }
 </style>

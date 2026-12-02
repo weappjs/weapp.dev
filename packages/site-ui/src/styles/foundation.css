@@ -53,14 +53,6 @@
   --title-grad: linear-gradient(110deg, #fff 35%, #a7f3d0 48%, #fff 60%);
 }
 
-:root[data-theme='dark'] {
-  --brand-mark-invert: 1;
-}
-
-.brand-mark {
-  filter: invert(var(--brand-mark-invert, 0));
-}
-
 :root:not([data-theme='light'])[data-page='home'] {
   --bg: var(--void);
   --surface: #0a0c0f;

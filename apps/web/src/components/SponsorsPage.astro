@@ -1,4 +1,5 @@
 ---
+import BrandMark from '@weapp-io/site-ui/BrandMark.astro'
 import type {Locale} from '../types/project'
 import {localizePath} from '../i18n/ui'
 import { getDisplaySponsors, loadPublicSponsors } from '../lib/sponsors'
@@ -38,7 +39,7 @@ const sponsors = getDisplaySponsors(ledger.items)
           <div class="energy-stage tabular-nums">
             <div class="source-orb">
               <div style="display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11.5px; color: var(--jade)">
-                <img class="brand-mark" src="/brands/miniprogram.svg" alt="" style="width: 18px; height: 18px" />
+                <BrandMark size={18} />
                 {zh ? "未指定项目赞助净额" : "Unrestricted net amount"}
               </div>
               <div class="source-amount" id="src-amt" aria-live="polite">¥1,000</div>
