@@ -1,10 +1,12 @@
 ---
 import type {Locale} from '../types/project'
 import {localizePath} from '../i18n/ui'
-import {loadPublicSponsors} from '../lib/sponsors'
+import { getDisplaySponsors, loadPublicSponsors } from '../lib/sponsors'
+import SponsorLogo from './SponsorLogo.astro'
 interface Props {locale:Locale}
 const {locale}=Astro.props, zh=locale==='zh-CN'
 const ledger=await loadPublicSponsors()
+const sponsors = getDisplaySponsors(ledger.items)
 ---
 <main id="main-content" class="shell">
       <section class="hero">
@@ -163,7 +165,14 @@ const ledger=await loadPublicSponsors()
           </article>
         </div>
       </section>
-    <details id="ledger"><summary>{zh ? "公开赞助名单" : "Public sponsor list"} ({ledger.items.length})</summary><ul>{ledger.items.map(p=><li>{p.brandUrl||p.profileUrl ? <a href={p.brandUrl??p.profileUrl}>{p.brandName??p.login}</a> : p.brandName??p.login??(zh?'匿名支持者':'Anonymous supporter')}</li>)}</ul><a href={ledger.repositoryUrl}>{zh ? "核对公开账本" : "Verify public records"} ↗</a></details></main>
+    <details id="ledger" open>
+      <summary>{zh ? "公开赞助名单" : "Public sponsor list"} ({sponsors.length})</summary>
+      <ul class="sponsor-list">{sponsors.map(p => <li>
+        <SponsorLogo sponsor={p} alt="" />
+        {p.brandUrl || p.profileUrl ? <a href={p.brandUrl ?? p.profileUrl}>{p.brandName ?? p.login}</a> : p.brandName ?? p.login ?? (zh ? '匿名支持者' : 'Anonymous supporter')}
+      </li>)}</ul>
+      <a href={ledger.repositoryUrl}>{zh ? "核对公开账本" : "Verify public records"} ↗</a>
+    </details></main>
 <script is:inline>
 {
 const fmt = n => '¥' + n.toLocaleString('zh-CN')
@@ -356,6 +365,8 @@ const fmt = n => '¥' + n.toLocaleString('zh-CN')
   }
 
   .records { padding: 48px 0 64px; }
+  .sponsor-list { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+  .sponsor-list li { display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; }
   .record-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
   .r-card { padding: 22px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line-soft); }
   .r-card strong { display: block; font-size: 16px; margin-bottom: 6px; }

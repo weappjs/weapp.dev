@@ -6,11 +6,11 @@ import HomeTheater from '@weapp-io/site-ui/HomeTheater.astro'
 import { getSiteProfile } from '../lib/deployment'
 import { localizePath } from '../i18n/ui'
 import HomePatrons from './home/HomePatrons.astro'
-import {loadPublicSponsors} from '../lib/sponsors'
+import { getDisplaySponsors, loadPublicSponsors } from '../lib/sponsors'
 interface Props {locale:Locale; projects:ProjectEntry[]; metrics:ProjectMetricsMap}
 const {locale,projects,metrics} = Astro.props
 const profile=getSiteProfile()
-const {items} = await loadPublicSponsors()
+const items = getDisplaySponsors((await loadPublicSponsors()).items)
 ---
 <main id="main-content">
  <OrbitHero {locale} {projects} {metrics} name={profile.name} directory={localizePath(locale,'/projects/')} github={profile.organizationUrl}><HomePatrons slot="strip" {locale} {items} strip /></OrbitHero>

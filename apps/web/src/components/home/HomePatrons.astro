@@ -1,19 +1,27 @@
 ---
 import type {Locale} from '../../types/project'
-import type {PublicSponsor} from '../../lib/sponsors'
+import type { DisplaySponsor } from '../../lib/sponsors'
+import SponsorLogo from '../SponsorLogo.astro'
 import {localizePath} from '../../i18n/ui'
-interface Props {locale:Locale; items:PublicSponsor[]; strip?:boolean}
+interface Props {locale:Locale; items:DisplaySponsor[]; strip?:boolean}
 const {locale,items,strip} = Astro.props
 const zh = locale==='zh-CN', pricing=localizePath(locale,'/pricing/#sponsor'), graph=localizePath(locale,'/sponsors/')
 const gold=items.filter(p=>p.kind==='business' && p.tier==='gold'), community=items.filter(p=>!gold.includes(p))
-const name=(p:PublicSponsor)=>p.brandName ?? p.login ?? (zh?'匿名支持者':'Anonymous supporter')
-const url=(p:PublicSponsor)=>p.brandUrl ?? p.profileUrl
-const logo = (p:PublicSponsor) => p.logoUrl === 'https://icebreaker.top/generated/sponsors/gold-manual-easysearch.webp' ? '/sponsors/easysearch.webp' : p.logoUrl
+const name=(p:DisplaySponsor)=>p.brandName ?? p.login ?? (zh?'匿名支持者':'Anonymous supporter')
+const url=(p:DisplaySponsor)=>p.brandUrl ?? p.profileUrl
 const many=gold.length>=4
 ---
-{strip ? <div class="hero-patron-strip"><div class="shell hero-patron-inner"><div class="hp-left"><span class="hp-label">{zh ? "赞助支持" : "Supported by"}</span><span class="hp-divider"></span><div class="hp-list">{gold.slice(0,3).map(p=><a class="hp-item gold-chip" href={url(p) ?? graph}><span class="hp-badge">GOLD</span>{p.logoUrl ? <img class="compact-logo" src={logo(p)} alt={name(p)}/> : name(p)}</a>)}{community.slice(0,2).map(p=><a class="hp-item" href={url(p) ?? graph}>{name(p)}</a>)}{!gold.length && <a class="hp-item gold-chip" href={pricing}>{zh ? "企业商标席位开放中" : "Gold partnerships open"}</a>}</div></div><a class="hp-cta" href="#patrons">{zh ? "成为赞助方 · 查看全部致谢" : "Become a sponsor · Acknowledgments"} ↗</a></div></div> :
+{strip ? <div class="hero-patron-strip"><div class="shell hero-patron-inner"><div class="hp-left"><span class="hp-label">{zh ? "赞助支持" : "Supported by"}</span><span class="hp-divider"></span><div class="hp-list">
+  {gold.slice(0,3).map(p => <a class="hp-item gold-chip" href={url(p) ?? `${graph}#ledger`}><span class="hp-badge">GOLD</span>{p.logoUrl ? <SponsorLogo sponsor={p} alt={name(p)} /> : name(p)}</a>)}
+  {community.slice(0,2).map(p=><a class="hp-item" href={url(p) ?? graph}>{name(p)}</a>)}{!gold.length && <a class="hp-item gold-chip" href={pricing}>{zh ? "企业商标席位开放中" : "Gold partnerships open"}</a>}</div></div><a class="hp-cta" href="#patrons">{zh ? "成为赞助方 · 查看全部致谢" : "Become a sponsor · Acknowledgments"} ↗</a></div></div> :
 <section class="patrons-sec" id="patrons"><div class="shell"><div class="patrons-head"><div><h2>{zh ? "企业赞助伙伴与开源致谢" : "Partners and open-source supporters"}</h2><p>{zh ? "在此展示经确认并授权的企业商标与官网链接。" : "These partners have authorized public recognition and links to their sites."}</p></div></div>
-<div class:list={[many?'sponsor-marquee-wrap':'gold-row']}> <div class:list={{'sponsor-track':many,'card-contents':!many}}>{(many?[...gold,...gold]:gold).map((p,i)=><a class={many?'gold-compact-card':'gold-slot'} href={url(p) ?? graph} aria-hidden={i>=gold.length || undefined} tabindex={i>=gold.length?-1:undefined}><div class="gold-top">{p.logoUrl && <img class="partner-logo" src={logo(p)} alt="" loading="lazy"/>}<span class="gold-tier-tag">GOLD</span></div><div class="gold-info"><strong>{name(p)}</strong></div><span class="gold-url">{p.brandUrl ? new URL(p.brandUrl).hostname : name(p)} ↗</span></a>)}{gold.length<3 && <a class:list={['gold-slot','open-slot',{'open-invite-banner':gold.length===0}]} href={pricing}><div class="gold-top"><span class="trademark-box dashed-mark">+ {zh ? "虚位以待" : "Open seat"}</span></div><div class="gold-info"><strong>{zh ? "展示您的公司商标与官网链接" : "Feature your company and website"}</strong><span>{zh ? "单站月度 ¥2,000 / 双站月度 ¥3,000 起" : "From ¥2,000 / month for one site"}</span></div><span class="gold-url">{zh ? "申请 Gold 企业合作" : "Apply for a Gold partnership"} ↗</span></a>}</div></div>
+<div class:list={[many?'sponsor-marquee-wrap':'gold-row']}> <div class:list={{'sponsor-track':many,'card-contents':!many}}>
+  {(many?[...gold,...gold]:gold).map((p,i)=><a class={many?'gold-compact-card':'gold-slot'} href={url(p) ?? `${graph}#ledger`} aria-hidden={i>=gold.length || undefined} tabindex={i>=gold.length?-1:undefined}>
+    <div class="gold-top"><SponsorLogo sponsor={p} size="card" alt="" /><span class="gold-tier-tag">GOLD</span></div>
+    <div class="gold-info"><strong>{name(p)}</strong></div>
+    <span class="gold-url">{p.brandUrl ? new URL(p.brandUrl).hostname : (zh ? '查看赞助名单' : 'View sponsor list')} ↗</span>
+  </a>)}
+  {gold.length<3 && <a class:list={['gold-slot','open-slot',{'open-invite-banner':gold.length===0}]} href={pricing}><div class="gold-top"><span class="trademark-box dashed-mark">+ {zh ? "虚位以待" : "Open seat"}</span></div><div class="gold-info"><strong>{zh ? "展示您的公司商标与官网链接" : "Feature your company and website"}</strong><span>{zh ? "单站月度 ¥2,000 / 双站月度 ¥3,000 起" : "From ¥2,000 / month for one site"}</span></div><span class="gold-url">{zh ? "申请 Gold 企业合作" : "Apply for a Gold partnership"} ↗</span></a>}</div></div>
 {community.length>0 && <div class:list={[many?'sponsor-marquee-wrap':'gh-avatars']}><div class={many?'sponsor-track reverse':'gh-avatars'}>{(many?[...community,...community]:community).map((p,i)=><a class="gh-pill" href={url(p) ?? graph} tabindex={i>=community.length?-1:undefined} aria-hidden={i>=community.length || undefined}>{p.avatarUrl && <img class="gh-dot" src={p.avatarUrl} alt=""/>}{name(p)}</a>)}</div></div>}
 <div class="gh-patron-bar"><span>60% / 25% / 15%</span><div class="patron-foot-links"><a href={graph}>{zh ? "查看赞助图谱" : "View the sponsor graph"}</a><a href={pricing}>{zh ? "赞助说明" : "Sponsorship details"}</a></div></div></div></section>}
 <style>
@@ -61,7 +69,8 @@ const many=gold.length>=4
   display: flex;
   align-items: center;
   gap: 10px;
-  overflow: hidden;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 .hp-item {
   display: inline-flex;
@@ -92,9 +101,6 @@ const many=gold.length>=4
 }
 .hp-item:focus-visible {
   outline-offset: -3px;
-}
-:global([data-theme='dark']) img[src='/sponsors/easysearch.webp'] {
-  filter: invert(1) hue-rotate(180deg) brightness(1.08);
 }
 :global([data-theme='light']) .gold-chip {
   color: var(--ink);
@@ -496,5 +502,5 @@ a.gh-pill:hover {
 .patron-foot-links a { color: var(--jade); text-decoration: none; font-weight: 600; }
 
 
-.card-contents{display:contents}.partner-logo{width:auto;max-width:150px;height:40px;object-fit:contain}.compact-logo{max-width:100px;height:19px;object-fit:contain}.open-invite-banner{grid-column:1/-1}.gold-info strong{color:var(--ink)}@media(max-width:720px){.shell{padding-inline:20px}.gold-row{grid-template-columns:1fr}.hero-patron-inner{gap:6px}.hp-label,.hp-divider{display:none}.hp-cta{font-size:11px;white-space:normal}.gh-patron-bar{flex-wrap:wrap}.patrons-head{display:block}}
+.card-contents{display:contents}.open-invite-banner{grid-column:1/-1}.gold-info strong{color:var(--ink)}@media(max-width:720px){.shell{padding-inline:20px}.gold-row{grid-template-columns:1fr}.hero-patron-inner{gap:6px}.hp-label,.hp-divider{display:none}.hp-cta{font-size:11px;white-space:normal}.gh-patron-bar{flex-wrap:wrap}.patrons-head{display:block}}
 </style>

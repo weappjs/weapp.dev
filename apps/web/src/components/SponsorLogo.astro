@@ -1,0 +1,23 @@
+---
+import type { DisplaySponsor } from '../lib/sponsors'
+
+interface Props {
+  sponsor: DisplaySponsor
+  alt: string
+  size?: 'compact' | 'card'
+}
+const { sponsor, alt, size = 'compact' } = Astro.props
+const { logoUrl, darkLogoUrl } = sponsor
+const loading = size === 'card' ? 'lazy' : 'eager'
+---
+{logoUrl && <img class:list={[size, { 'light-only': darkLogoUrl }]} src={logoUrl} {alt} {loading} />}
+{darkLogoUrl && <img class:list={[size, 'dark-only']} src={darkLogoUrl} {alt} {loading} />}
+
+<style>
+  img { width: auto; object-fit: contain; }
+  .compact { max-width: 100px; height: 19px; }
+  .card { max-width: 150px; height: 40px; }
+  .dark-only, :global([data-theme='dark']) .light-only { display: none; }
+  :global([data-theme='dark']) .dark-only { display: block; }
+  :global([data-theme='dark']) img[src='/sponsors/easysearch.webp'] { filter: invert(1) hue-rotate(180deg) brightness(1.08); }
+</style>
