@@ -21,7 +21,7 @@ const copy=getSiteCopy(locale).contributors
       </section>
 
       <section class="buckets tabular-nums">
-        {copy.buckets.map((b,i)=><article class="bucket"><div class="bucket-share" style={'color:var(--'+['jade','cyan','amber'][i]+')'}>{b.share}</div><h3>{b.name}</h3><p>{b.body}</p></article>)}
+        {copy.buckets.map((b,i)=><article class="bucket"><div class="bucket-share" style={'color:var(--'+['jade','cyan','amber'][i]+')'}>{b.share}</div><h2>{b.name}</h2><p>{b.body}</p></article>)}
       </section>
 
       <section class="rules-grid">
@@ -106,7 +106,7 @@ const rows=[...document.querySelectorAll('.calc-row')];for(const row of rows){ro
     border: 1px solid var(--line-soft);
   }
   .bucket-share { font-family: "Syne", sans-serif; font-size: 46px; font-weight: 800; line-height: 1; margin-bottom: 12px; }
-  .bucket h3 { font-size: 19px; margin: 0 0 8px; }
+  .bucket h2 { font-size: 19px; margin: 0 0 8px; }
   .bucket p { font-size: 14px; color: var(--muted); margin: 0; }
 
   /* Points Rules Table + Interactive Points Estimator */

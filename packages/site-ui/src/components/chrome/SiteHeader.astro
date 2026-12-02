@@ -25,12 +25,12 @@ const navLabel = zh ? '主导航' : 'Primary navigation'
       {links.map(link => <a href={link.href} class:list={{ active: link.active }} aria-current={currentPath === link.href ? 'page' : undefined}>{link.label}{link.count && <span class="nav-count">{link.count}</span>}</a>)}
     </nav>}
     <div class="tools">
-      <a class="tool language" href={languageUrl} data-locale-choice={zh ? 'en' : 'zh-CN'} aria-label={zh ? 'Switch to English' : '切换到中文'}>
-        <Languages size={14} /><span>{zh ? 'EN' : '中文'}</span>
+      <a class="tool language" href={languageUrl} data-locale-choice={zh ? 'en' : 'zh-CN'} aria-label={zh ? 'EN — Switch to English' : '中文 — 切换到中文'}>
+        <Languages size={14} aria-hidden="true" /><span>{zh ? 'EN' : '中文'}</span>
       </a>
-      <a class="tool github" href={github} data-analytics-event="click_outbound" data-analytics-target="site_source"><GitFork size={14} />GitHub</a>
-      <button type="button" class="tool theme" data-theme-toggle data-analytics-event="change_theme" aria-label={zh ? '切换明暗主题' : 'Switch color theme'}>
-        <span class="to-light"><Sun size={14} />{zh ? '浅色' : 'Light'}</span><span class="to-dark"><Moon size={14} />{zh ? '深色' : 'Dark'}</span>
+      <a class="tool github" href={github} data-analytics-event="click_outbound" data-analytics-target="site_source"><GitFork size={14} aria-hidden="true" />GitHub</a>
+      <button type="button" class="tool theme" data-theme-toggle data-analytics-event="change_theme" title={zh ? '切换明暗主题' : 'Switch color theme'}>
+        <span class="to-light"><Sun size={14} aria-hidden="true" />{zh ? '浅色' : 'Light'}</span><span class="to-dark"><Moon size={14} aria-hidden="true" />{zh ? '深色' : 'Dark'}</span>
       </button>
       {action && <a class="action" href={action.href}><Heart size={14} />{action.label}</a>}
       <details class="mobile-menu" data-mobile-menu>
