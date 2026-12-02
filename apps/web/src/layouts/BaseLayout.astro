@@ -1,12 +1,11 @@
 ---
-import '@fontsource-variable/geist/index.css'
-import '@fontsource-variable/geist-mono/index.css'
-import '../styles/global.css'
+import foundationUrl from '../styles/global.css?url'
+import SiteFonts from '@weapp-io/site-ui/SiteFonts.astro'
 import { getSiteProfile } from '../lib/deployment'
 import { getBuildChannel } from '../lib/build-channel'
 import type { Locale } from '../types/project'
 import { alternatePath } from '../i18n/ui'
-import { localeRedirectScript } from '../lib/locale-redirect'
+import { localeChoiceScript, localeRedirectScript } from '../lib/locale-redirect'
 import { canonicalUrl, serializeJsonLd, webPageSchema } from '../lib/seo'
 import AnalyticsPreferences from '../components/AnalyticsPreferences.astro'
 import PreviewNotice from '../components/PreviewNotice.astro'
@@ -47,12 +46,16 @@ const imageUrl = new URL(image, Astro.site)
 const languageTag = locale === 'zh-CN' ? 'zh-CN' : 'en-US'
 const alternateTag = locale === 'zh-CN' ? 'en-US' : 'zh-CN'
 const skipLabel = locale === 'zh-CN' ? '跳到主要内容' : 'Skip to main content'
+const [section, slug] = Astro.url.pathname.replace(/^\/en(?=\/)/, '').split('/').filter(Boolean)
+const page = section === 'projects' && slug ? 'project' : section ?? 'home'
 ---
 
 <!doctype html>
-<html lang={languageTag} data-locale={locale} data-site-channel={channel}>
+<html lang={languageTag} data-locale={locale} data-site-channel={channel} data-theme="dark" data-page={page}>
   <head>
     <meta charset="UTF-8" />
+    <link rel="stylesheet" href={foundationUrl} />
+    <SiteFonts />
     {localeSwitch && <link data-locale-switch href={localeSwitch} />}
     <script is:inline set:html={localeRedirectScript()}></script>
     <meta name="viewport" content="width=device-width" />
@@ -94,9 +97,9 @@ const skipLabel = locale === 'zh-CN' ? '跳到主要内容' : 'Skip to main cont
     {[webPageSchema(locale, title, description, canonical.toString()), ...schemas].map(schema => <script is:inline type="application/ld+json" set:html={serializeJsonLd(schema)}></script>)}
     <script is:inline>
       (() => {
-        const saved = localStorage.getItem('weapp-theme')
-        const defaultTheme = 'dark'
-        document.documentElement.dataset.theme = saved === 'dark' || saved === 'light' ? saved : defaultTheme
+        try {
+          if (localStorage.getItem('weapp-theme') === 'light') document.documentElement.dataset.theme = 'light'
+        } catch { /* Keep the default when storage is unavailable. */ }
         document.documentElement.dataset.motion = 'ready'
       })()
     </script>
@@ -106,21 +109,8 @@ const skipLabel = locale === 'zh-CN' ? '跳到主要内容' : 'Skip to main cont
     {channel === 'preview' && <PreviewNotice locale={locale} productionUrl={canonical} />}
     <slot />
     <AnalyticsPreferences locale={locale} />
+    <script is:inline set:html={localeChoiceScript()}></script>
     <script is:inline>
-      document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
-        const syncPressedState = () => {
-          button.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'))
-        }
-
-        syncPressedState()
-        button.addEventListener('click', () => {
-          const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
-          document.documentElement.dataset.theme = next
-          localStorage.setItem('weapp-theme', next)
-          syncPressedState()
-        })
-      })
-
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
       const revealItems = document.querySelectorAll('[data-reveal]')
       if (reduceMotion || !('IntersectionObserver' in window)) {
@@ -140,6 +130,7 @@ const skipLabel = locale === 'zh-CN' ? '跳到主要内容' : 'Skip to main cont
       }
     </script>
     <script>
+      import '@weapp-io/site-ui/page-effects'
       import { initAnalytics } from '../scripts/analytics'
 
       initAnalytics()

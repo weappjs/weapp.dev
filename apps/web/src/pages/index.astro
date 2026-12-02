@@ -1,20 +1,17 @@
 ---
 import { getSiteProfile } from '../lib/deployment'
 import BaseLayout from '../layouts/BaseLayout.astro'
-import HeroFont from '@weapp-io/site-ui/HeroFont.astro'
 import Header from '../components/Header.astro'
 import HomePage from '../components/HomePage.astro'
 import Footer from '../components/Footer.astro'
 import { getProjects } from '../lib/projects'
 import { loadProjectMetrics } from '../lib/metrics'
-import { getHomeProjects } from '../lib/home'
 import { organizationSchema, projectListSchema, websiteSchema } from '../lib/seo'
 
 const profile = getSiteProfile()
 const locale = 'zh-CN' as const
 const projects = await getProjects()
 const metrics = await loadProjectMetrics()
-const homeProjects = await getHomeProjects(projects)
 const title = `${profile.name} | 小程序工具链与工程服务`
 const description = '面向真实仓库的小程序迁移、企业培训与模板定制。先评估范围，再确认报价与验收方式。'
 ---
@@ -26,8 +23,7 @@ const description = '面向真实仓库的小程序迁移、企业培训与模�
   imageAlt={`${profile.name} 小程序工程交付服务`}
   schemas={[organizationSchema(), websiteSchema(locale), projectListSchema(locale, projects)]}
 >
-  <HeroFont slot="head" />
   <Header locale={locale} projects={projects} currentPath={Astro.url.pathname} />
-  <HomePage locale={locale} projects={projects} metrics={metrics} homeProjects={homeProjects} />
+  <HomePage locale={locale} projects={projects} metrics={metrics} />
   <Footer locale={locale} projects={projects} currentPath={Astro.url.pathname} />
 </BaseLayout>

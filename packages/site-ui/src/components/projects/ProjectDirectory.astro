@@ -1,0 +1,156 @@
+---
+import type { Locale, ProjectDefinition, ProjectMetricsMap } from '@weapp-io/project-catalog/types'
+interface Entry { id: string; data: ProjectDefinition }
+interface Props {locale:Locale; projects:Entry[]; metrics:ProjectMetricsMap; directory:string}
+const {locale,projects,metrics,directory} = Astro.props
+const zh=locale==='zh-CN'
+const filters=[['all',zh?'全部':'All'],['build',zh?'工程构建':'Build tools'],['style',zh?'样式工具':'Styling'],['ui',zh?'组件与数据':'UI and data'],['runtime',zh?'运行时':'Runtimes'],['uni',zh?'uni-app 生态':'uni-app']]
+const category=(d:ProjectDefinition)=>d.ecosystem==='uni-app'?'uni':d.role==='Framework'?'runtime':d.role==='Styling'?'style':['Engineering','Migration'].includes(d.role)?'build':'ui'
+const summaries: Record<string,readonly [string,string]> = {
+  'weapp-vite': ["现代 Vite 小程序工程构建，支持 Vue SFC、Wevu 与六端目标。", "Modern Vite builds for mini-programs, with Vue SFC, Wevu and six target platforms."],
+  'weapp-tailwindcss': ["Tailwind CSS v4 小程序原子化编译，支持原生、Taro、uni-app 与 Mpx。", "Tailwind CSS v4 compilation for native mini-programs, Taro, uni-app and Mpx."],
+  'weapp-pandacss': ["Panda CSS 类型安全样式生成与小程序适配方案。", "Type-safe Panda CSS generation and mini-program integration."],
+  'weapp-stylex': ["Meta StyleX 编译时原子样式在小程序工程中的实验适配。", "Experimental integration of Meta StyleX compile-time atomic styles."],
+  'varo': ["可编辑小程序组件源码注册表，复制源码进仓，无黑盒依赖。", "An editable component registry. Copy source into your app without a black-box dependency."],
+  'weapp-sqlite': ["推荐包 @weapp-sqlite/weapp-vite，Web 与微信开发者工具已通过验收。", "Use @weapp-sqlite/weapp-vite. Verified on Web and in WeChat DevTools."],
+  'vite-plugin-taro': ["把已有 Taro / React 工程平滑接入 Vite 构建管线。", "Adopt the Vite build pipeline in an existing Taro / React application."],
+  'vue-mini': ["基于 Vue 3 响应式与组合式 API 的原生小程序运行时。", "A native mini-program runtime based on Vue 3 reactivity and the Composition API."],
+  'rezor': ["以 React Hooks 范式驱动页面与状态更新的小程序运行时。", "Build mini-program pages and manage state using React Hooks."],
+  'uni-helper': ["服务 uni-app 生态的工程辅助工具与 Vite 插件集合。", "Engineering helpers and Vite plugins for the uni-app ecosystem."],
+  'wot-ui': ["服务 uni-app 生态的高定制轻量级组件库。", "A lightweight, customizable component library for uni-app."],
+}
+---
+<main id="main-content"><section class="page-head"><div class="shell">
+ <h1>{zh ? '全部 '+projects.length+' 个小程序开源项目' : 'All '+projects.length+' open-source mini-program projects'}</h1>
+ <p>{zh ? "按工程职责、生态路线与成熟度筛选。每个项目都保留官方仓库、文档与明确边界，可独立采用。" : "Explore projects by role and ecosystem. Each has its own repository, documentation, and scope; adopt them independently."}</p>
+ <div class="controls"><div class="filter-pills">{filters.map(([key,label],i)=><button class:list={['f-pill',{active:i===0}]} aria-pressed={i===0} data-cat={key}>{label}{i===0 && ' ('+projects.length+')'}</button>)}</div>
+ <input class="search-box" id="q" type="search" aria-label={zh ? "搜索项目" : "Search projects"} placeholder={zh ? "搜索项目名或能力，如 vite / sqlite..." : "Search projects or capabilities…"} /></div></div></section>
+ <section class="shell catalog"><div class="grid tabular-nums">{projects.map(({id,data})=>{
+ const c=data.locales[locale],m=metrics[id], beta=data.maturity==='beta'; return <a class="p-card" href={directory+id+'/'} data-cat={category(data)} data-role={data.role.toLowerCase()} data-platforms={data.platforms?.join('|')} data-maturity={data.maturity} data-search={[c.name,c.tagline,c.description,...data.keywords].join(' ').toLowerCase()}>
+ <div><div class="p-top"><span class="p-logo"><img src={data.logo} alt=""/></span><span class:list={['badge',{beta}]}>{beta?(zh?'测试版':'Beta'):(zh?'稳定版':'Stable')}</span></div><h2>{c.name}</h2><p>{summaries[id]?.[zh ? 0 : 1] ?? c.tagline}</p></div>
+ <div class="p-foot"><span class="p-ver">{m ? 'v'+m.version : c.tagline}</span><span class="p-dl">{id==='vue-mini'||id==='rezor'?m?.stars.toLocaleString('en-US')+' Stars':m?.weeklyDownloads!=null?m.weeklyDownloads.toLocaleString('en-US')+' /wk': (zh?'测试版':'Beta')}</span></div></a>})}</div>
+ <p data-empty hidden>{zh ? "没有匹配的项目。" : "No matching projects."} <button type="button" data-reset>{zh ? "清除筛选" : "Clear filters"}</button></p></section></main>
+<script is:inline>
+{
+const search=document.querySelector('#q'), chips=[...document.querySelectorAll('.f-pill')], cards=[...document.querySelectorAll('.p-card')];
+function sync(){const params=new URLSearchParams(location.search),cat=params.get('cat')||'all',q=params.get('q')||''; search.value=q;
+ for(const b of chips){const active=b.dataset.cat===cat;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))}
+ let matches=0;for(const c of cards){c.hidden=!( (cat==='all'||c.dataset.cat===cat) && c.dataset.search.includes(q.trim().toLowerCase()) && (!params.get('maturity')||params.get('maturity')===c.dataset.maturity) && (!params.get('role')||params.get('role')===c.dataset.role||params.get('role')===({styling:'styling',build:'engineering',ui:'components'})[c.dataset.cat]) && (!params.get('platform') || c.dataset.platforms?.split('|').includes(params.get('platform'))));if(!c.hidden)matches++}
+ document.querySelector('[data-empty]').hidden=matches>0
+}
+function update(key,value,replace){const url=new URL(location.href);if(key==='cat'){for(const p of ['role','platform','maturity'])url.searchParams.delete(p)}if(!value||value==='all')url.searchParams.delete(key);else url.searchParams.set(key,value);history[replace?'replaceState':'pushState'](null,'',url);sync()}
+ for(const b of chips)b.addEventListener('click',()=>update('cat',b.dataset.cat,false)); search.addEventListener('input',()=>update('q',search.value,true));addEventListener('popstate',sync);document.querySelector('[data-reset]').addEventListener('click',()=>{history.pushState(null,'',location.pathname);sync();search.focus()});sync();
+ document.querySelector('.grid').addEventListener('pointermove',e=>{const c=e.target.closest('.p-card');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--sx',(e.clientX-r.left)+'px');c.style.setProperty('--sy',(e.clientY-r.top)+'px')})
+}
+</script>
+
+<style>
+  .shell { max-width: 1184px; margin: 0 auto; padding: 0 36px; }
+.page-head { padding: 56px 0 36px; border-bottom: 1px solid var(--line-soft); }
+  .page-head h1 { font-size: 52px; font-weight: 750; letter-spacing: -0.035em; margin: 0 0 14px; }
+  .page-head p { font-size: 17px; color: var(--muted); max-width: 660px; margin: 0 0 28px; }
+
+  /* Interactive Filter Bar */
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .f-pill {
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .f-pill.active {
+    background: rgba(105, 199, 165, 0.16);
+    border-color: var(--jade);
+    color: var(--ink);
+  }
+  .search-box {
+    height: 42px;
+    width: 280px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+  }
+
+  /* 11-Project Spotlight Grid */
+  .catalog { padding: 40px 0 72px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .p-card {
+    position: relative;
+    border-radius: 20px;
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s;
+  }
+  .p-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(280px circle at var(--sx, 50%) var(--sy, 50%), rgba(105, 199, 165, 0.16), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+  .p-card:hover { transform: translateY(-3px); border-color: rgba(105, 199, 165, 0.45); }
+  .p-card:hover::before { opacity: 1; }
+  .p-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; position: relative; }
+  .p-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #f4f6f7;
+    padding: 6px;
+    display: grid;
+    place-items: center;
+  }
+  .p-logo img { width: 100%; height: 100%; object-fit: contain; }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(105, 199, 165, 0.14);
+    color: var(--jade);
+  }
+  .badge.beta { background: rgba(242, 201, 76, 0.14); color: var(--amber); }
+  .p-card h2 { font-size: 20px; margin: 0 0 8px; position: relative; }
+  .p-card p { font-size: 13.5px; color: var(--muted); margin: 0 0 18px; position: relative; }
+  .p-foot {
+    padding-top: 14px;
+    border-top: 1px solid var(--line-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    position: relative;
+  }
+  .p-ver { color: var(--ink); }
+  .p-dl { color: var(--jade); }
+.p-card[hidden]{display:none}.p-card h2{font-weight:700}.p-card:focus-visible{border-color:var(--jade)}[data-reset]{cursor:pointer;text-decoration:underline}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog{padding-inline:20px}}@media(max-width:620px){.shell{padding-inline:20px}.grid{grid-template-columns:1fr}.page-head h1{font-size:36px}.page-head{padding-top:36px}.search-box{width:100%}}
+</style>

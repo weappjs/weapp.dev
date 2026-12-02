@@ -1,0 +1,172 @@
+---
+import type {Locale,ProjectDefinition,ProjectMetrics} from '@weapp-io/project-catalog/types'
+import GitFork from '@lucide/astro/icons/git-fork'
+interface Entry {id:string; data:ProjectDefinition}
+interface Props {locale:Locale; project:Entry; projects:Entry[]; metrics:ProjectMetrics; directory:string}
+const {locale,project,projects,metrics,directory}=Astro.props
+const zh=locale==='zh-CN',d=project.data,c=d.locales[locale], cmd=d.installCommand ?? d.quickStart?.command
+const related=projects.filter(p=>d.relatedProjects.includes(p.id))
+const visuals=d.visuals?[d.visuals.primary,d.visuals.secondary].filter((v,i,a)=>i===0||v.src!==a[0].src):[]
+---
+<main id="main-content" class="shell">
+<section class="detail-hero"><div><a class="back-link" href={directory}>← {zh?'返回全部 '+projects.length+' 项目':'All '+projects.length+' projects'}</a>
+ <div class="hero-id"><span class="hero-emblem"><img src={d.logo} alt="" /></span><div><h1>{c.name}</h1><span class="identity">{d.maturity==='beta'?(zh?'测试版':'Beta'):(zh?'稳定版':'Stable')} / {d.license && <a href={d.license}>MIT License / </a>}{d.maintainer}</span></div></div>
+ <p class="lead">{project.id==='weapp-vite' && zh ? '把 Vite 的开发速度、插件生态与 Vue SFC / Wevu 引入原生小程序开发，保留原生目录边界，支持从单个页面渐进试用。' : c.description}</p>
+ <div class="platforms">{d.platforms?.map(p=><span class="plat-pill">{p}</span>)}</div>
+ <div class="actions"><a class="btn-jade" href={d.docsUrl}>{zh ? "阅读官方文档" : "Read documentation"}</a><a class="btn-ghost" href={'https://github.com/'+d.github}><GitFork size={15} /> {zh ? "查看源码" : "View source"}</a></div></div>
+ <aside class="install-card"><div class="install-label">{zh ? "安装命令" : "Install command"}</div>{cmd?<div class="cmd-row"><span id="install-cmd">{cmd}</span><button class="copy-btn" data-copy data-copied={zh ? "已复制" : "Copied"} data-select={zh ? "请手动复制" : "Select and copy"}>{zh ? "复制" : "Copy"}</button></div>:<a class="back-link" href={d.docsUrl}>{zh ? "查看官方安装说明" : "See installation guide"}</a>}
+ <div class="metrics-3">{[[zh?'当前版本':'Version','v'+metrics.version],[zh?'周下载量':'Weekly downloads',metrics.weeklyDownloads?.toLocaleString('en-US') ?? 'N/A'],['GitHub Stars',metrics.stars.toLocaleString('en-US')]].map(([label,value])=><div class="m-box"><span>{label}</span><strong>{value}</strong></div>)}</div></aside></section>
+ {visuals.length>0 && <section class="proof-sec"><div class="proof-head"><h2>{zh ? "真实运行结果" : "In production"}</h2><div class="proof-tabs">{visuals.map((v,i)=><a href={v.src} data-alt={v.locales[locale].alt} class:list={['p-tab',{active:i===0}]}>{project.id==='weapp-vite'?(i===0?(zh?'Web Runtime 组件矩阵':'Web runtime components'):(zh?'运行外壳基线':'Runtime shell')):v.locales[locale].alt}</a>)}</div></div><div class="proof-frame"><img id="proof-img" src={visuals[0].src} alt={visuals[0].locales[locale].alt}/></div></section>}
+ <section class="two-col"><div><h2>{zh ? "相邻可组合工具" : "Related projects"}</h2><p class="adjacent">{zh ? "相邻工具和运行时能力可以按需组合，不要求一次性迁移整个项目。" : "Combine adjacent tools and runtimes as needed without a full migration."}</p><div class="related">{related.map(p=><a href={directory+p.id+'/'} class="plat-pill"><img src={p.data.logo} alt="" width="18" height="18"/>{p.data.locales[locale].name}</a>)}</div></div>
+ <div><h2>{zh ? "常见问题" : "FAQ"}</h2>{c.faqs.map(f=><details class="faq-item" open><summary class="faq-q">{f.question}<span aria-hidden="true">+</span></summary><p class="faq-a">{f.answer}</p></details>)}</div></section><slot /></main>
+<script>
+ import {copyCode} from '../../scripts/copy-code'
+ const btn=document.querySelector<HTMLButtonElement>('[data-copy]')
+ if(btn){const initial=btn.textContent;let timer=0;btn.addEventListener('click',async()=>{const ok=await copyCode(document.getElementById('install-cmd')!);btn.textContent=(ok?btn.dataset.copied:btn.dataset.select)??initial;clearTimeout(timer);timer=window.setTimeout(()=>{btn.textContent=initial},1800)})}
+ const tabs=[...document.querySelectorAll<HTMLAnchorElement>('.p-tab')];for(const tab of tabs)tab.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();const img=document.querySelector<HTMLImageElement>('#proof-img')!;img.src=tab.href;img.alt=tab.dataset.alt??'';for(const other of tabs)other.classList.toggle('active',other===tab)})
+</script>
+<style>
+  .back-link { font-size: 13.5px; color: var(--jade); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 24px; }
+  :global([data-theme='light']) .plat-pill { color: var(--muted); }
+  .shell { max-width: 1184px; margin: 0 auto; padding: 0 36px; }
+.detail-hero {
+    padding: 44px 0 56px;
+    border-bottom: 1px solid var(--line-soft);
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 48px;
+    align-items: center;
+  }
+  .hero-id { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
+  .hero-emblem {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: #f4f6f7;
+    padding: 10px;
+  }
+  .hero-emblem img { width: 100%; height: 100%; object-fit: contain; }
+  .detail-hero h1 { font-size: 48px; font-weight: 750; letter-spacing: -0.03em; margin: 0; }
+  .lead { font-size: 17px; color: var(--muted); margin: 0 0 24px; max-width: 560px; }
+  .platforms { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .plat-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 12.5px;
+    color: #d7e0e8;
+  }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .btn-jade {
+    height: 46px;
+    padding: 0 24px;
+    border-radius: 999px;
+    background: var(--jade);
+    color: #04150e;
+    font-size: 14.5px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+  .btn-ghost {
+    height: 46px;
+    padding: 0 20px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14.5px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Right Install & Telemetry Card */
+  .install-card {
+    border-radius: 22px;
+    padding: 26px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .cmd-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid rgba(105, 199, 165, 0.35);
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    color: var(--jade);
+    margin-bottom: 20px;
+  }
+  .copy-btn {
+    background: rgba(105, 199, 165, 0.14);
+    border: 1px solid rgba(105, 199, 165, 0.4);
+    color: var(--ink);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .metrics-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .m-box { padding: 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line-soft); }
+  .m-box span { display: block; font-size: 12px; color: var(--muted); }
+  .m-box strong { font-family: var(--font-mono); font-size: 20px; color: var(--ink); }
+
+  /* Visual Proof + Interactive Switcher */
+  .proof-sec { padding: 60px 0; border-bottom: 1px solid var(--line-soft); }
+  .proof-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; }
+  .proof-head h2 { font-size: 30px; margin: 0; }
+  .proof-tabs { display: flex; gap: 8px; }
+  .p-tab {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .p-tab.active { background: rgba(105, 199, 165, 0.16); border-color: var(--jade); color: var(--ink); }
+  .proof-frame {
+    border-radius: 22px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 24px;
+    height: 440px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .proof-frame img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; }
+
+  /* Capabilities + FAQ */
+  .two-col {
+    padding: 60px 0 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px;
+  }
+  .faq-item { border-bottom: 1px solid var(--line-soft); padding: 16px 0; }
+  .faq-q {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: var(--ink);
+    font-size: 15.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+  }
+  .faq-a { font-size: 14px; color: var(--muted); margin-top: 10px; }
+.identity{font-size:13.5px;color:var(--jade)}.install-label{font-size:13px;color:var(--muted);margin-bottom:10px}.cmd-row span{overflow-wrap:anywhere}.two-col h2{font-size:26px;margin:0 0 18px;font-weight:700}.adjacent{color:var(--muted);font-size:14.5px;margin-bottom:20px}.related{display:flex;flex-wrap:wrap;gap:12px}.related a{display:inline-flex;align-items:center;gap:8px;padding:8px 14px}.proof-head h2{font-weight:700}.proof-tabs{flex-wrap:wrap}.m-box{min-width:0}.m-box strong{overflow-wrap:anywhere}
+@media(max-width:800px){.shell{padding-inline:20px}.detail-hero,.two-col{grid-template-columns:minmax(0,1fr);gap:24px}.proof-head{align-items:start;gap:12px;flex-direction:column}.proof-sec,.two-col{padding:36px 0}.hero-id h1{font-size:clamp(29px,6vw,42px);overflow-wrap:anywhere}.hero-emblem{flex-shrink:0}.proof-frame{height:360px}.install-card{min-width:0}.cmd-row{flex-wrap:wrap}}
+</style>

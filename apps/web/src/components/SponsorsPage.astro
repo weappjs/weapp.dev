@@ -1,25 +1,364 @@
 ---
-import DonationGuidance from './DonationGuidance.astro'
-import { donationCopy } from '../i18n/donation'
-import { localizePath } from '../i18n/ui'
-import '../styles/support.css'
-import type { Locale } from '../types/project'
-import { loadPublicSponsors, sponsorGraphData } from '../lib/sponsors'
-import SponsorGraphs from './SponsorGraphs.astro'
-import { buttonPrimary, buttonSecondary, pageTitle, section, shell } from '../styles/classes'
-interface Props { locale: Locale }
-const { locale } = Astro.props
-const snapshot = await loadPublicSponsors()
-const visibleSnapshot = snapshot
-const graph = sponsorGraphData(visibleSnapshot)
-const copy = locale === 'zh-CN' ? {
-  eyebrow: '赞助图谱', title: '看见支持如何流动', description: '把公开赞助、项目维护和贡献者基金放在同一张图里。金额以公开账本为准，当前快照展示关系结构与未指定项目赞助的默认分配比例，不代表实际到账金额。', ledger: '查看公开账本', empty: '当前没有可公开展示的赞助记录。', snapshot: `公开快照 v${visibleSnapshot.version}`,
-} : { eyebrow: 'Sponsor graph', title: 'See where support goes', description: 'Public sponsorship, project maintenance and the contributors fund in one view. Amounts follow the public ledger; the current snapshot shows relationships and the default split for donations without a designated project, not actual amounts received.', ledger: 'Read the public ledger', empty: 'No public sponsor records are available yet.', snapshot: `Public snapshot v${visibleSnapshot.version}` }
-const tierLabels = locale === 'zh-CN' ? { supporter: '支持者', bronze: '青铜', silver: '白银', gold: '黄金' } : { supporter: 'Supporter', bronze: 'Bronze', silver: 'Silver', gold: 'Gold' }
+import type {Locale} from '../types/project'
+import {localizePath} from '../i18n/ui'
+import {loadPublicSponsors} from '../lib/sponsors'
+interface Props {locale:Locale}
+const {locale}=Astro.props, zh=locale==='zh-CN'
+const ledger=await loadPublicSponsors()
 ---
-<main id="main-content" class="support-page">
-  <section class:list={[section, shell, 'sponsors-hero']} aria-labelledby="sponsors-title"><h1 id="sponsors-title" class={pageTitle}>{copy.title}</h1><p class="mt-6 max-w-[680px] text-lg text-copy-muted">{copy.description}</p><p class="mt-3 font-mono text-xs text-copy-muted" data-sponsor-snapshot>{copy.snapshot}</p><div class="mt-7 flex flex-wrap gap-3"><a class={buttonPrimary} href={localizePath(locale, '/pricing/#sponsor')}>{donationCopy[locale].action}</a><a class={buttonSecondary} href={snapshot.repositoryUrl} target="_blank" rel="noopener noreferrer">{copy.ledger}</a></div><DonationGuidance locale={locale} /></section>
-  <section class:list={[section, shell, 'border-t border-line']} aria-label={locale === 'zh-CN' ? '赞助图谱与可读数据' : 'Sponsor graphs and accessible data'}><SponsorGraphs locale={locale} graph={graph} /></section>
-  <section class:list={[section, shell, 'border-t border-line']} aria-labelledby="public-sponsors-title"><h2 id="public-sponsors-title" class="text-2xl font-[680]">{locale === 'zh-CN' ? '公开赞助记录' : 'Public sponsors'}</h2>{visibleSnapshot.items.length ? <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{visibleSnapshot.items.map(sponsor => { const name = sponsor.brandName || sponsor.login || sponsor.id; const href = sponsor.brandUrl || sponsor.profileUrl; return <li class="border border-line bg-panel p-4">{href ? <a class="font-[680] text-ink underline decoration-line underline-offset-4 hover:text-brand" href={href} target="_blank" rel="noopener noreferrer">{name}</a> : <strong>{name}</strong>}<span class="mt-1 block text-sm text-copy-muted">{tierLabels[sponsor.tier]}</span></li> })}</ul> : <p class="mt-4 text-copy-muted">{copy.empty}</p>}</section>
-</main>
-<style>.sponsors-hero { padding-top:3.5rem; padding-bottom:3.5rem; }</style>
+<main id="main-content" class="shell">
+      <section class="hero">
+        <h1>{zh ? "看见支持如何流动" : "See where support goes"}</h1>
+        <p>
+          {zh ? "把公开赞助、项目维护和贡献者基金放在同一张动态光流图谱里。金额以公开账本为准，以下交互模拟未指定项目赞助的默认分配比例。" : "Explore how unrestricted contributions are distributed. The simulator illustrates the default split; the public ledger records actual payments."}
+        </p>
+        <div class="hero-actions">
+          <a class="btn-jade" href={localizePath(locale,"/pricing/#sponsor")}>{zh ? "支持开源维护" : "Support open source"}</a>
+          <a class="btn-ghost" href={ledger.repositoryUrl}>{zh ? "查看公开账本" : "Open public ledger"}</a>
+        </div>
+      </section>
+
+      <section class="graph-sec">
+        <div class="graph-card" data-allocation-simulator>
+          <div class="graph-top">
+            <div>
+              <h2 style="font-size: 22px; margin: 0 0 4px">{zh ? "开源资金动态光流图谱（60 / 25 / 15）" : "Open-source funding flow (60 / 25 / 15)"}</h2>
+              <span style="font-size: 13px; color: var(--muted)">{zh ? "点击右侧金额档位，实时模拟净额流向" : "Select an amount to simulate the allocation"}</span>
+            </div>
+            <div class="sim-controls tabular-nums">
+              <button class="sim-btn" aria-pressed="false" data-amt="200">¥200</button>
+              <button class="sim-btn active" aria-pressed="true" data-amt="1000">¥1,000</button>
+              <button class="sim-btn" aria-pressed="false" data-amt="3000">¥3,000</button>
+              <button class="sim-btn" aria-pressed="false" data-amt="8000">¥8,000</button>
+            </div>
+          </div>
+
+          <div class="energy-stage tabular-nums">
+            <div class="source-orb">
+              <div style="display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11.5px; color: var(--jade)">
+                <img class="brand-mark" src="/brands/miniprogram.svg" alt="" style="width: 18px; height: 18px" />
+                {zh ? "未指定项目赞助净额" : "Unrestricted net amount"}
+              </div>
+              <div class="source-amount" id="src-amt" aria-live="polite">¥1,000</div>
+              <div class="source-sub">{zh ? "扣除支付手续费后按默认比例透明分流" : "Allocation after processing fees"}</div>
+            </div>
+
+            <svg class="stream-svg" viewBox="0 0 520 360" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="gCore" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#69c7a5" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#07c160" stop-opacity="0.95" />
+                </linearGradient>
+                <linearGradient id="gFund" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#69c7a5" stop-opacity="0.7" />
+                  <stop offset="100%" stop-color="#87bdec" stop-opacity="0.95" />
+                </linearGradient>
+                <linearGradient id="gEco" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#69c7a5" stop-opacity="0.65" />
+                  <stop offset="100%" stop-color="#f2c94c" stop-opacity="0.95" />
+                </linearGradient>
+              </defs>
+
+              <!-- 60% Core Maintenance Stream -->
+              <path class="fiber-glow" d="M 0 165 C 210 165, 290 64, 520 64" stroke="url(#gCore)" stroke-width="26" />
+              <path class="fiber-core" d="M 0 165 C 210 165, 290 64, 520 64" stroke="url(#gCore)" stroke-width="10" stroke-opacity="0.45" />
+              <path class="fiber-dash" d="M 0 165 C 210 165, 290 64, 520 64" stroke="#b5f7df" stroke-width="3" />
+
+              <!-- 25% Contributors Fund Stream -->
+              <path class="fiber-glow" d="M 0 180 C 210 180, 290 180, 520 180" stroke="url(#gFund)" stroke-width="16" />
+              <path class="fiber-core" d="M 0 180 C 210 180, 290 180, 520 180" stroke="url(#gFund)" stroke-width="6" stroke-opacity="0.45" />
+              <path class="fiber-dash" d="M 0 180 C 210 180, 290 180, 520 180" stroke="#cce9ff" stroke-width="2.5" style="animation-duration: 2s" />
+
+              <!-- 15% Ecosystem Stream -->
+              <path class="fiber-glow" d="M 0 195 C 210 195, 290 296, 520 296" stroke="url(#gEco)" stroke-width="12" />
+              <path class="fiber-core" d="M 0 195 C 210 195, 290 296, 520 296" stroke="url(#gEco)" stroke-width="4" stroke-opacity="0.45" />
+              <path class="fiber-dash" d="M 0 195 C 210 195, 290 296, 520 296" stroke="#fde68a" stroke-width="2" style="animation-duration: 2.5s" />
+            </svg>
+
+            <div class="target-stack">
+              <div class="target-node active" style="border-color: rgba(105, 199, 165, 0.45)">
+                <div class="ring-wrap">
+                  <svg width="54" height="54" viewBox="0 0 54 54">
+                    <circle cx="27" cy="27" r="23" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4" />
+                    <circle cx="27" cy="27" r="23" fill="none" stroke="#69c7a5" stroke-width="4" stroke-dasharray="144.5" stroke-dashoffset="57.8" stroke-linecap="round" />
+                  </svg>
+                  <span class="ring-pct" style="color: var(--jade)">60%</span>
+                </div>
+                <div class="node-info">
+                  <div class="node-head">
+                    <strong>{zh ? "核心维护" : "Core maintenance"}</strong>
+                    <span class="node-amt" style="color: var(--jade)" id="a-core">¥600</span>
+                  </div>
+                  <div class="node-desc">{zh ? "维护者时间、测试、CI、域名和文档站" : "Maintainer time, testing, CI, domains and documentation"}</div>
+                  <div class="mini-logos">
+                    <img src="/brands/weapp-vite.svg" alt="weapp-vite" />
+                    <img src="/brands/weapp-tailwindcss.svg" alt="tailwindcss" />
+                    <img src="/brands/varo.svg" alt="Varo" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="target-node" style="border-color: rgba(135, 189, 236, 0.35)">
+                <div class="ring-wrap">
+                  <svg width="54" height="54" viewBox="0 0 54 54">
+                    <circle cx="27" cy="27" r="23" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4" />
+                    <circle cx="27" cy="27" r="23" fill="none" stroke="#87bdec" stroke-width="4" stroke-dasharray="144.5" stroke-dashoffset="108.4" stroke-linecap="round" />
+                  </svg>
+                  <span class="ring-pct" style="color: var(--cyan)">25%</span>
+                </div>
+                <div class="node-info">
+                  <div class="node-head">
+                    <strong><a href={localizePath(locale,"/contributors/")}>{zh ? "贡献者基金" : "Contributor fund"}</a></strong>
+                    <span class="node-amt" style="color: var(--cyan)" id="a-fund">¥250</span>
+                  </div>
+                  <div class="node-desc">{zh ? "按季分配给有效开源贡献与公开任务" : "Quarterly allocations for accepted contributions"}</div>
+                </div>
+              </div>
+
+              <div class="target-node" style="border-color: rgba(242, 201, 76, 0.35)">
+                <div class="ring-wrap">
+                  <svg width="54" height="54" viewBox="0 0 54 54">
+                    <circle cx="27" cy="27" r="23" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4" />
+                    <circle cx="27" cy="27" r="23" fill="none" stroke="#f2c94c" stroke-width="4" stroke-dasharray="144.5" stroke-dashoffset="122.8" stroke-linecap="round" />
+                  </svg>
+                  <span class="ring-pct" style="color: var(--amber)">15%</span>
+                </div>
+                <div class="node-info">
+                  <div class="node-head">
+                    <strong>{zh ? "周边开源" : "Adjacent open source"}</strong>
+                    <span class="node-amt" style="color: var(--amber)" id="a-eco">¥150</span>
+                  </div>
+                  <div class="node-desc">{zh ? "支持上游与周边小程序开源项目" : "Upstream and adjacent mini-program projects"}</div>
+                  <div class="mini-logos">
+                    <img src="/brands/vue-mini.png" alt="Vue Mini" />
+                    <img src="/brands/wot-ui.svg" alt="Wot UI" />
+                    <img src="/brands/uni-helper.svg" alt="Uni Helper" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-disclaimer">
+            <span>{zh ? "注：上方金额仅为按默认比例的交互演示，实际到账以公开账本为准。" : "Illustrative amounts only. See the public ledger for actual receipts."}</span>
+            <span style="font-family: var(--font-mono); color: var(--jade)">{zh ? "指定项目捐赠单独处理" : "Earmarked contributions are handled separately"}</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="records">
+        <h2 style="font-size: 28px; margin: 0">{zh ? "公开赞助记录与授权边界" : "Public records and recognition"}</h2>
+        <div class="record-grid">
+          <article class="r-card">
+            <strong>{zh ? "仅展示已确认并授权记录" : "Only verified and authorized records"}</strong>
+            <p>{zh ? "所有公开致谢需经 GitHub 身份确认、维护者审核和明确授权，绝不虚构赞助者墙。" : "Public recognition requires identity confirmation, maintainer review and explicit authorization."}</p>
+          </article>
+          <article class="r-card">
+            <strong>{zh ? "指定项目捐赠单独处理" : "Earmarked contributions are handled separately"}</strong>
+            <p>{zh ? "捐赠时备注具体项目名称后，经确认按指定用途单独处理，不进入 60/25/15 默认分配。" : "A contribution earmarked for a specific project is handled separately from the default 60/25/15 split."}</p>
+          </article>
+          <article class="r-card">
+            <strong>{zh ? "跨站同步公示" : "Cross-site recognition"}</strong>
+            <p>{zh ? "获准记录可同步展示在 weapp.dev、tw.weapp.dev 与 vite.weapp.dev。" : "Authorized records may also appear on weapp.dev, tw.weapp.dev and vite.weapp.dev."}</p>
+          </article>
+        </div>
+      </section>
+    <details id="ledger"><summary>{zh ? "公开赞助名单" : "Public sponsor list"} ({ledger.items.length})</summary><ul>{ledger.items.map(p=><li>{p.brandUrl||p.profileUrl ? <a href={p.brandUrl??p.profileUrl}>{p.brandName??p.login}</a> : p.brandName??p.login??(zh?'匿名支持者':'Anonymous supporter')}</li>)}</ul><a href={ledger.repositoryUrl}>{zh ? "核对公开账本" : "Verify public records"} ↗</a></details></main>
+<script is:inline>
+{
+const fmt = n => '¥' + n.toLocaleString('zh-CN')
+  document.querySelectorAll('.sim-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = Number(btn.dataset.amt)
+      document.getElementById('src-amt').textContent = fmt(v)
+      document.getElementById('a-core').textContent = fmt(Math.round(v * 0.6))
+      document.getElementById('a-fund').textContent = fmt(Math.round(v * 0.25))
+      document.getElementById('a-eco').textContent = fmt(Math.round(v * 0.15))
+      document.querySelectorAll('.sim-btn').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed',String(b===btn)) })
+    })
+  })
+}
+</script>
+
+<style>
+  .shell { max-width: 1184px; margin: 0 auto; padding: 0 36px; }
+.hero { padding: 52px 0 40px; border-bottom: 1px solid var(--line-soft); }
+  .hero h1 { font-size: 54px; font-weight: 750; letter-spacing: -0.035em; margin: 0 0 14px; }
+  .hero p { font-size: 17px; color: var(--muted); max-width: 700px; margin: 0 0 24px; }
+  .hero-actions { display: flex; gap: 12px; }
+  .btn-jade {
+    height: 46px; padding: 0 24px; border-radius: 999px; background: var(--jade); color: #04150e;
+    font-size: 14.5px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center;
+  }
+  .btn-ghost {
+    height: 46px; padding: 0 22px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink); font-size: 14.5px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center;
+  }
+
+  /* Luminous Kinetic Energy-Stream Sankey Card */
+  .graph-sec { padding: 52px 0; border-bottom: 1px solid var(--line-soft); }
+  .graph-card {
+    position: relative;
+    border-radius: 26px;
+    padding: 32px;
+    background:
+      radial-gradient(500px 260px at 15% 50%, rgba(105, 199, 165, 0.1), transparent 70%),
+      linear-gradient(180deg, rgba(16, 21, 28, 0.92), rgba(7, 9, 13, 0.98));
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 32px 80px rgba(0, 0, 0, 0.72);
+    overflow: hidden;
+  }
+  .graph-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .sim-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.45);
+    padding: 5px;
+    border-radius: 999px;
+    border: 1px solid var(--line-soft);
+  }
+  .sim-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .sim-btn.active {
+    background: rgba(105, 199, 165, 0.2);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px rgba(105, 199, 165, 0.55);
+  }
+  :global([data-theme='light']) .sim-controls {
+    background: var(--surface-alt);
+    border-color: var(--line);
+  }
+  :global([data-theme='light']) .sim-btn:hover:not(.active) {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  :global([data-theme='light']) .sim-btn.active {
+    color: var(--jade);
+    background: color-mix(in srgb, var(--jade) 9%, var(--surface));
+    box-shadow: inset 0 0 0 1px var(--jade);
+  }
+
+  /* Stage Layout: Left Source + Center Animated Fiber Canvas + Right Luminous Target Cards */
+  .energy-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 240px 1fr 330px;
+    align-items: center;
+    min-height: 360px;
+  }
+  .source-orb {
+    position: relative;
+    z-index: 3;
+    border-radius: 22px;
+    padding: 26px 22px;
+    background: linear-gradient(160deg, rgba(20, 32, 28, 0.9), rgba(10, 14, 18, 0.95));
+    border: 1px solid rgba(105, 199, 165, 0.45);
+    box-shadow: 0 0 42px rgba(105, 199, 165, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  .source-amount {
+    font-family: "Syne", sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.05;
+    margin: 10px 0 6px;
+  }
+  .source-sub { font-size: 12.5px; color: var(--muted); }
+
+  .stream-svg {
+    width: 100%;
+    height: 360px;
+    display: block;
+    overflow: visible;
+  }
+  .fiber-glow { fill: none; stroke-linecap: round; filter: blur(6px); opacity: 0.45; }
+  .fiber-core { fill: none; stroke-linecap: round; }
+  .fiber-dash {
+    fill: none;
+    stroke-linecap: round;
+    stroke-dasharray: 10 26;
+    animation: photonFlow 1.6s linear infinite;
+  }
+  @keyframes photonFlow {
+    from { stroke-dashoffset: 36; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  .target-stack {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .target-node {
+    border-radius: 18px;
+    padding: 16px 18px;
+    background: rgba(11, 15, 20, 0.92);
+    border: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .target-node:hover,
+  .target-node.active {
+    transform: translateX(4px);
+  }
+  .ring-wrap {
+    position: relative;
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+  }
+  .ring-wrap svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .ring-pct { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+  .node-info { flex: 1; min-width: 0; }
+  .node-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; }
+  .node-head strong { font-size: 15px; }
+  .node-amt { font-family: var(--font-mono); font-size: 14px; font-weight: 700; }
+  .node-desc { font-size: 12px; color: var(--muted); }
+  .mini-logos { display: flex; gap: 6px; margin-top: 8px; }
+  .mini-logos img {
+    width: 18px; height: 18px; border-radius: 4px; background: #f4f6f7; padding: 2px; object-fit: contain;
+  }
+
+  .sim-disclaimer {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line-soft);
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .records { padding: 48px 0 64px; }
+  .record-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+  .r-card { padding: 22px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line-soft); }
+  .r-card strong { display: block; font-size: 16px; margin-bottom: 6px; }
+  .r-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+h2,h3,strong{font-weight:700}summary{cursor:pointer}#ledger{padding-bottom:32px;color:var(--muted)}#ledger a{color:var(--jade)}:global([data-theme='light']) :is(.graph-card,.target-node,.source-orb){background:var(--surface);color:var(--ink);box-shadow:var(--shadow-card)}@media(max-width:860px){.shell{padding-inline:20px}.hero h1{font-size:38px}.graph-top,.sim-disclaimer{flex-direction:column;align-items:flex-start;gap:12px}.energy-stage{grid-template-columns:minmax(0,.8fr) minmax(12px,.3fr) minmax(0,1fr)}.graph-card{padding:18px}.target-node,.source-orb{padding:12px}.node-head{flex-wrap:wrap}.record-grid{grid-template-columns:1fr}}@media(max-width:580px){.energy-stage{grid-template-columns:minmax(0,1fr);gap:20px}.stream-svg{display:none}.target-stack{border-left:2px solid var(--jade);padding-left:12px}.sim-controls,.hero-actions{flex-wrap:wrap}}
+</style>

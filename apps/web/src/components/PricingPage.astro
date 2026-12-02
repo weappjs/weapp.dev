@@ -1,239 +1,188 @@
 ---
-import ContactMethods from './ContactMethods.astro'
 import DonationGuidance from './DonationGuidance.astro'
-import { donationCopy } from '../i18n/donation'
-import '../styles/support.css'
-import ArrowRight from '@lucide/astro/icons/arrow-right'
-import ExternalLink from '@lucide/astro/icons/external-link'
-import GitFork from '@lucide/astro/icons/git-fork'
-import Heart from '@lucide/astro/icons/heart'
-import type { Locale } from '../types/project'
-import { localizePath, getSiteCopy } from '../i18n/ui'
-import { getSiteProfile } from '../lib/deployment'
-import { loadPublicSponsors } from '../lib/sponsors'
-import { buttonPrimary, buttonSecondary, section, shell } from '../styles/classes'
-
-interface Props {
-  locale: Locale
-}
-
-const { locale } = Astro.props
-const copy = getSiteCopy(locale)
-const pricing = copy.pricing
-const profile = getSiteProfile()
-const sponsorSnapshot = await loadPublicSponsors()
-const publicSponsors = sponsorSnapshot.items
-const githubUrl = profile.repositoryUrl
-const hero = { eyebrow: pricing.eyebrow, title: pricing.title, description: pricing.description, early: pricing.early, ctaTitle: pricing.ctaTitle, ctaBody: pricing.ctaBody, ctaAction: pricing.ctaAction }
-
+import type {Locale} from '../types/project'
+import { getSiteCopy,localizePath } from '../i18n/ui'
+interface Props {locale:Locale}
+const {locale}=Astro.props
+const zh=locale==='zh-CN'
+const pricing=getSiteCopy(locale).pricing
 ---
-
-{<main id="main-content" class="support-page pricing-page">
-  <section class="pricing-hero">
-    <div class:list={[shell, 'pricing-hero-inner']}>
-      <div data-reveal>
-        <h1 class="mb-6 max-w-[780px] text-[64px] font-[650] leading-[1.15] max-[1000px]:text-[52px] max-[720px]:text-[36px]">{hero.title}</h1>
-        <p class="mb-8 max-w-[650px] text-xl leading-[1.5] text-copy-muted max-[720px]:text-base">{hero.description}</p>
-        <div class="flex flex-wrap items-center gap-3">
-          <a class={buttonPrimary} href="#services" data-analytics-event="navigate_section" data-analytics-section="services">
-            <ArrowRight size={18} stroke-width={1.9} aria-hidden="true" />
-            {locale === 'zh-CN' ? '查看迁移与培训' : 'Explore migration and training'}
-          </a>
-          <a class={buttonSecondary} href="#sponsor" data-analytics-event="navigate_section" data-analytics-section="sponsor">
-            {locale === 'zh-CN' ? '支持开源维护' : 'Support open-source maintenance'}
-            <ArrowRight size={17} stroke-width={1.9} aria-hidden="true" />
-          </a>
+<main id="main-content" class="shell">
+      <section class="hero">
+        <div>
+          <h1>{pricing.title}</h1>
+          <p>{zh ? '核心编译器和插件永远 MIT 开源。当前页面只列出人工服务与开源赞助，云构建与官方模板仍在建设中、不可购买。' : pricing.description}</p>
         </div>
-      </div>
-      <aside class="pricing-hero-note" data-reveal style="--reveal-delay: 120ms">
-        <span class="pricing-note-line" aria-hidden="true"></span>
-        <p>{hero.early}</p>
-      </aside>
-    </div>
-  </section>
+        <aside class="note-box"><a href="#contact">{zh ? '赞助与服务咨询可通过微信、QQ 或邮箱联系维护者。当前没有账户或在线支付后台；仅 weapp-vite 与 weapp-tailwindcss 具有已确认的迁移与培训交付范围。' : pricing.early}</a></aside>
+      </section>
 
-  <section class="bg-panel" id="services">
-    <div class:list={[section, shell]}>
-      <header data-reveal class="mb-12 max-w-[700px]">
-        <h2 class="mb-4 text-[clamp(2.25rem,4.5vw,4rem)] font-[650]">{pricing.servicesTitle}</h2>
-      </header>
-      <div class="pricing-service-list">
-        {pricing.services.map((service, index) => (
-          <article data-reveal style={`--reveal-delay: ${index * 60}ms`}>
-            <span class="pricing-service-index">{String(index + 1).padStart(2, '0')}</span>
-            <div><h3 class="mb-2 text-lg font-[660]">{service.name}</h3><p class="mb-0 text-sm text-copy-muted">{service.body}</p></div>
-            <strong class="font-mono text-sm font-[700] max-[620px]:col-start-2">{service.price}</strong>
-          </article>
-        ))}
-      </div>
-      <p class="mt-7 mb-0 max-w-[720px] text-xs leading-[1.7] text-copy-muted">{locale === 'zh-CN' ? '服务只围绕工具链交付，不承接与产品无关的业务外包。服务收入连续两个月超过总收入 50% 时，将停止接收新单。' : 'Services stay tied to the toolchain and do not become unrelated product outsourcing. New work pauses if services exceed 50% of total revenue for two consecutive months.'}</p>
-    </div>
-  </section>
+      <section class="sec" id="services">
+        <h2>{pricing.servicesTitle}</h2>
+        <div class="service-list tabular-nums">
+          {pricing.services.map(s=><div class="service-row"><strong>{s.name}</strong><p>{s.body}</p><span class="price">{s.price}</span></div>)}
+        </div>
+        <p class="cap-note">{zh ? "服务只围绕工具链交付，不承接与产品无关的业务外包。服务收入连续两个月超过总收入 50% 时，将停止接收新单。" : "Services cover the toolchain, not unrelated application outsourcing. New orders pause if services exceed half of revenue for two consecutive months."}</p>
+      </section>
 
-  <section class="bg-panel-soft" id="sponsor">
-    <div class:list={[section, shell]}>
-      <header data-reveal class="mb-12 max-w-[720px]">
-        <h2 class="mb-4 text-[clamp(2.25rem,4.5vw,4rem)] font-[650]">{pricing.sponsorTitle}</h2>
-        <p class="mb-0 max-w-[650px] text-lg text-copy-muted max-[720px]:text-base">{pricing.sponsorDescription}</p>
-      </header>
-      <DonationGuidance locale={locale} headingLevel="h3" steps />
-      <div class="pricing-sponsor-grid">
-        {pricing.sponsorTiers.map((tier, index) => (
-          <article data-reveal class="pricing-sponsor-tier" style={`--reveal-delay: ${index * 70}ms`}>
-            <Heart class="mb-8 text-brand" size={23} stroke-width={1.7} aria-hidden="true" />
-            <h3 class="mb-2 text-xl font-[660]">{tier.name}</h3>
-            <strong class="mb-1 block font-mono text-[2rem] font-[720] leading-none">{tier.price}</strong>
-            <span class="mb-5 block text-xs text-copy-muted">{tier.cadence}</span>
-            <p class="mb-7 min-h-12 text-sm leading-[1.7] text-copy-muted">{tier.body}</p>
-            <a class:list={['pricing-sponsor-button', buttonSecondary]} href={sponsorSnapshot.repositoryUrl} target="_blank" rel="noopener noreferrer" data-analytics-event="click_outbound" data-analytics-target={`sponsor_${index + 1}`}>
-              {pricing.sponsorAction}
-              <ExternalLink size={16} stroke-width={1.8} aria-hidden="true" />
-            </a>
-          </article>
-        ))}
-      </div>
-      <div data-reveal class="pricing-sponsor-allocation">
-        <p class="mb-2 font-[650]">{donationCopy[locale].allocationTitle}</p>
-        <>
-          <p class="mb-5 text-sm leading-[1.8] text-copy-muted">{pricing.sponsorAllocation}</p>
-          <ul class="m-0 grid list-none gap-3 p-0 text-sm leading-[1.7] text-copy-muted">
-            {pricing.sponsorAllocationBuckets.map(bucket => <li><strong class="text-ink">{bucket.share} {bucket.name}</strong> · {bucket.body}</li>)}
-          </ul>
-          <div class="mt-5 flex flex-wrap gap-4">
-            <a class="inline-flex min-h-11 items-center text-sm font-[650] text-brand underline underline-offset-4" href={localizePath(locale, '/contributors/')}>{locale === 'zh-CN' ? '了解贡献者基金' : 'Explore the contributors fund'}</a>
-            <a class="inline-flex min-h-11 items-center text-sm font-[650] text-brand underline underline-offset-4" href={localizePath(locale, '/sponsors/')}>{locale === 'zh-CN' ? '查看赞助图谱' : 'View the sponsor graph'}</a>
+      <section class="sec" id="sponsor">
+        <h2>{zh ? "支持 weapp.dev 开源维护" : "Support weapp.dev maintenance"}</h2>
+        <div class="tiers tabular-nums">
+          {pricing.sponsorTiers.map(t=><article class="tier-card spot pricing-sponsor-tier"><div><h3>{t.name}</h3><div class="tier-price">{t.price}</div><span class="tier-cadence">{t.cadence}</span><p>{zh && t.id === 'gold' ? '单站月度 ¥2,000 / 30 天；双站月度 ¥3,000；双站季度 ¥8,000。' : t.body}</p></div><a class="tier-btn" href="#contact">{pricing.sponsorAction}</a></article>)}
+        </div>
+
+        <div class="note-box">
+          <strong>{zh ? "未指定项目赞助净额默认分配：60% 核心维护 / 25% 贡献者基金 / 15% 周边开源" : "Default net allocation: 60% Core maintenance / 25% Contributors fund / 15% Adjacent open source"}</strong>
+          <div class="split-bar">
+            <div class="b-60"></div>
+            <div class="b-25"></div>
+            <div class="b-15"></div>
           </div>
-        </>
-      </div>
-      <p data-reveal class="mt-5 mb-0 text-xs text-copy-muted">{pricing.sponsorNote}</p>
-      <div data-reveal class="pricing-public-sponsors">
-        <h3 class="mb-2 text-lg font-[660]">{pricing.sponsorSites}</h3>
-        {publicSponsors.length === 0 ? <p class="mb-0 text-sm text-copy-muted">{pricing.sponsorEmpty}</p> : <div class="pricing-public-sponsor-list">
-          {(['gold', 'silver', 'bronze', 'supporter'] as const).map(tier => {
-            const sponsors = publicSponsors.filter(sponsor => sponsor.tier === tier)
-            if (!sponsors.length) return null
-            return <div class="pricing-public-sponsor-group">
-              <p class="mb-3 font-mono text-xs font-[650] uppercase text-brand">{tier}</p>
-              <ul class="m-0 flex flex-wrap gap-3 p-0 list-none">
-                {sponsors.map(sponsor => <li><a class="pricing-public-sponsor" href={sponsor.kind === 'business' ? sponsor.brandUrl : sponsor.profileUrl} target="_blank" rel="noreferrer">
-                  {sponsor.avatarUrl || sponsor.logoUrl ? <img src={sponsor.avatarUrl || sponsor.logoUrl} alt="" width="32" height="32" loading="lazy" /> : <span class="pricing-public-sponsor-fallback" aria-hidden="true">{(sponsor.brandName || sponsor.login || '?').slice(0, 1).toUpperCase()}</span>}
-                  <span>{sponsor.brandName || sponsor.login}</span><ExternalLink size={14} stroke-width={1.8} aria-hidden="true" />
-                </a></li>)}
-              </ul>
-            </div>
-          })}
-        </div>}
-      </div>
-    </div>
-  </section>
+          <a href={localizePath(locale,'/sponsors/')} title={zh?'查看赞助图谱':'View sponsor graph'}>{zh ? "赞助不是购买服务，也不包含技术支持、模板源码、云构建额度或订阅权益。指定项目捐赠经确认后单独处理。" : "Sponsorship does not purchase support, templates, build credits or a subscription. Earmarked contributions are handled separately."}</a>
+        </div>
+      </section>
 
-  <section class="bg-panel-soft" id="roadmap">
-    <div class:list={[section, shell]}>
-      <header data-reveal class="mb-12 max-w-[700px]">
-        <h2 class="mb-4 text-[clamp(2.25rem,4.5vw,4rem)] font-[650]">{pricing.roadmapTitle}</h2>
-        <p class="mb-4 text-lg text-copy-muted max-[720px]:text-base">{pricing.roadmapDescription}</p>
-        <h3 class="mb-3 text-xl font-[660]">{pricing.templatesTitle}</h3>
-        <p class="mb-0 text-lg text-copy-muted max-[720px]:text-base">{pricing.templatesDescription}</p>
-      </header>
-      <div class="pricing-template-grid">
-        {pricing.templates.map((template, index) => (
-          <article data-reveal class="pricing-template" style={`--reveal-delay: ${index * 45}ms`}>
-            <span class="pricing-template-index">{String(index + 1).padStart(2, '0')}</span>
-            <div>
-              <h3 class="mb-2 text-xl font-[660]">{template.name}</h3>
-              <p class="mb-1 text-xs font-[650] text-brand">{template.category}</p>
-              <p class="mb-0 text-sm text-copy-muted">{template.pages}</p>
-            </div>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
+      <section class="sec" id="boundary" style="border-bottom: none">
+        <h2>{pricing.boundaryTitle}</h2>
+        <div class="boundary-grid">
+          {pricing.boundary.map(b=><article class="b-card"><strong>{b.label}</strong><p>{b.body}</p></article>)}
+        </div>
+      </section>
+    <section id="contact"><DonationGuidance {locale} steps /></section>
+ <details id="roadmap"><summary>{pricing.roadmapTitle}</summary><p>{pricing.roadmapDescription}</p><h3>{pricing.templatesTitle}</h3><p>{pricing.templatesDescription}</p></details>
+ <details id="cloud-build"><summary>{pricing.buildTitle}</summary><p>{pricing.buildDescription}</p></details>
+ <details id="support"><summary>{pricing.slaTitle}</summary>{pricing.slaRows.map(r=><p><strong>{r.name}</strong> · {r.channel} · {r.response}</p>)}</details>
+ <details id="faq"><summary>{pricing.faqTitle}</summary>{pricing.faq.map(f=><details><summary>{f.question}</summary><p>{f.answer}</p></details>)}</details>
+</main>
+<script is:inline>
+{
+document.querySelectorAll('.spot').forEach(c => {
+    c.addEventListener('mousemove', e => {
+      const r = c.getBoundingClientRect()
+      c.style.setProperty('--sx', `${e.clientX - r.left}px`)
+      c.style.setProperty('--sy', `${e.clientY - r.top}px`)
+    })
+  })
+}
+</script>
 
-  <section class:list={[section, shell]} id="cloud-build">
-    <div class="grid grid-cols-[.76fr_1.24fr] gap-16 max-[900px]:grid-cols-1 max-[900px]:gap-10">
-      <header data-reveal class="max-w-[470px]">
-        <h2 class="mb-4 text-[clamp(2.25rem,4.5vw,4rem)] font-[650]">{pricing.buildTitle}</h2>
-        <p class="mb-0 text-copy-muted">{pricing.buildDescription}</p>
-      </header>
-      <ol class="pricing-build-path m-0 list-none p-0">
-        {pricing.buildSteps.map((step, index) => (
-          <li data-reveal style={`--reveal-delay: ${index * 70}ms`}>
-            <span class="pricing-build-number">{String(index + 1).padStart(2, '0')}</span>
-            <span>{step}</span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
+<style>
+  .shell { max-width: 1184px; margin: 0 auto; padding: 0 36px; }
+.hero {
+    padding: 56px 0 48px;
+    border-bottom: 1px solid var(--line-soft);
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 44px;
+    align-items: end;
+  }
+  .hero h1 { font-size: 54px; font-weight: 750; line-height: 1.08; letter-spacing: -0.035em; margin: 0 0 16px; }
+  .hero p { font-size: 17.5px; color: var(--muted); margin: 0; max-width: 620px; }
+  .note-box {
+    padding: 20px 22px;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 13.5px;
+    color: var(--muted);
+  }
 
-  <section class:list={[section, shell]} id="support">
-    <div class="grid grid-cols-[.72fr_1.28fr] gap-16 max-[900px]:grid-cols-1 max-[900px]:gap-10">
-      <header data-reveal class="max-w-[470px]"><h2 class="mb-4 text-[clamp(2.25rem,4.5vw,4rem)] font-[650]">{pricing.slaTitle}</h2></header>
-      <div data-reveal class="overflow-x-auto border-t border-line">
-        <table class="pricing-sla-table w-full border-collapse text-left text-sm"><thead><tr><th>{locale === 'zh-CN' ? '层级' : 'Tier'}</th><th>{locale === 'zh-CN' ? '渠道' : 'Channel'}</th><th>{locale === 'zh-CN' ? '响应' : 'Response'}</th></tr></thead><tbody>{pricing.slaRows.map(row => <tr><th scope="row">{row.name}</th><td>{row.channel}</td><td>{row.response}</td></tr>)}</tbody></table>
-      </div>
-    </div>
-  </section>
+  /* Services List */
+  .sec { padding: 56px 0; border-bottom: 1px solid var(--line-soft); }
+  .sec h2 { font-size: 34px; font-weight: 700; letter-spacing: -0.025em; margin: 0 0 24px; }
+  .service-list { border-top: 1px solid var(--line-soft); }
+  .service-row {
+    display: grid;
+    grid-template-columns: 1fr 1.45fr minmax(230px, auto);
+    align-items: center;
+    gap: 24px;
+    padding: 22px 16px;
+    border-bottom: 1px solid var(--line-soft);
+    transition: background 0.2s;
+  }
+  .service-row:hover { background: rgba(105, 199, 165, 0.05); }
+  .service-row strong { font-size: 18px; }
+  .service-row p { margin: 0; font-size: 14px; color: var(--muted); }
+  .price { font-family: var(--font-mono); font-size: 17px; font-weight: 700; color: var(--jade); text-align: right; white-space: nowrap; }
+  .cap-note { margin: 18px 0 1em; font-size: 13px; color: var(--muted); }
 
-  <section class="bg-panel-soft" id="boundary">
-    <div class:list={[section, shell]}>
-      <header data-reveal class="mb-12 max-w-[700px]"><h2 class="mb-4 text-[clamp(2.25rem,4.5vw,4rem)] font-[650]">{pricing.boundaryTitle}</h2></header>
-      <div class="pricing-boundary-grid">{pricing.boundary.map((item, index) => <article data-reveal style={`--reveal-delay: ${index * 70}ms`}><span class="pricing-boundary-mark" aria-hidden="true">{index === 0 ? '+' : index === 1 ? '$' : 'x'}</span><h3 class="mb-2 text-xl font-[660]">{item.label}</h3><p class="mb-0 text-sm leading-[1.7] text-copy-muted">{item.body}</p></article>)}</div>
-    </div>
-  </section>
+  /* 4 Sponsor Tiers with SpotlightCard */
+  .tiers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 28px; }
+  @media (min-width: 801px) and (max-width: 1023px) {
+    .tiers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .tier-card {
+    container-type: inline-size;
+    position: relative;
+    border-radius: 20px;
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .tier-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(240px circle at var(--sx, 50%) var(--sy, 50%), rgba(105, 199, 165, 0.16), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+  .tier-card:hover { border-color: rgba(105, 199, 165, 0.5); transform: translateY(-3px); }
+  .tier-card:hover::before { opacity: 1; }
+  .tier-card h3 { font-size: 18px; margin: 0 0 10px; position: relative; }
+  .tier-price {
+    position: relative;
+    margin-bottom: 4px;
+    color: var(--ink);
+    font-family: "Syne", sans-serif;
+    font-size: min(32px, 13.5cqi);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .tier-cadence { font-family: var(--font-mono); font-size: 12px; color: var(--jade); margin-bottom: 14px; display: block; position: relative; }
+  .tier-card p { font-size: 13.5px; color: var(--muted); margin: 0 0 20px; position: relative; }
+  .tier-btn {
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
 
-  <section class:list={[section, shell]} id="faq">
-    <div class="grid grid-cols-[.72fr_1.28fr] gap-16 max-[900px]:grid-cols-1 max-[900px]:gap-10">
-      <header data-reveal class="max-w-[470px]"><h2 class="mb-4 text-[clamp(2.25rem,4.5vw,4rem)] font-[650]">{pricing.faqTitle}</h2></header>
-      <div data-reveal class="border-t border-line">{pricing.faq.map(item => <details class="border-b border-line py-5"><summary class="cursor-pointer py-2 text-lg font-[650]">{item.question}</summary><p class="mt-3 mb-0 max-w-[650px] text-sm leading-[1.7] text-copy-muted">{item.answer}</p></details>)}</div>
-    </div>
-  </section>
+  /* 60/25/15 Split Strip + Open-Source Boundary */
+  .split-bar {
+    display: grid;
+    grid-template-columns: 60fr 25fr 15fr;
+    height: 12px;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 18px 0 20px;
+    gap: 3px;
+  }
+  .b-60 { background: var(--jade); }
+  .b-25 { background: #87bdec; }
+  .b-15 { background: var(--amber); }
 
-  <section id="contact" class="pricing-cta border-t border-line bg-panel-soft">
-    <div data-reveal class:list={[shell, 'grid min-h-[300px] grid-cols-[minmax(0,1fr)_minmax(0,.8fr)] items-start gap-10 py-16 max-[900px]:grid-cols-1 max-[720px]:py-14']}>
-      <div><h2 class="mb-3 max-w-[700px] text-[38px] font-[680] max-[720px]:text-[30px]">{hero.ctaTitle}</h2><p class="mb-0 max-w-[650px] text-copy-muted">{hero.ctaBody}</p></div>
-      <div class="min-w-0">
-        <ContactMethods locale={locale} id="pricing-contact" />
-        <a class="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-[650] text-brand" href={githubUrl} target="_blank" rel="noopener noreferrer" data-analytics-event="click_outbound" data-analytics-target="pricing_cta"><GitFork size={18} stroke-width={1.9} aria-hidden="true" />{hero.ctaAction}</a>
-      </div>
-    </div>
-  </section>
-</main>}
-
-<style is:global>
-  .pricing-hero { background: var(--background); color: var(--text); }
-  .pricing-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .42fr); gap: clamp(2rem, 5vw, 4rem); align-items: end; min-height: 520px; padding-top: 7rem; padding-bottom: 7rem; }
-  .pricing-hero-note { display: flex; gap: 1rem; align-items: flex-start; max-width: 290px; padding-bottom: .5rem; color: var(--muted); font-size: .86rem; }
-  .pricing-note-line { width: 2.5rem; height: 1px; margin-top: .7rem; flex: 0 0 auto; background: var(--accent); }
-  .pricing-sponsor-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; overflow: hidden; border: 0; background: transparent; }
-  .pricing-sponsor-tier { overflow-wrap: anywhere; display: flex; flex-direction: column; min-width: 0; min-height: 280px; padding: 2rem; border-radius: 20px; background: var(--surface); }
-  .pricing-sponsor-button { margin-top: auto; width: fit-content; }
-  .pricing-sponsor-allocation { max-width: 880px; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
-  .pricing-public-sponsors { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
-  .pricing-public-sponsor-list { display: grid; gap: 1.25rem; }
-  .pricing-public-sponsor-group ul { display: flex; flex-wrap: wrap; gap: .75rem; }
-  .pricing-public-sponsor { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .35rem .65rem .35rem .35rem; border: 1px solid var(--border); color: var(--text); font-size: .85rem; }
-  .pricing-public-sponsor:hover { background: var(--surface); }
-  .pricing-public-sponsor span { overflow-wrap: anywhere; min-width: 0; }
-  .pricing-public-sponsor svg { flex-shrink: 0; }
-  .pricing-public-sponsor img, .pricing-public-sponsor-fallback { width: 2rem; height: 2rem; border-radius: 999px; object-fit: cover; background: color-mix(in srgb, var(--accent) 30%, transparent); display: grid; place-items: center; font: 650 .8rem/1 var(--font-mono); }
-  .pricing-template-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; overflow: hidden; border: 0; background: transparent; }
-  .pricing-template { display: grid; grid-template-columns: 2rem 1fr; gap: 1rem; min-height: 170px; padding: 1.5rem; background: var(--surface); }
-  .pricing-template-index, .pricing-service-index { color: var(--accent); font: 650 .7rem/1 var(--font-mono); }
-  .pricing-build-path { border-top: 1px solid var(--border); }
-  .pricing-build-path li { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; align-items: center; min-height: 82px; border-bottom: 1px solid var(--border); font-size: 1.1rem; font-weight: 620; }
-  .pricing-build-number { color: var(--accent); font: 650 .7rem/1 var(--font-mono); }
-  .pricing-service-list { border-top: 1px solid var(--border); }
-  .pricing-service-list article { display: grid; grid-template-columns: 2rem 1fr auto; gap: 1rem; align-items: center; min-height: 132px; border-bottom: 1px solid var(--border); }
-  .pricing-sla-table th, .pricing-sla-table td { padding: 1rem .75rem 1rem 0; border-bottom: 1px solid var(--border); vertical-align: top; }
-  .pricing-sla-table thead { color: var(--muted); font: 650 .68rem/1.2 var(--font-mono); text-transform: uppercase; }
-  .pricing-sla-table tbody th { font-weight: 650; }
-  .pricing-boundary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; overflow: hidden; border: 0; background: transparent; }
-  .pricing-boundary-grid article { min-height: 210px; padding: 2rem; border-radius: 20px; background: var(--surface); }
-  .pricing-boundary-mark { display: grid; place-items: center; width: 2rem; height: 2rem; margin-bottom: 2.3rem; border: 1px solid var(--accent); color: var(--accent); font: 650 1rem/1 var(--font-mono); }
-  .pricing-cta .button-primary { background: var(--accent); color: var(--accent-contrast); }
-  @media (max-width: 1100px) { .pricing-sponsor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 760px) { .pricing-sponsor-tier { min-height: 0; padding: 1.5rem; } .pricing-sponsor-tier > svg { margin-bottom: 1.25rem; } .pricing-sponsor-button { width: 100%; } .pricing-hero-inner { grid-template-columns: 1fr; gap: 2rem; min-height: 0; padding-top: 3.5rem; padding-bottom: 3.5rem; } .pricing-template-grid, .pricing-boundary-grid, .pricing-sponsor-grid { grid-template-columns: 1fr; } .pricing-service-list article { grid-template-columns: 2rem 1fr; padding: 1.2rem 0; } .pricing-service-list article > strong { grid-column: 2; } }
-  @media (max-width: 560px) { .pricing-template { min-height: 0; } }
+  .boundary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .b-card {
+    padding: 22px;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+  }
+  .b-card strong { display: block; font-size: 16px; margin-bottom: 8px; color: var(--jade); }
+  .b-card p { margin: 0; font-size: 14px; color: var(--muted); }
+h2,h3,strong{font-weight:700}summary{cursor:pointer}main>details{border-top:1px solid var(--line-soft);padding:14px 0}summary:hover,.note-box a:hover{color:var(--jade)}@media(max-width:800px){.shell{padding-inline:20px}.hero{grid-template-columns:1fr;gap:18px}.tiers,.boundary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h1{font-size:38px}}@media(max-width:620px){.service-row{grid-template-columns:minmax(0,1fr);gap:8px}.price{text-align:left;white-space:normal}.tiers,.boundary-grid{grid-template-columns:1fr}}
 </style>
