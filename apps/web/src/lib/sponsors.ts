@@ -22,6 +22,36 @@ export interface SponsorSnapshot {
   items: PublicSponsor[]
 }
 
+export interface DisplaySponsor extends PublicSponsor {
+  darkLogoUrl?: string
+}
+
+/** Site acknowledgments do not add receipts or amounts to the external ledger. */
+export function getDisplaySponsors(items: readonly PublicSponsor[]): DisplaySponsor[] {
+  const gcc: DisplaySponsor = {
+    id: 'manual:gcc',
+    kind: 'business',
+    tier: 'gold',
+    brandName: 'GCC',
+    displaySites: ['weapp'],
+    logoUrl: '/sponsors/gcc-black.png',
+    darkLogoUrl: '/sponsors/gcc-white.png',
+  }
+  const result: DisplaySponsor[] = [gcc]
+  for (const item of items) {
+    if (item.id === gcc.id || (item.kind === 'business' && item.brandName?.toUpperCase() === 'GCC')) {
+      result[0] = { ...item, logoUrl: gcc.logoUrl, darkLogoUrl: gcc.darkLogoUrl }
+    }
+    else if (item.logoUrl === 'https://icebreaker.top/generated/sponsors/gold-manual-easysearch.webp') {
+      result.push({ ...item, logoUrl: '/sponsors/easysearch.webp' })
+    }
+    else {
+      result.push(item)
+    }
+  }
+  return result
+}
+
 export function isOpenSourceSponsorTier(tier: SponsorTier): boolean {
   return openSourceSponsorTiers.includes(tier)
 }

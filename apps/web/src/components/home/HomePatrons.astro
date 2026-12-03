@@ -1,0 +1,550 @@
+---
+import type {Locale} from '../../types/project'
+import type { DisplaySponsor } from '../../lib/sponsors'
+import SponsorLogo from '../SponsorLogo.astro'
+import {localizePath} from '../../i18n/ui'
+interface Props {locale:Locale; items:DisplaySponsor[]; strip?:boolean}
+const {locale,items,strip} = Astro.props
+const zh = locale==='zh-CN', pricing=localizePath(locale,'/pricing/#sponsor'), graph=localizePath(locale,'/sponsors/')
+const gold=items.filter(p=>p.kind==='business' && p.tier==='gold'), community=items.filter(p=>!gold.includes(p))
+const name=(p:DisplaySponsor)=>p.brandName ?? p.login ?? (zh?'匿名支持者':'Anonymous supporter')
+const url=(p:DisplaySponsor)=>p.brandUrl ?? p.profileUrl
+const many=gold.length>=4
+---
+{strip ? <div class="hero-patron-strip"><div class="shell hero-patron-inner"><div class="hp-left"><span class="hp-label">{zh ? "赞助支持" : "Supported by"}</span><span class="hp-divider"></span><div class="hp-list">
+  {gold.slice(0,3).map(p => <a class="hp-item gold-chip" href={url(p) ?? `${graph}#ledger`}><span class="hp-badge">GOLD</span>{p.logoUrl ? <SponsorLogo sponsor={p} alt={name(p)} /> : name(p)}</a>)}
+  {community.slice(0,2).map(p=><a class="hp-item" href={url(p) ?? graph}>{name(p)}</a>)}{!gold.length && <a class="hp-item gold-chip" href={pricing}>{zh ? "企业商标席位开放中" : "Gold partnerships open"}</a>}</div></div><a class="hp-cta" href="#patrons">{zh ? "成为赞助方 · 查看全部致谢" : "Become a sponsor · Acknowledgments"} ↗</a></div></div> :
+<section class="patrons-sec" id="patrons"><div class="shell"><div class="patrons-head"><div><h2>{zh ? "企业赞助伙伴与开源致谢" : "Partners and open-source supporters"}</h2><p>{zh ? "在此展示经确认并授权的企业商标与官网链接。" : "These partners have authorized public recognition and links to their sites."}</p></div></div>
+<div class:list={[many?'sponsor-marquee-wrap':'gold-row']}> <div class:list={{'sponsor-track':many,'card-contents':!many}}>
+  {(many?[...gold,...gold]:gold).map((p,i)=><a class={many?'gold-compact-card':'gold-slot'} href={url(p) ?? `${graph}#ledger`} aria-hidden={i>=gold.length || undefined} tabindex={i>=gold.length?-1:undefined}>
+    <div class="gold-top"><SponsorLogo sponsor={p} size="card" alt="" /><span class="gold-tier-tag">GOLD</span></div>
+    <div class="gold-info"><strong>{name(p)}</strong></div>
+    <span class="gold-url">{p.brandUrl ? new URL(p.brandUrl).hostname : (zh ? '查看赞助名单' : 'View sponsor list')} ↗</span>
+  </a>)}
+  {gold.length<3 && <a class:list={['gold-slot','open-slot',{'open-invite-banner':gold.length===0}]} href={pricing}><div class="gold-top"><span class="trademark-box dashed-mark">+ {zh ? "虚位以待" : "Open seat"}</span></div><div class="gold-info"><strong>{zh ? "展示您的公司商标与官网链接" : "Feature your company and website"}</strong><span>{zh ? "单站月度 ¥2,000 / 双站月度 ¥3,000 起" : "From ¥2,000 / month for one site"}</span></div><span class="gold-url">{zh ? "申请 Gold 企业合作" : "Apply for a Gold partnership"} ↗</span></a>}</div></div>
+{community.length>0 && <div class:list={[many?'sponsor-marquee-wrap':'gh-avatars']}><div class={many?'sponsor-track reverse':'gh-avatars'}>{(many?[...community,...community]:community).map((p,i)=><a class="gh-pill" href={url(p) ?? graph} tabindex={i>=community.length?-1:undefined} aria-hidden={i>=community.length || undefined}>{p.avatarUrl && <img class="gh-dot" src={p.avatarUrl} alt=""/>}{name(p)}</a>)}</div></div>}
+<div class="gh-patron-bar"><span>60% / 25% / 15%</span><div class="patron-foot-links"><a href={graph}>{zh ? "查看赞助图谱" : "View the sponsor graph"}</a><a href={pricing}>{zh ? "赞助说明" : "Sponsorship details"}</a></div></div></div></section>}
+<style>
+.shell {
+  width: 100%;
+  max-width: 1184px;
+  margin: 0 auto;
+  padding: 0 36px;
+  position: relative;
+  z-index: 3;
+}      .hero-patron-strip {
+  position: relative;
+  z-index: 6;
+  border-top: 1px solid var(--line-soft);
+  background: var(--nav-bg);
+  backdrop-filter: blur(14px);
+}
+.hero-patron-inner {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.hp-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  overflow: hidden;
+}
+.hp-label {
+  font-size: 12px;
+  color: var(--dim);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.hp-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+}
+.hp-list {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.hp-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+  color: #b4bec8;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.hp-item:hover {
+  color: #fff;
+  border-color: rgba(105, 199, 165, 0.45);
+  background: rgba(105, 199, 165, 0.09);
+}
+.hp-item.gold-chip {
+  padding: 9px 18px;
+  color: #f4fbf8;
+  border-color: rgba(242, 201, 76, 0.36);
+  background: linear-gradient(135deg, rgba(242, 201, 76, 0.1), rgba(105, 199, 165, 0.08));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.hp-item:focus-visible {
+  outline-offset: -3px;
+}
+:global([data-theme='light']) .gold-chip {
+  color: var(--ink);
+  border-color: #c7ad62;
+}
+:global([data-theme='light']) .hp-badge,
+:global([data-theme='light']) .gold-tier-tag {
+  color: #705214;
+}
+.hp-badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(242, 201, 76, 0.18);
+  color: #f2c94c;
+}
+.hp-cta {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--jade);
+  text-decoration: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.hp-cta:hover { text-decoration: underline; }
+/* Tasteful Homepage Sponsor & Patronage Showcase (weapp.dev) */
+.patrons-sec {
+  padding: 72px 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: radial-gradient(640px 260px at 50% 0%, rgba(105, 199, 165, 0.06), transparent 72%);
+}
+.patrons-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+.patrons-head h2 { font-size: 32px; font-weight: 700; letter-spacing: -0.025em; margin: 0 0 6px; }
+.patrons-head p { margin: 0; font-size: 14.5px; color: var(--muted); max-width: 580px; }
+.patron-mode {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: #0b0e12;
+  border: 1px solid var(--line-soft);
+  gap: 4px;
+}
+.pm-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pm-btn.active { background: rgba(105, 199, 165, 0.16); color: #fff; }
+
+.gold-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.gold-slot {
+  min-height: 148px;
+  border-radius: 20px;
+  padding: 22px 24px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
+  border: 1px solid rgba(105, 199, 165, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 40px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.22s, transform 0.22s, background 0.22s, box-shadow 0.22s;
+}
+.gold-slot:hover {
+  border-color: rgba(105, 199, 165, 0.65);
+  background: rgba(105, 199, 165, 0.08);
+  box-shadow: 0 0 36px rgba(105, 199, 165, 0.18), 0 20px 44px rgba(0, 0, 0, 0.55);
+  transform: translateY(-3px);
+}
+.gold-slot.open-slot {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.02);
+}
+.gold-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.trademark-box {
+  height: 44px;
+  min-width: 144px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+:global([data-theme='light']) .trademark-box,
+:global([data-theme='light']) .trademark-mini {
+  background: var(--surface-alt);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.trademark-box.dashed-mark {
+  background: rgba(105, 199, 165, 0.1);
+  border: 1px dashed rgba(105, 199, 165, 0.45);
+  color: var(--jade);
+}
+.gold-tier-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(242, 201, 76, 0.16);
+  border: 1px solid rgba(242, 201, 76, 0.4);
+  color: #f2c94c;
+}
+.gold-info strong { display: block; font-size: 15.5px; margin-bottom: 4px; color: #fff; }
+.gold-info span { font-size: 13px; color: var(--muted); display: block; }
+.gold-url {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--jade);
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.open-invite-banner {
+  grid-column: span 3;
+  border-radius: 20px;
+  padding: 28px 32px;
+  background:
+    radial-gradient(420px 180px at 0% 50%, rgba(105, 199, 165, 0.12), transparent 72%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  border: 1px solid rgba(105, 199, 165, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.22s, box-shadow 0.22s;
+}
+.open-invite-banner:hover {
+  border-color: rgba(105, 199, 165, 0.6);
+  box-shadow: 0 0 36px rgba(105, 199, 165, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.open-invite-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.open-emblem {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(105, 199, 165, 0.22), rgba(105, 199, 165, 0.06));
+  border: 1px solid rgba(105, 199, 165, 0.42);
+  display: grid;
+  place-items: center;
+  color: var(--jade);
+  flex-shrink: 0;
+}
+.open-invite-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.open-pill-btn {
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: rgba(105, 199, 165, 0.16);
+  border: 1px solid rgba(105, 199, 165, 0.5);
+  color: #e4fff4;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.open-price-hint {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* High-Density Scalable React Bits Dual-Track Sponsor Marquee */
+.patron-scale-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sponsor-marquee-wrap {
+  position: relative;
+  overflow: hidden;
+  padding: 6px 0;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.sponsor-track {
+  display: flex;
+  gap: 14px;
+  width: max-content;
+  animation: sponsorFlowLeft 28s linear infinite;
+}
+.sponsor-track.reverse {
+  animation: sponsorFlowRight 34s linear infinite;
+}
+.sponsor-marquee-wrap:hover .sponsor-track {
+  animation-play-state: paused;
+}
+@keyframes sponsorFlowLeft {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes sponsorFlowRight {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+.gold-compact-card {
+  width: 296px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  padding: 16px 18px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+  border: 1px solid rgba(105, 199, 165, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  text-decoration: none;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.22s, transform 0.22s, background 0.22s;
+}
+/* Sibling-Dim VIP Focus on Sponsor Track Hover */
+.sponsor-track:hover .gold-compact-card:not(:hover) {
+  opacity: 0.48;
+  filter: saturate(0.7);
+}
+.gold-compact-card:hover {
+  border-color: rgba(105, 199, 165, 0.75);
+  background: rgba(105, 199, 165, 0.11);
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.6), 0 0 28px rgba(105, 199, 165, 0.2);
+}
+.gold-compact-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.trademark-mini {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.gold-compact-desc {
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gold-compact-url {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--jade);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Diagonal GlareHover Sheen on Sponsor Cards (distinct from radial spotlight) */
+.gold-compact-card,
+.gold-slot {
+  position: relative;
+  overflow: hidden;
+}
+.gold-compact-card::after,
+.gold-slot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.12) 48%, transparent 64%);
+  transform: translateX(-120%);
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.gold-compact-card:hover::after,
+.gold-slot:hover::after {
+  transform: translateX(120%);
+}
+
+.gh-patron-bar {
+  padding: 18px 22px;
+  border-radius: 18px;
+  background: #090c10;
+  border: 1px solid var(--line-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.gh-avatars { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gh-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px 6px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12.5px;
+  color: #dce4ec;
+  text-decoration: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+a.gh-pill:hover {
+  border-color: rgba(105, 199, 165, 0.5);
+  background: rgba(105, 199, 165, 0.08);
+  color: #fff;
+}
+.gh-pill.static-supporter {
+  background: rgba(255, 255, 255, 0.025);
+  border-color: rgba(255, 255, 255, 0.07);
+  color: var(--muted);
+  cursor: default;
+}
+.gh-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--dim);
+}
+.gh-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #69c7a5, #87bdec);
+  color: #03150e;
+  font-weight: 700;
+  font-size: 11px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.gh-dot.warm {
+  background: linear-gradient(135deg, #f2c94c, #69c7a5);
+}
+.gh-dot.quiet {
+  background: rgba(105, 199, 165, 0.16);
+  border: 1px solid rgba(105, 199, 165, 0.35);
+  color: var(--jade);
+}
+.patron-foot-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+}
+.patron-foot-links a { color: var(--jade); text-decoration: none; font-weight: 600; }
+:global([data-theme='light']) .hp-divider { background: var(--line); }
+:global([data-theme='light']) .hp-item {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:global([data-theme='light']) .hp-item:hover {
+  color: var(--jade);
+  border-color: rgb(14 121 88 / 38%);
+  background: rgb(14 121 88 / 6%);
+}
+:global([data-theme='light']) .gold-slot,
+:global([data-theme='light']) .gold-compact-card {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: 0 12px 30px rgb(15 23 42 / 6%), 0 2px 6px rgb(15 23 42 / 3%);
+}
+:global([data-theme='light']) .gold-slot:hover,
+:global([data-theme='light']) .gold-compact-card:hover {
+  border-color: rgb(14 121 88 / 45%);
+  background: var(--surface);
+  box-shadow: 0 16px 36px rgb(15 23 42 / 9%);
+}
+:global([data-theme='light']) .gold-slot.open-slot {
+  background: var(--surface-alt);
+  border-color: var(--line);
+  box-shadow: none;
+}
+:global([data-theme='light']) .gold-url { border-top-color: var(--line-soft); }
+:global([data-theme='light']) .gh-patron-bar {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--muted);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 5%);
+}
+:global([data-theme='light']) .gh-pill {
+  background: var(--surface-alt);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:global([data-theme='light']) .patron-mode {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+
+.card-contents{display:contents}.open-invite-banner{grid-column:1/-1}.gold-info strong{color:var(--ink)}@media(max-width:720px){.shell{padding-inline:20px}.gold-row{grid-template-columns:1fr}.hero-patron-inner{gap:6px}.hp-label,.hp-divider{display:none}.hp-cta{font-size:11px;white-space:normal}.gh-patron-bar{flex-wrap:wrap}.patrons-head{display:block}}
+</style>

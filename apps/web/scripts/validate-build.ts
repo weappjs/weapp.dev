@@ -183,9 +183,9 @@ for (const file of htmlFiles) {
     errors.push(`${label}: must not load sponsor graph runtime`)
   }
   if (/^(?:en\/)?sponsors\/index\.html$/.test(label)) {
-    const runtimeScripts = html.match(/<script[^>]+src="[^"]*SponsorGraphs[^" ]*"/g) ?? []
-    if (runtimeScripts.length !== 1) {
-      errors.push(`${label}: expected exactly one sponsor graph runtime script`)
+    const graph = document.querySelector('[data-allocation-simulator]')
+    if (!graph || graph.querySelectorAll('[data-amt]').length !== 4 || !graph.querySelector('#src-amt') || !graph.querySelector('#a-fund')) {
+      errors.push(`${label}: missing sponsor allocation controls or readable totals`)
     }
   }
 

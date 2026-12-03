@@ -1,10 +1,32 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { siteCopy } from '../i18n/ui'
-import { filterOpenSourceSponsors, isOpenSourceSponsorTier, loadPublicSponsors, sponsorGraphData } from './sponsors'
+import { filterOpenSourceSponsors, getDisplaySponsors, isOpenSourceSponsorTier, loadPublicSponsors, sponsorGraphData } from './sponsors'
 
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
+})
+
+describe('website sponsor acknowledgments', () => {
+  it('shows GCC without inventing a ledger receipt or displacing other sponsors', () => {
+    const other = { id: 'other', kind: 'individual', tier: 'bronze', displaySites: ['weapp'] } as const
+    const snapshot = [{ ...other, displaySites: [...other.displaySites] }]
+    expect(getDisplaySponsors(snapshot).map(p => p.id)).toEqual(['manual:gcc', 'other'])
+    expect(snapshot.map(p => p.id)).toEqual(['other'])
+  })
+
+  it('uses the confirmed link and both supplied wordmarks when the feed also lists GCC', () => {
+    const sponsors = getDisplaySponsors([{
+      id: 'org:partner',
+      kind: 'business',
+      tier: 'gold',
+      brandName: 'GCC',
+      brandUrl: 'https://example.org/',
+      displaySites: ['weapp'],
+    }])
+    expect(sponsors).toHaveLength(1)
+    expect(sponsors[0]).toMatchObject({ brandUrl: 'https://example.org/', logoUrl: '/sponsors/gcc-black.png', darkLogoUrl: '/sponsors/gcc-white.png' })
+  })
 })
 
 describe('sponsor graph data', () => {

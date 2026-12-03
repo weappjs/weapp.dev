@@ -7,7 +7,7 @@ for (const prefix of ['/', '/en/']) {
   test(`contact entries respect site boundaries in ${prefix}`, async ({ page, request }) => {
     for (const route of ['', 'pricing/', 'contributors/', 'sponsors/']) {
       await page.goto(`${prefix}${route}`)
-      await expect(page.locator('[data-contact-methods]')).toHaveCount(isOpenSourceSite ? 0 : route === 'pricing/' ? 2 : 1)
+      await expect(page.locator('[data-contact-methods]')).toHaveCount(isOpenSourceSite ? 0 : route === 'pricing/' ? 1 : 0)
     }
     for (const asset of ['wechat-original.jpg', 'qq-original.jpg', 'wechat-qr.webp', 'qq-qr.webp']) {
       expect((await request.get(`/contact/${asset}`)).status()).toBe(isOpenSourceSite ? 404 : 200)
@@ -56,8 +56,8 @@ for (const prefix of ['/', '/en/']) {
         writeText: async () => { throw new Error('Clipboard denied') },
       } })
     })
-    await page.goto(prefix)
-    const wechat = page.locator('[data-contact-channel="wechat"]')
+    await page.goto(`${prefix}pricing/`)
+    const wechat = page.locator('[data-donation-guidance] [data-contact-channel="wechat"]')
     await wechat.locator('summary').click()
     await wechat.locator('[data-contact-copy]').click()
     await expect(wechat.getByRole('status')).toContainText(prefix === '/' ? '手动复制' : 'manually')

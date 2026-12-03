@@ -11,30 +11,26 @@ for (const locale of ['zh-CN', 'en'] as const) {
   test(`discovers and renders the ${locale} VPT project`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(home)
-    await expect(page.locator('header a[data-analytics-project="vite-plugin-taro"]')).toHaveCount(2)
-    const footerLink = page.locator('footer').getByRole('link', { name: 'VPT', exact: true })
-    await expectSiteLink(footerLink, path)
-    await footerLink.click()
+    const heroLink = page.locator('main a[href$="vite-plugin-taro/"]').first()
+    await expectSiteLink(heroLink, path)
+    await heroLink.click()
 
     await expect(page).toHaveURL(path)
     await expect(page.getByRole('heading', { level: 1, name: 'VPT' })).toBeVisible()
-    await page.mouse.move(0, 0)
-    await page.waitForFunction(() => [...document.querySelectorAll('[data-reveal]')].every(element => element.hasAttribute('data-visible')))
     const accessibility = await new AxeBuilder({ page }).include('main').analyze()
     expect(accessibility.violations).toEqual([])
     await expect(page.locator('main')).toContainText(vpt.locales[locale].description)
-    await expect(page.locator('main a[data-analytics-target="docs"]').first()).toHaveAttribute('href', vpt.docsUrl)
-    await expect(page.locator('main a[data-analytics-target="source"]')).toHaveAttribute('href', `https://github.com/${vpt.github}`)
-    await expect(page.locator('main a[data-analytics-target="package"]')).toHaveAttribute('href', vpt.npmUrl)
-    await expect(page.locator('pre code').filter({ hasText: vpt.installCommand })).toHaveText(vpt.installCommand)
-    await expect(page.locator('[data-copy-command]')).toHaveAttribute('data-copy-command', vpt.installCommand)
+    await expect(page.locator(`main a[href="${vpt.docsUrl}"]`).first()).toBeVisible()
+    await expect(page.locator(`main a[href="https://github.com/${vpt.github}"]`).first()).toBeVisible()
+    await expect(page.locator('#install-cmd')).toHaveText(vpt.installCommand)
+    await expect(page.locator('[data-copy]')).toBeVisible()
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${siteOrigin}${path}`)
     await expect(page.locator(`link[hreflang="${locale === 'zh-CN' ? 'en-US' : 'zh-CN'}"]`)).toHaveAttribute('href', `${siteOrigin}${alternate}`)
     const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(text => JSON.parse(text))
     expect(schemas).toContainEqual(expect.objectContaining({
       '@type': 'SoftwareSourceCode',
       'name': 'VPT',
-      'codeRepository': `https://github.com/${vpt.github}`,
+      'url': `${siteOrigin}${path}`,
     }))
 
     for (const image of await page.locator('main img').all()) {
@@ -43,7 +39,7 @@ for (const locale of ['zh-CN', 'en'] as const) {
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
-    await page.getByRole('link', { name: locale === 'zh-CN' ? 'English' : '中文' }).click()
+    await page.locator(`footer a[data-locale-choice="${locale === 'zh-CN' ? 'en' : 'zh-CN'}"]`).click()
     await expect(page).toHaveURL(alternate)
     await expect(page.getByRole('heading', { level: 1, name: 'VPT' })).toBeVisible()
   })

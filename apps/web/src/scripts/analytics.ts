@@ -331,17 +331,37 @@ export function initAnalytics(): void {
   document.querySelectorAll<HTMLElement>('[data-analytics-preferences-close]').forEach((button) => {
     button.addEventListener('click', closePreferences)
   })
-  document.querySelector<HTMLFormElement>('[data-analytics-preferences-form]')?.addEventListener('submit', (event) => {
-    event.preventDefault()
-    const enabled = preferenceElements.enabled?.checked === true && !privacySignal
+  const quickToggle = document.querySelector<HTMLButtonElement>('[data-consent-toggle]')
+  const status = document.querySelector<HTMLOutputElement>('[data-consent-status]')
+  const syncQuickToggle = (enabled: boolean) => {
+    if (!quickToggle || !status) {
+      return
+    }
+    const state = enabled ? 'on' : 'off'
+    quickToggle.disabled = privacySignal
+    quickToggle.setAttribute('aria-pressed', String(enabled))
+    quickToggle.textContent = quickToggle.dataset[state] ?? ''
+    status.value = status.dataset[privacySignal ? 'signal' : state] ?? ''
+  }
+  const savePreference = (enabled: boolean) => {
     writeAnalyticsConsent(localStorage, enabled ? 'granted' : 'denied')
-    closePreferences()
+    syncQuickToggle(enabled)
     if (enabled) {
       void loadProviders()
     }
     else if (hasConfiguredProvider()) {
       window.location.reload()
     }
+  }
+  if (quickToggle) {
+    syncQuickToggle(!privacySignal && readAnalyticsConsent(localStorage) !== 'denied')
+    quickToggle.closest('[data-consent-panel]')?.removeAttribute('hidden')
+    quickToggle.addEventListener('click', () => savePreference(!privacySignal && readAnalyticsConsent(localStorage) === 'denied'))
+  }
+  document.querySelector<HTMLFormElement>('[data-analytics-preferences-form]')?.addEventListener('submit', (event) => {
+    event.preventDefault()
+    closePreferences()
+    savePreference(preferenceElements.enabled?.checked === true && !privacySignal)
   })
 
   if (!shouldRun) {

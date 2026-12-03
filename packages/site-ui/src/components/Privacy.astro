@@ -1,0 +1,63 @@
+---
+interface Props {
+  locale: 'zh-CN' | 'en'
+  name: string
+  copy: { title: string; updated: string; contents: string; sections: readonly { title: string; body: string }[] }
+}
+const { locale, name, copy } = Astro.props
+const zh = locale === 'zh-CN'
+const steps = zh ? ['访问站点', '检查统计偏好与 GPC/DNT', '仅在允许时发送有限统计'] : ['Visit the site', 'Check preferences and GPC/DNT', 'Send limited metrics only when allowed']
+---
+<main id="main-content" class="privacy-shell">
+  <section class="head">
+    <h1>{copy.title}</h1>
+    <p>{zh ? `${name} 使用访问与有限交互统计来维护站点和改进开源项目内容，不出售数据，也不用于跨站追踪。` : `${name} uses visit and limited interaction metrics to maintain the site and improve its open-source content. We do not sell data or track visitors across sites.`}</p>
+    <div class="updated">{copy.updated}</div>
+  </section>
+  <section class="flow-grid">
+    <div class="flow-card">
+      <h2>{zh ? '数据流与信号尊重' : 'Data flow and privacy signals'}</h2>
+      <ol>{steps.map((step, i) => <li><span>STEP {i + 1}</span>{step}</li>)}</ol>
+    </div>
+    <div class="flow-card">
+      <h2>{zh ? '统计偏好控制' : 'Analytics preferences'}</h2>
+      <p>{zh ? '你可以随时关闭百度统计与 Google Analytics，选择保存在本地浏览器。' : 'You can turn off Baidu Analytics and Google Analytics at any time. Your choice is saved in this browser.'}</p>
+      <div class="pref-toggle" data-consent-panel hidden>
+        <output data-consent-status data-on={zh ? '当前状态：允许有限统计' : 'Limited analytics allowed'} data-off={zh ? '当前状态：已关闭第三方统计' : 'Third-party analytics disabled'} data-signal={zh ? '已遵循浏览器隐私信号' : 'Browser privacy signal respected'}></output>
+        <button type="button" data-consent-toggle data-on={zh ? '切换关闭' : 'Turn off'} data-off={zh ? '重新开启' : 'Turn on'}></button>
+      </div>
+      <noscript><p>{zh ? 'JavaScript 已关闭，不会发送统计。' : 'JavaScript is disabled. No analytics are sent.'}</p></noscript>
+    </div>
+  </section>
+  <div class="policy-body">
+    <nav aria-label={copy.contents}><strong>{copy.contents}</strong>{copy.sections.map((s, i) => <a href={`#privacy-section-${i + 1}`}>{s.title}</a>)}</nav>
+    <div>{copy.sections.map((s, i) => <article id={`privacy-section-${i + 1}`}><h2>{s.title}</h2><p>{s.body}</p></article>)}</div>
+  </div>
+</main>
+<style>
+ .privacy-shell { max-width: 1080px; margin: 0 auto; padding: 0 36px; line-height: 1.65; }
+ .head { padding: 56px 0 40px; border-bottom: 1px solid var(--line-soft); }
+ .head h1 { font-size: 48px; font-weight: 750; letter-spacing: -.03em; margin: 0 0 14px; }
+ .head p { font-size: 17px; color: var(--muted); max-width: 640px; margin: 0 0 12px; }
+ .updated { color: var(--jade); font: 12.5px/1.65 var(--font-mono); }
+ .flow-grid { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); gap: 28px; padding: 40px 0; border-bottom: 1px solid var(--line-soft); }
+ .flow-card { padding: 26px; border: 1px solid var(--line-soft); border-radius: 20px; background: var(--surface); }
+ h2 { font-weight: 700; }
+ .flow-card h2 { font-size: 18px; margin: 0; }
+ .flow-card p { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; }
+ ol { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 16px; }
+ li { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb,var(--ink) 3%,transparent); font-size: 14px; font-weight: 600; }
+ li span { display: block; font: 600 11px/1.65 var(--font-mono); color: var(--jade); margin-bottom: 6px; }
+ .pref-toggle:not([hidden]) { margin-top: 18px; padding: 14px 16px; display: flex; gap: 8px; align-items: center; justify-content: space-between; border: 1px solid var(--line); background: var(--bg); border-radius: 14px; font-size: 13.5px; }
+ .pref-toggle button { padding: 8px 16px; flex: none; border: 1px solid var(--jade); background: rgb(105 199 165 / 16%); border-radius: 999px; font-size: 13px; line-height: normal; font-weight: 600; cursor: pointer; }
+ button[aria-pressed='false'] { border-color: var(--line); background: transparent; color: var(--muted); }
+ button:disabled { cursor: default; }
+ .policy-body { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 48px; padding: 48px 0 72px; }
+ nav { display: flex; flex-direction: column; gap: 12px; align-items: start; font-size: 14px; color: var(--muted); }
+ nav strong, nav a:hover { color: var(--ink); }
+ article { margin-bottom: 32px; }
+ article h2 { font-size: 22px; margin: 0 0 10px; }
+ article p { font-size: 15px; color: var(--muted); margin: 0; }
+ @media(max-width: 760px) { .privacy-shell { padding-inline: 20px; } .flow-grid, .policy-body { grid-template-columns: 1fr; gap: 18px; } .policy-body nav { flex-flow: row wrap; } .head { padding-top: 36px; } .head h1 { font-size: 38px; } }
+ @media(max-width: 500px) { .flow-card { padding: 18px; } ol { grid-template-columns: 1fr; } li { padding: 12px; } }
+</style>

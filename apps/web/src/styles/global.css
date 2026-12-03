@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @import '@weapp-io/site-ui/foundation.css';
-@import '@weapp-io/site-ui/hero.css';
 @source '../../node_modules/@weapp-io/site-ui/src';
 @source '../**/*.{astro,ts}';
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

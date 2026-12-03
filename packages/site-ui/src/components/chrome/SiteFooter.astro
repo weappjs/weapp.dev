@@ -1,0 +1,20 @@
+---
+interface Props { locale: 'zh-CN' | 'en'; name: string; home: string; languageUrl: string; orgUrl: string; repoUrl: string; tagline: string }
+const { locale, name, home, languageUrl, orgUrl, repoUrl, tagline } = Astro.props
+const zh = locale === 'zh-CN'
+---
+<footer id="footer" aria-label={zh ? '站点页脚' : 'Site footer'}>
+  <div><strong><a href={home}>{name}</a></strong> {tagline} · <a href={`${repoUrl}/blob/main/LICENSE`}>MIT License</a></div>
+  <nav aria-label={zh ? '资源' : 'Resources'}>
+    <slot /><a href={`${home}privacy/`}>{zh ? '隐私说明' : 'Privacy'}</a>
+    <button type="button" data-analytics-preferences-open>{zh ? '统计偏好' : 'Analytics preferences'}</button>
+    <a href={languageUrl} data-locale-choice={zh ? 'en' : 'zh-CN'}>{zh ? 'English' : '中文'}</a><a href={orgUrl}>github.com/weappjs</a>
+  </nav>
+</footer>
+<style>
+ footer { max-width: 1184px; width: calc(100% - 72px); padding: 40px 0 52px; margin: auto; display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 18px; color: var(--muted); font-size: 14px; }
+ strong, a:hover, button:hover { color: var(--ink); }
+ nav { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12px; }
+ button { cursor: pointer; }
+ @media(max-width: 700px) { footer { width: calc(100% - 40px); padding: 32px 0; } }
+</style>

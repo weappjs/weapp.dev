@@ -1,0 +1,83 @@
+---
+import BrandMark from './BrandMark.astro'
+import GitFork from '@lucide/astro/icons/git-fork'
+import Heart from '@lucide/astro/icons/heart'
+import Languages from '@lucide/astro/icons/languages'
+import Menu from '@lucide/astro/icons/menu'
+import Moon from '@lucide/astro/icons/moon'
+import Sun from '@lucide/astro/icons/sun'
+
+interface Link { label: string; href: string; count?: number; active?: boolean }
+interface Props {
+  locale: 'zh-CN' | 'en'; name: string; home: string; github: string; languageUrl: string;
+  currentPath: string; links: Link[]; action?: Link
+}
+const { locale, name, home, github, languageUrl, currentPath, links, action } = Astro.props
+const zh = locale === 'zh-CN'
+const landing = currentPath === home
+const navLabel = zh ? '主导航' : 'Primary navigation'
+---
+<div class="scroll-progress" aria-hidden="true"></div>
+<header class="topbar" data-site-header>
+  <div class="bar-shell"><div class="bar-inner">
+    <a class="brand" href={home} aria-current={landing ? 'page' : undefined}><BrandMark size={24} />{name}</a>
+    {links.length > 0 && <nav class="site-nav" aria-label={navLabel}>
+      {links.map(link => <a href={link.href} class:list={{ active: link.active }} aria-current={currentPath === link.href ? 'page' : undefined}>{link.label}{link.count && <span class="nav-count">{link.count}</span>}</a>)}
+    </nav>}
+    <div class="tools">
+      <a class="tool language" href={languageUrl} data-locale-choice={zh ? 'en' : 'zh-CN'} aria-label={zh ? 'EN — Switch to English' : '中文 — 切换到中文'}>
+        <Languages size={14} aria-hidden="true" /><span>{zh ? 'EN' : '中文'}</span>
+      </a>
+      <a class="tool github" href={github} data-analytics-event="click_outbound" data-analytics-target="site_source"><GitFork size={14} aria-hidden="true" />GitHub</a>
+      <button type="button" class="tool theme" data-theme-toggle data-analytics-event="change_theme" title={zh ? '切换明暗主题' : 'Switch color theme'}>
+        <span class="to-light"><Sun size={14} aria-hidden="true" />{zh ? '浅色' : 'Light'}</span><span class="to-dark"><Moon size={14} aria-hidden="true" />{zh ? '深色' : 'Dark'}</span>
+      </button>
+      {action && <a class="action" href={action.href}><Heart size={14} />{action.label}</a>}
+      <details class="mobile-menu" data-mobile-menu>
+        <summary aria-label={zh ? '导航菜单' : 'Navigation menu'}><Menu size={19} /></summary>
+        <nav aria-label={navLabel}>
+          <a href={home} class:list={{ active: landing }}>{zh ? '首页' : 'Home'}</a>
+          {links.filter(link => link.href !== home).map(link => <a href={link.href} class:list={{ active: link.active }}>{link.label}</a>)}
+          {action && <a href={action.href}>{action.label}</a>}
+          <a href={github}>GitHub</a>
+          <a href={languageUrl} data-locale-choice={zh ? 'en' : 'zh-CN'}>中文 / English</a>
+        </nav>
+      </details>
+    </div>
+  </div></div>
+</header>
+<style>
+  .topbar { position: sticky; top: 0; z-index: 30; display: block; padding: 14px 0; }
+  .bar-shell { width: 100%; max-width: 1184px; padding-inline: 36px; margin: 0 auto; }
+  .bar-inner, .site-nav, .tools, .brand, .tool, .action, .theme span { display: flex; align-items: center; }
+  .bar-inner { justify-content: space-between; gap: 14px; height: 58px; padding: 0 10px 0 20px; background: var(--nav-bg); backdrop-filter: blur(24px); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow-card); }
+  .brand { gap: 10px; min-height: 44px; font-size: 15px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; color: var(--ink); }
+  .brand img { width: 24px; height: 24px; }
+  .site-nav { padding: 4px; gap: 4px; border-radius: 999px; background: rgb(255 255 255 / 3.5%); border: 1px solid var(--line-soft); font-size: 13.5px; color: var(--muted); }
+  :global([data-theme='light']) .site-nav { background: rgb(15 23 42 / 3.5%); }
+  .site-nav a { display: inline-flex; align-items: center; gap: 6px; padding: 0 13px; height: 34px; border-radius: 999px; font-weight: 500; white-space: nowrap; transition: color .18s, background-color .18s; }
+  .site-nav a:hover { color: var(--ink); background: var(--line-soft); }
+  .site-nav .active { color: var(--ink); font-weight: 600; background: rgb(105 199 165 / 16%); box-shadow: inset 0 0 0 1px rgb(105 199 165 / 35%); }
+  :global([data-theme='light']) .site-nav .active { color: var(--jade); background: rgb(14 121 88 / 10%); box-shadow: inset 0 0 0 1px rgb(14 121 88 / 26%); }
+  .nav-count { padding: 1px 6px; color: var(--jade); background: rgb(105 199 165 / 18%); border-radius: 999px; font: 500 11px/1.55 var(--font-mono); }
+  .tools { gap: 7px; }
+  .tool, .action { padding: 0 11px; gap: 5px; height: 36px; background: rgb(255 255 255 / 4%); border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12.5px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: color .18s, border-color .18s, box-shadow .18s; }
+  :global([data-theme='light']) .tool { background: rgb(15 23 42 / 3%); }
+  .tool:hover { color: var(--ink); border-color: var(--muted); }
+  .action { height: 38px; padding-inline: 15px; font-size: 13px; font-weight: 600; color: #d7fff0; background: linear-gradient(180deg, rgb(105 199 165 / 22%), rgb(105 199 165 / 10%)); border-color: rgb(105 199 165 / 45%); }
+  :global([data-theme='light']) .action { color: var(--jade); background: linear-gradient(180deg, rgb(14 121 88 / 14%), rgb(14 121 88 / 6%)); border-color: rgb(14 121 88 / 36%); }
+  .action:hover { box-shadow: 0 0 22px rgb(105 199 165 / 28%); }
+  .theme span { gap: 5px; }
+  .theme .to-dark, :global([data-theme='light']) .to-light, :global(html:not([data-motion])) .theme { display: none; }
+  :global([data-theme='light']) .to-dark { display: flex; }
+  .mobile-menu { display: none; position: relative; }
+  .mobile-menu summary { display: grid; width: 40px; height: 40px; place-items: center; list-style: none; border-radius: 50%; cursor: pointer; color: var(--ink); }
+  summary::-webkit-details-marker { display: none; }
+  .mobile-menu nav { position: absolute; top: 46px; right: 0; display: grid; width: max-content; min-width: 190px; max-width: calc(100vw - 32px); max-height: 75dvh; overflow: auto; background: var(--surface-raised); border: 1px solid var(--line); border-radius: 18px; padding: 6px; box-shadow: var(--shadow-card); }
+  .mobile-menu nav a { padding: 10px 14px; border-radius: 12px; color: var(--ink); }
+  .mobile-menu nav a:hover, .mobile-menu nav a.active { background: var(--line-soft); }
+  .scroll-progress { position: fixed; z-index: 60; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, #07c160, #69c7a5, #87bdec); box-shadow: 0 0 12px rgb(105 199 165 / 85%); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+  @media(max-width: 1120px) { .site-nav { display: none; } .mobile-menu { display: block; } }
+  @media(max-width: 760px) { .bar-shell { padding-inline: 20px; } }
+  @media(max-width: 600px) { .topbar { padding-block: 10px; } .bar-shell { padding-inline: 16px; } .bar-inner { padding-inline: 14px 8px; gap: 6px; } .github, .language, .action { display: none; } .tools { gap: 4px; } }
+</style>

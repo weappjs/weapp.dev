@@ -1,0 +1,12 @@
+---
+import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
+import mono from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url'
+import syne700 from '@fontsource/syne/files/syne-latin-700-normal.woff2?url'
+import syne800 from '@fontsource/syne/files/syne-latin-800-normal.woff2?url'
+import interLicense from '@fontsource-variable/inter/LICENSE?url'
+import monoLicense from '@fontsource-variable/jetbrains-mono/LICENSE?url'
+import syneLicense from '@fontsource/syne/LICENSE?url'
+const face=(family:string,url:string,weight:string)=>`@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url('${url}') format('woff2')}`
+---
+{[[interLicense, 'Inter'], [monoLicense, 'JetBrains Mono'], [syneLicense, 'Syne']].map(([href, name]) => <link rel="license" {href} title={`${name} SIL Open Font License`} />)}
+<style is:global set:html={[face('Inter Variable',inter,'100 900'),face('JetBrains Mono Variable',mono,'100 800'),face('Syne',syne700,'700'),face('Syne',syne800,'800')].join('')}></style>

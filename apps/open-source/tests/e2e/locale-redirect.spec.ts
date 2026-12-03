@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-const chineseHome = /127\.0\.0\.1:45322\/$/
-const englishHome = /127\.0\.0\.1:45322\/en\/$/
+const chineseHome = /127\.0\.0\.1:\d+\/$/
+const englishHome = /127\.0\.0\.1:\d+\/en\/$/
 
 test.describe('english system', () => {
   test.use({ locale: 'en-US' })
@@ -33,13 +33,13 @@ test.describe('english system', () => {
   test('stays on Chinese after the language control is chosen', async ({ page }) => {
     await page.goto('/')
     await expect(page).toHaveURL(englishHome)
-    await page.getByRole('link', { name: '中文' }).click()
+    await page.locator('footer a[data-locale-choice="zh-CN"]').click()
     await expect(page).toHaveURL(chineseHome)
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
     expect(await page.evaluate(() => localStorage.getItem('weapp-locale'))).toBe('zh-CN')
 
     await page.goto('/en/projects/weapp-vite/')
-    await expect(page).toHaveURL(/127\.0\.0\.1:45322\/projects\/weapp-vite\/$/)
+    await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/projects\/weapp-vite\/$/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
   })
 
@@ -58,7 +58,7 @@ test.describe('chinese system', () => {
 
   test('opens an English project on its Chinese path and does not loop', async ({ page }) => {
     await page.goto('/en/projects/weapp-vite/')
-    await expect(page).toHaveURL(/127\.0\.0\.1:45322\/projects\/weapp-vite\/$/)
+    await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/projects\/weapp-vite\/$/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
     expect(await page.evaluate(() => localStorage.getItem('weapp-locale'))).toBeNull()
 
@@ -77,7 +77,7 @@ test.describe('chinese system', () => {
   test('stays on English after the language control is chosen', async ({ page }) => {
     await page.goto('/')
     await expect(page).toHaveURL(chineseHome)
-    await page.getByRole('link', { name: 'English' }).click()
+    await page.locator('footer a[data-locale-choice="en"]').click()
     await expect(page).toHaveURL(englishHome)
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-US')
     expect(await page.evaluate(() => localStorage.getItem('weapp-locale'))).toBe('en')

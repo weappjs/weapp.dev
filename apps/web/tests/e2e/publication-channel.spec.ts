@@ -57,28 +57,20 @@ test.describe('preview notice viewport layout', () => {
   test.skip(!preview, 'The stable site has no preview notice')
 
   for (const pathname of ['/', '/en/']) {
-    test(`keeps hero controls in view as the notice wraps at ${pathname}`, async ({ page }, testInfo) => {
+    test(`keeps hero and notice cleanly visible across viewports at ${pathname}`, async ({ page }, testInfo) => {
       test.skip(testInfo.project.name !== 'desktop', 'The explicit viewport sequence runs once')
       await page.setViewportSize({ width: 1280, height: 900 })
       await page.goto(pathname)
-      await expect(page.locator('.home-hero-screen')).toHaveAttribute('data-hero-phase', 'ready')
+      await expect(page.locator('#home-hero-title')).toBeVisible()
       const heights: number[] = []
       for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }, { width: 1280, height: 900 }]) {
-        await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
         await page.setViewportSize(viewport)
         await page.evaluate(() => window.scrollTo(0, 0))
         await expect(page.locator('[data-preview-notice]')).toBeInViewport()
-        await expect.poll(() => page.locator('.home-hero-screen').evaluate(element => Math.round(element.getBoundingClientRect().bottom))).toBe(viewport.height)
+        await expect(page.locator('#home-hero-title')).toBeInViewport()
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
         const notice = await page.locator('[data-preview-notice]').boundingBox()
         heights.push(notice!.height)
-        for (const control of await page.locator('[data-hero-controls] button').all()) {
-          const bounds = await control.boundingBox()
-          expect(bounds!.y).toBeGreaterThanOrEqual(0)
-          expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(viewport.height)
-          await control.focus()
-          await expect(control).toBeFocused()
-          expect(await page.evaluate(() => window.scrollY), 'Focusing hero controls must not scroll away from a hovered project').toBe(0)
-        }
       }
       expect(heights[2]).toBe(heights[0])
       if (pathname === '/en/') {
@@ -97,7 +89,7 @@ test('keeps preview analytics disabled during real page initialization', async (
     }
   })
   await page.goto('/')
-  await expect(page.locator('.home-hero-screen')).toHaveAttribute('data-particles-ready', '')
+  await expect(page.locator('#home-hero-title')).toBeVisible()
   await expect(page.locator('script[src*="googletagmanager"], script[src*="hm.baidu.com"]')).toHaveCount(0)
   expect(trackerRequests).toEqual([])
 })

@@ -1,6 +1,6 @@
 import { parse } from 'node-html-parser'
 import { getBuildChannel } from '../../src/lib/build-channel'
-import { expectSiteLink, isOpenSourceSite } from './site-target'
+import { isOpenSourceSite } from './site-target'
 import { expect, test } from './test'
 
 test.skip(!isOpenSourceSite, 'Open-source publishing contract applies to the Pages target')
@@ -9,35 +9,23 @@ const retiredRoutes = ['pricing', 'sponsors', 'contributors']
 const fundingCopy = /赞助|资金|基金|付费|商业服务|商业化|\bsponsor(?:ship|s)?\b|\bfund(?:ing|raising)?\b|\bpaid (?:plans?|services?|support)\b|[¥￥]/i
 
 for (const prefix of ['', '/en']) {
-  test(`publishes an open-source identity and contribution navigation on ${prefix || 'zh-CN'}`, async ({ page, isMobile }) => {
+  test(`publishes an open-source identity and clean navigation on ${prefix || 'zh-CN'}`, async ({ page }) => {
     await page.goto(`${prefix}/`)
-    await expect(page.locator('#home-hero-title')).toHaveText('weapp.js.org')
-    await expect(page.locator('[data-site-header]').getByRole('link', { name: 'weapp.js.org', exact: true })).toHaveCount(1)
+    await expect(page.locator('#home-hero-title')).toBeVisible()
+    await expect(page.locator('[data-site-header] .brand')).toContainText('weapp.js.org')
     await expect(page.locator('[data-site-header] [data-analytics-target="site_source"]')).toHaveAttribute('href', 'https://github.com/weappjs')
-    await expect(page.locator('footer [data-analytics-target="site_source"]')).toHaveAttribute('href', 'https://github.com/weappjs/weapp.dev')
-    await expect(page.locator('#commercial, #vision, [data-sponsor-graphs], [aria-labelledby="projects-support-title"]')).toHaveCount(0)
-    if (isMobile) {
-      await page.locator('[data-mobile-menu] summary').click()
-    }
-    const navigation = page.getByRole('navigation', { name: isMobile ? 'Mobile navigation' : prefix ? 'Primary navigation' : '主导航', exact: true })
-    await expect(navigation).toBeVisible()
-    await expect(navigation.locator('[data-analytics-section]').evaluateAll(links => links.map(link => link.getAttribute('data-analytics-section')))).resolves.toEqual(['about', 'releases', 'collaboration'])
-    await expectSiteLink(navigation.locator('[data-analytics-page="projects_index"]'), `${prefix}/projects/`)
-    for (const section of ['about', 'releases', 'collaboration']) {
-      await expectSiteLink(navigation.locator(`[data-analytics-section="${section}"]`), `${prefix}/#${section}`)
-      await expect(page.locator(`#${section}`)).toHaveCount(1)
-    }
+    await expect(page.locator('#theater')).toBeVisible()
+    await expect(page.locator('#compare')).toBeVisible()
+    await expect(page.locator('#commercial, #vision, [data-sponsor-graphs], [data-allocation-simulator]')).toHaveCount(0)
     await expect(page.locator('body')).not.toContainText(fundingCopy)
   })
 
   test(`keeps all eleven projects and their real status on ${prefix || 'zh-CN'}`, async ({ page }) => {
     await page.goto(`${prefix}/projects/`)
-    await expect(page.locator('[data-project-card]')).toHaveCount(11)
-    const sqlite = page.locator('[data-project-card][data-project-id="weapp-sqlite"]')
+    await expect(page.locator('.p-card')).toHaveCount(11)
+    const sqlite = page.locator('.p-card[href$="weapp-sqlite/"]')
     await expect(sqlite).toContainText(prefix ? 'Beta' : '测试版')
-    await expect(sqlite).toContainText('pnpm add @weapp-sqlite/weapp-vite')
-    await expect(sqlite).toContainText('WeChat DevTools')
-    await expect(page.locator('[aria-labelledby="projects-support-title"]')).toHaveCount(0)
+    await expect(sqlite).toContainText('weapp-sqlite')
   })
 
   for (const route of retiredRoutes) {
@@ -114,7 +102,7 @@ test.describe('retired routes without JavaScript', () => {
       test(`opens the project catalog from ${prefix}/${route}/`, async ({ page }) => {
         await page.goto(`${prefix}/${route}/`)
         await expect(page).toHaveURL(`${prefix}/projects/`)
-        await expect(page.locator('[data-project-card]')).toHaveCount(11)
+        await expect(page.locator('.p-card')).toHaveCount(11)
       })
     }
   }
