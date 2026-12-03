@@ -3,16 +3,23 @@ import type { Locale, ProjectMetricsMap } from '../types/project'
 import type { ProjectEntry } from '../lib/projects'
 import OrbitHero from '@weapp-io/site-ui/OrbitHero.astro'
 import HomeTheater from '@weapp-io/site-ui/HomeTheater.astro'
+import HomeStack from '@weapp-io/site-ui/HomeStack.astro'
+import HomeProofStrip from '@weapp-io/site-ui/HomeProofStrip.astro'
 import { getSiteProfile } from '../lib/deployment'
 import { localizePath } from '../i18n/ui'
 
-interface Props {locale:Locale; projects:ProjectEntry[]; metrics:ProjectMetricsMap}
-const {locale,projects,metrics} = Astro.props
-const profile=getSiteProfile()
+interface Props {
+  locale: Locale
+  projects: ProjectEntry[]
+  metrics: ProjectMetricsMap
+}
 
+const { locale, projects, metrics } = Astro.props
+const profile = getSiteProfile()
 ---
 <main id="main-content">
- <OrbitHero {locale} {projects} {metrics} name={profile.name} directory={localizePath(locale,'/projects/')} github={profile.organizationUrl}></OrbitHero>
- <HomeTheater {locale} {projects} {metrics} />
- 
+  <OrbitHero {locale} {projects} name={profile.name} directory={localizePath(locale, '/projects/')} github={profile.organizationUrl} />
+  <HomeTheater {locale} {projects} />
+  <HomeStack {locale} {projects} />
+  <HomeProofStrip {locale} {metrics} projectCount={projects.length} />
 </main>

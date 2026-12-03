@@ -3,17 +3,28 @@ import type { Locale, ProjectMetricsMap } from '../types/project'
 import type { ProjectEntry } from '../lib/projects'
 import OrbitHero from '@weapp-io/site-ui/OrbitHero.astro'
 import HomeTheater from '@weapp-io/site-ui/HomeTheater.astro'
+import HomeStack from '@weapp-io/site-ui/HomeStack.astro'
+import HomeProofStrip from '@weapp-io/site-ui/HomeProofStrip.astro'
 import { getSiteProfile } from '../lib/deployment'
 import { localizePath } from '../i18n/ui'
-import HomePatrons from './home/HomePatrons.astro'
+import HomeSponsorShowcase from './home/HomeSponsorShowcase.astro'
 import { getDisplaySponsors, loadPublicSponsors } from '../lib/sponsors'
-interface Props {locale:Locale; projects:ProjectEntry[]; metrics:ProjectMetricsMap}
-const {locale,projects,metrics} = Astro.props
-const profile=getSiteProfile()
+interface Props {
+  locale: Locale
+  projects: ProjectEntry[]
+  metrics: ProjectMetricsMap
+}
+
+const { locale, projects, metrics } = Astro.props
+const profile = getSiteProfile()
 const items = getDisplaySponsors((await loadPublicSponsors()).items)
 ---
 <main id="main-content">
- <OrbitHero {locale} {projects} {metrics} name={profile.name} directory={localizePath(locale,'/projects/')} github={profile.organizationUrl}><HomePatrons slot="strip" {locale} {items} strip /></OrbitHero>
- <HomeTheater {locale} {projects} {metrics} />
- <HomePatrons {locale} {items} />
+  <OrbitHero {locale} {projects} name={profile.name} directory={localizePath(locale, '/projects/')} github={profile.organizationUrl}>
+    <HomeSponsorShowcase slot="strip" {locale} {items} strip />
+  </OrbitHero>
+  <HomeTheater {locale} {projects} />
+  <HomeStack {locale} {projects} />
+  <HomeProofStrip {locale} {metrics} projectCount={projects.length} />
+  <HomeSponsorShowcase {locale} {items} />
 </main>

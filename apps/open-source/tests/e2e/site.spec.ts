@@ -30,7 +30,7 @@ test('renders the bilingual open-source home with valid metadata', async ({ page
   await page.goto('/')
   await expect(page.locator('#home-hero-title')).toBeVisible()
   await expect(page.locator('#theater')).toBeVisible()
-  await expect(page.locator('#compare')).toBeVisible()
+  await expect(page.locator('#strength')).toBeVisible()
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${siteOrigin}/`)
   await expect(page.locator('link[hreflang="en-US"]')).toHaveAttribute('href', `${siteOrigin}/en/`)
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', getBuildChannel() === 'preview' ? 'noindex, follow' : 'index, follow')

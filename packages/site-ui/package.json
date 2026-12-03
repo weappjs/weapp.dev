@@ -10,6 +10,8 @@
     "./SiteFooter.astro": "./src/components/chrome/SiteFooter.astro",
     "./Privacy.astro": "./src/components/Privacy.astro",
     "./HomeTheater.astro": "./src/components/home/HomeTheater.astro",
+    "./HomeStack.astro": "./src/components/home/HomeStack.astro",
+    "./HomeProofStrip.astro": "./src/components/home/HomeProofStrip.astro",
     "./OrbitHero.astro": "./src/components/home/OrbitHero.astro",
     "./ProjectDirectory.astro": "./src/components/projects/ProjectDirectory.astro",
     "./ProjectDetail.astro": "./src/components/projects/ProjectDetail.astro",
@@ -35,6 +37,7 @@
   "dependencies": {
     "@fontsource-variable/inter": "5.3.0",
     "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "@fontsource/space-grotesk": "5.3.0",
     "@fontsource/syne": "5.3.0",
     "@lucide/astro": "1.70.0",
     "@weapp-io/project-catalog": "workspace:*",

@@ -15,8 +15,8 @@ for (const prefix of ['', '/en']) {
     await expect(page.locator('[data-site-header] .brand')).toContainText('weapp.js.org')
     await expect(page.locator('[data-site-header] [data-analytics-target="site_source"]')).toHaveAttribute('href', 'https://github.com/weappjs')
     await expect(page.locator('#theater')).toBeVisible()
-    await expect(page.locator('#compare')).toBeVisible()
-    await expect(page.locator('#commercial, #vision, [data-sponsor-graphs], [data-allocation-simulator]')).toHaveCount(0)
+    await expect(page.locator('#strength')).toBeVisible()
+    await expect(page.locator('#patrons, .hero-patron-strip, #commercial, #vision, [data-sponsor-graphs], [data-allocation-simulator]')).toHaveCount(0)
     await expect(page.locator('body')).not.toContainText(fundingCopy)
   })
 

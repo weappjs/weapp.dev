@@ -14,7 +14,7 @@ const directory = localizePath(locale, '/projects/')
 const links = [
   { href: directory, label: zh ? '项目生态' : 'Projects', count: projects.length, active: currentPath.startsWith(directory) },
   { href: `${home}#theater`, label: zh ? '项目实景' : 'Project demos' },
-  { href: `${home}#compare`, label: zh ? '热更新对比' : 'HMR comparison' },
+  { href: `${home}#strength`, label: zh ? '六层架构' : 'Architecture' },
 ]
 ---
 <SiteHeader {locale} {name} {home} {currentPath} github={organizationUrl} {links} languageUrl={alternatePath(locale, currentPath)} />

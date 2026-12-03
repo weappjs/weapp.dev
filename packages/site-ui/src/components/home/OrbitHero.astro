@@ -1,85 +1,64 @@
 ---
-import type { Locale, ProjectDefinition, ProjectMetricsMap } from '@weapp-io/project-catalog/types'
+import type { Locale, ProjectDefinition } from '@weapp-io/project-catalog/types'
 interface Entry { id: string; data: ProjectDefinition }
-import BrandMark from '../chrome/BrandMark.astro'
 import GitFork from '@lucide/astro/icons/git-fork'
-interface Props { locale: Locale; projects: Entry[]; metrics: ProjectMetricsMap; name: string; directory: string; github: string }
-const {locale, projects, metrics, name, directory, github} = Astro.props
+import wevu from './marks/wevu.svg?url'
+import container from './marks/container.svg?url'
+interface Props { locale: Locale; projects: Entry[]; name: string; directory: string; github: string }
+const { locale, projects, name, directory, github } = Astro.props
 const zh = locale === 'zh-CN'
-const badge = name + ' / ' + projects.length + (zh ? ' 个小程序现代开源工具' : ' open-source mini-program tools')
-const words = zh ? ['Vite 工程构建','Tailwind 原子样式','Varo 组件源码','Vue Mini 运行时','VPT 热更新加速'] : ['Vite builds','Tailwind utilities','Varo components','Vue Mini runtime','VPT hot reload']
-const nodes = [["weapp-vite","weapp-vite","top: 22px; left: 20px; --bob-delay: 0s"],["weapp-tailwindcss","tailwindcss","top: 22px; right: 8px; --bob-delay: -1.2s"],["varo","Varo UI","top: 194px; left: 8px; --bob-delay: -2.4s"],["weapp-sqlite","sqlite","top: 194px; right: 8px; --bob-delay: -0.7s"],["vue-mini","Vue Mini","bottom: 22px; left: 20px; --bob-delay: -1.8s"],["vite-plugin-taro","VPT","bottom: 22px; right: 8px; --bob-delay: -3.1s"]] as const
-const metric = (id:string) => {
- const m = metrics[id]; if (!m) return ''
- if (id === 'vite-plugin-taro') return 'Taro→Vite'
- if (id === 'weapp-sqlite') return 'Beta'
- if (id === 'vue-mini') return m.stars.toLocaleString('en-US') + '★'
- if (id === 'weapp-tailwindcss' && m.weeklyDownloads != null) return Math.floor(m.weeklyDownloads / 100) / 10 + 'k/wk'
- return 'v' + m.version.split('.').slice(0,2).join('.')
-}
+const badge = name + ' · ' + (zh ? '跨端小程序全栈工具链' : 'Full-stack mini-program toolchain')
+const words = zh ? ['Vite 构建', 'Tailwind 原子样式', 'wevu 运行时', '源码级组件', '端侧 SQLite', '跨端运行容器'] : ['Vite builds', 'Tailwind CSS', 'wevu runtime', 'Source UI', 'Local SQLite', 'Universal container']
+const logos = new Map(projects.map(p => [p.id, p.data.logo]))
+logos.set('wevu', wevu)
+logos.set('weapp-container', container)
+const nodes = [
+  ['weapp-vite', 'weapp-vite', '构建', 'Build'], ['weapp-tailwindcss', 'tailwindcss', '样式', 'Style'],
+  ['wevu', 'wevu', '运行时', 'Runtime'], ['varo', 'Varo', '组件', 'UI'],
+  ['weapp-sqlite', 'sqlite', '数据', 'Data'], ['weapp-container', 'container', '容器', 'Host'],
+] as const
+const loop = [
+  ['weapp-vite', 'weapp-vite', '六端 Vite 构建', 'Vite builds'], ['weapp-tailwindcss', 'weapp-tailwindcss', 'Tailwind 原子样式', 'Atomic CSS'],
+  ['weapp-pandacss', 'weapp-pandacss', '类型安全样式', 'Typed CSS'], ['weapp-stylex', 'weapp-stylex', '编译时原子样式', 'Compile-time CSS'],
+  ['wevu', 'wevu', '原生运行时', 'Native runtime'], ['varo', 'Varo', '源码级组件', 'Source-owned UI'],
+  ['weapp-sqlite', 'weapp-sqlite', '端侧数据库', 'Local SQLite'], ['weapp-container', 'weapp-container', '跨端容器', 'Universal container'],
+  ['vue-mini', 'Vue Mini', 'Vue 运行时', 'Vue runtime'], ['vite-plugin-taro', 'VPT', 'Taro 迁 Vite', 'Taro to Vite'],
+  ['rezor', 'Rezor', 'React 运行时', 'React runtime'], ['uni-helper', 'Uni Helper', 'uni-app 工具', 'uni-app tools'], ['wot-ui', 'Wot UI', '组件库', 'UI kit'],
+] as const
 ---
-<section class="hero" id="top">
-      <div class="light-rays"></div>
-      <canvas id="particles"></canvas>
-      <div class="shell">
-        <div class="hero-grid">
-          <div class="hero-content">
-            <div class="decrypt-badge" id="decrypt-el" data-text={badge}>
-              <span class="pulse-dot"></span>
-              <span id="decrypt-txt">{badge}</span>
-            </div>
-            <h1 id="home-hero-title" class:list={['hero-title', { 'hero-title--en': !zh }]}>
-              {zh ? (<><span class="hero-line">让小程序开发</span><span class="hero-line">回归现代前端</span></>) : (<><span class="hero-line">Modern frontend tooling</span><span class="hero-line">for mini-programs</span></>)}
-            </h1>
-            <div class="rotating-row">
-              <span>{zh ? '自由组合' : 'Combine'}</span>
-              <span class="rotate-pill" data-words={JSON.stringify(words)}><span class="rotate-word" id="rot-word">{words[0]}</span></span>
-            </div>
-            <div class="hero-actions">
-              <div class="star-border-wrap magnet-el">
-                <a class="btn-star-inner" href={directory}>
-                  {zh ? '浏览开源项目' : 'Browse projects'}
-                </a>
-              </div>
-              <a class="btn-magnet magnet-el" href={github}>
-                <GitFork size={16} />
-                {zh ? '查看 GitHub 组织' : 'View GitHub org'}
-              </a>
-            </div>
-          </div>
-
-          <div class="weapp-cosmos" aria-label={zh ? "小程序生态星轨" : "Mini-program ecosystem"}>
-            <div class="orbit-ring-a"></div>
-            <div class="orbit-ring-b"></div>
-            <svg class="filament-svg" viewBox="0 0 600 432" preserveAspectRatio="none" aria-hidden="true">
-              <path class="filament-line" d="M 300 216 Q 210 120 110 42" />
-              <path class="filament-pulse" d="M 300 216 Q 210 120 110 42" />
-              <path class="filament-line" d="M 300 216 Q 400 120 500 42" />
-              <path class="filament-pulse" d="M 300 216 Q 400 120 500 42" style="animation-delay: -1.1s" />
-              <path class="filament-line" d="M 300 216 Q 180 216 90 216" />
-              <path class="filament-line" d="M 300 216 Q 420 216 510 216" />
-              <path class="filament-line" d="M 300 216 Q 210 315 110 392" />
-              <path class="filament-pulse" d="M 300 216 Q 210 315 110 392" style="animation-delay: -2.2s" />
-              <path class="filament-line" d="M 300 216 Q 400 315 500 392" />
-              <path class="filament-pulse" d="M 300 216 Q 400 315 500 392" style="animation-delay: -0.6s" />
-            </svg>
-            <div class="core-hub">
-              <BrandMark size={58} variant="glyph" />
-            </div>
-            {nodes.map(([id,label,position]) => {
-              const project = projects.find(p => p.id === id)!
-              return <a class="eco-node" href={directory + id + '/'} data-role={project.data.locales[locale].tagline} style={position}><img src={project.data.logo} alt="" />{label} <span style={id === 'weapp-sqlite' ? 'color:var(--amber)' : undefined}>{metric(id)}</span></a>
-            })}
-            <div class="cosmos-caption" id="cosmos-caption">{zh ? '悬停节点查看职责 · 11 项目自由组合' : 'Explore each role · 11 composable projects'}</div>
-          </div>
-        </div>
+<section class="hero" id="top" aria-labelledby="home-hero-title">
+  <div class="hero-backdrop" aria-hidden="true"><div class="light-rays"></div><canvas id="particles"></canvas></div>
+  <div class="shell">
+    <div class="hero-grid">
+      <div>
+        <div class="decrypt-badge" id="decrypt-el" data-text={badge}><span class="pulse-dot"></span><span id="decrypt-txt" aria-hidden="true">{badge}</span><span class="sr-only">{badge}</span></div>
+        <h1 id="home-hero-title" class:list={['hero-title', { 'hero-title--en': !zh }]}>
+          <span class="hero-line">{zh ? '用现代前端技术' : 'Modern frontend stack'}</span>
+          <span class="hero-line">{zh ? '重做跨端开发' : 'for cross-platform apps'}</span>
+        </h1>
+        <div class="rotating-row"><span>{zh ? '全栈自研' : 'Built in-house'}</span><span class="rotate-pill" data-words={JSON.stringify(words)}><span class="rotate-word" id="rot-word">{words[0]}</span></span></div>
+        <div class="hero-actions"><div class="star-border-wrap magnet-el"><a class="btn-star-inner" href="#strength">{zh ? '探索全部项目' : 'Explore projects'}</a></div><a class="btn-magnet magnet-el" href={github}><GitFork size={16} />GitHub</a></div>
       </div>
-
-<slot name="strip" />
+      <div class="weapp-cosmos">
+        <div class="orbit-ring-a"></div><div class="orbit-ring-b"></div>
+        <svg class="filament-svg" viewBox="0 0 600 432" preserveAspectRatio="none" aria-hidden="true">
+          {['116 44', '484 44', '96 204', '504 204', '116 376', '484 376'].map((end, i) => <><path class="filament-line" d={'M300 204L' + end} /><path class={'filament-pulse p' + (1 + i % 3)} d={'M300 204L' + end} /></>)}
+        </svg>
+        <div class="core-hub"><img src="/brands/miniprogram.svg" width="46" height="46" alt="" /></div>
+        {nodes.map(([id, label, cn, en]) => <a class="eco-node" href={'#layer-' + id}><img src={logos.get(id)} alt="" />{label}<span>{zh ? cn : en}</span></a>)}
+        <div class="cosmos-caption">{zh ? '构建 · 样式 · 运行时 · 组件 · 数据 · 容器' : 'Build · Style · Runtime · UI · Data · Container'}</div>
+      </div>
+    </div>
+    <slot name="strip" />
+  </div>
 </section>
-<section class="loop-band" id="projects" aria-label={zh ? '开源项目' : 'Open-source projects'}><div class="loop-track">
-{[false,true].map(repeat => projects.map(p => <a class="loop-item" href={directory + p.id + '/'} aria-hidden={repeat || undefined} tabindex={repeat ? -1 : undefined}><img src={p.data.logo} alt=""/><strong>{p.data.locales[locale].name}</strong><span>{p.id === 'vue-mini' || p.id === 'weapp-sqlite' ? metric(p.id) : metrics[p.id] ? 'v'+metrics[p.id].version : ''}</span></a>))}
-</div></section>
+<section class="loop-band" id="projects" aria-label={zh ? '生态项目一览' : 'Ecosystem projects'}>
+  <div class="loop-track">{[false, true].map(repeat => <div class="loop-group" aria-hidden={repeat || undefined}>
+    {loop.map(([id, label, cn, en], i) => <a class:list={['loop-item', { community: i >= 8 }]} tabindex={repeat ? -1 : undefined} href={id === 'wevu' || id === 'weapp-container' ? '#layer-' + id : directory + id + '/'}>
+      <img src={logos.get(id)} alt="" width="20" height="20" /><strong>{label}</strong><span>{i >= 8 ? (zh ? '社区 · ' : 'Community · ') : ''}{zh ? cn : en}</span>
+    </a>)}
+  </div>)}</div>
+</section>
 <script is:inline>
 {
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
@@ -108,7 +87,7 @@ const canvas = document.getElementById('particles')
     const rect = canvas.getBoundingClientRect()
     mouse.x = e.clientX - rect.left
     mouse.y = e.clientY - rect.top
-    if (cosmosEl) {
+    if (cosmosEl && !reduce.matches) {
       const px = (e.clientX - rect.left) / rect.width - 0.5
       const py = (e.clientY - rect.top) / rect.height - 0.5
       cosmosEl.style.transform = `rotateX(${(-py * 8).toFixed(2)}deg) rotateY(${(px * 10).toFixed(2)}deg)`
@@ -179,6 +158,7 @@ const decEl = document.getElementById('decrypt-el')
   const targetStr = decEl.dataset.text
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/+-_'
   function runDecrypt() {
+    if (reduce.matches) return
     let iter = 0
     const iv = setInterval(() => {
       decTxt.textContent = targetStr
@@ -240,369 +220,117 @@ const decEl = document.getElementById('decrypt-el')
   })
 
   }
-const cap = document.querySelector('.cosmos-caption'), initial = cap.textContent;
- document.querySelectorAll('.eco-node').forEach(n=>{for (const e of ['mouseenter','focus']) n.addEventListener(e,()=>cap.textContent=n.dataset.role);for(const e of ['mouseleave','blur'])n.addEventListener(e,()=>cap.textContent=initial)})
 }
 </script>
 
 <style>
 .shell {
-  width: 100%;
   max-width: 1184px;
   margin: 0 auto;
-  padding: 0 36px;
-  position: relative;
-  z-index: 3;
+  padding: 0 32px;
 }
+@media (max-width: 640px) { .shell { padding-inline: 18px; } }
 .hero {
   position: relative;
-  padding-top: 20px;
-  background: var(--hero-bg);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
+  padding: 54px 0 34px;
 }
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-  align-items: center;
-  gap: 32px;
-  width: 100%;
-}
-/* Bespoke On-Brand Mini-Program Orbital Constellation */
-.weapp-cosmos {
-  position: relative;
-  height: 432px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  perspective: 1000px;
-}
-.orbit-ring-a {
-  position: absolute;
-  width: 490px;
-  height: 224px;
-  border-radius: 50%;
-  border: 1px solid rgba(105, 199, 165, 0.34);
-  box-shadow: 0 0 36px rgba(105, 199, 165, 0.14), inset 0 0 28px rgba(135, 189, 236, 0.1);
-  transform: rotate(-14deg);
-}
-.orbit-ring-b {
-  position: absolute;
-  width: 340px;
-  height: 340px;
-  border-radius: 50%;
-  border: 1px dashed rgba(135, 189, 236, 0.24);
-  animation: slowSpin 36s linear infinite;
-}
-@keyframes slowSpin {
-  to { transform: rotate(360deg); }
-}
-.core-hub {
-  position: relative;
-  z-index: 4;
-  width: 108px;
-  height: 108px;
-  border-radius: 28px;
-  background: radial-gradient(circle at 30% 25%, rgba(167, 243, 208, 0.26), rgba(7, 22, 16, 0.92) 70%);
-  border: 1px solid rgba(105, 199, 165, 0.65);
-  box-shadow:
-    0 0 60px rgba(7, 193, 96, 0.38),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  display: grid;
-  place-items: center;
-  animation: hubFloat 5s ease-in-out infinite alternate;
-}
-.core-hub svg {
-  width: 56px;
-  height: 56px;
-  filter: drop-shadow(0 0 18px rgba(7, 193, 96, 0.55));
-}
-:global([data-theme="light"]) .core-hub svg {
-  filter: drop-shadow(0 4px 12px rgba(14, 121, 88, 0.22));
-}
-@keyframes hubFloat {
-  from { transform: translateY(0px); }
-  to { transform: translateY(-10px); }
-}
-.filament-svg {
+.hero-backdrop {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  overflow: hidden;
   pointer-events: none;
-  z-index: 3;
+  z-index: 0;
 }
-.filament-line {
-  fill: none;
-  stroke: rgba(105, 199, 165, 0.22);
-  stroke-width: 1.25;
-}
-.filament-pulse {
-  fill: none;
-  stroke: #8ef0cb;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 18 180;
-  animation: beamPulse 3.6s linear infinite;
-}
-@keyframes beamPulse {
-  from { stroke-dashoffset: 198; }
-  to { stroke-dashoffset: 0; }
-}
-.cosmos-caption {
-  position: absolute;
-  bottom: -6px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--muted);
-  white-space: nowrap;
-  z-index: 6;
-}
-.eco-node {
-  position: absolute;
-  z-index: 5;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 8px 14px 8px 9px;
-  border-radius: 999px;
-  background: rgba(12, 16, 21, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 14px 32px rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(12px);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #fff;
-  animation: nodeBob 4.8s ease-in-out var(--bob-delay, 0s) infinite alternate;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s, box-shadow 0.25s;
-}
-@keyframes nodeBob {
-  from { translate: 0 0; }
-  to { translate: 0 -8px; }
-}
-.eco-node:hover {
-  transform: scale(1.08) translateY(-3px);
-  border-color: var(--jade);
-  box-shadow: 0 0 28px rgba(105, 199, 165, 0.35);
-}
-.eco-node img {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 3px;
-  object-fit: contain;
-}
-.eco-node span {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--jade);
-}
-/* React Bits LightRays volumetric sweep */
 .light-rays {
   position: absolute;
-  top: -220px;
-  left: 25%;
-  width: 900px;
-  height: 680px;
+  top: -210px;
+  left: 22%;
+  width: 960px;
+  height: 700px;
   background: conic-gradient(
-    from 165deg at 50% 0%,
+    from 195deg at 50% 0%,
     transparent 0deg,
-    rgba(105, 199, 165, 0.14) 22deg,
-    transparent 44deg,
-    rgba(135, 189, 236, 0.12) 66deg,
-    transparent 95deg
+    rgba(105, 199, 165, 0.2) 24deg,
+    transparent 52deg,
+    rgba(125, 211, 252, 0.11) 76deg,
+    transparent 112deg
   );
-  filter: blur(36px);
-  transform-origin: 50% 0%;
-  animation: raySweep 10s ease-in-out infinite alternate;
-  pointer-events: none;
-  z-index: 1;
+  filter: blur(42px);
+  opacity: 0.95;
 }
-@keyframes raySweep {
-  0% { transform: rotate(-10deg) scale(1); opacity: 0.7; }
-  100% { transform: rotate(10deg) scale(1.08); opacity: 1; }
-}
+:global([data-theme="light"]) .light-rays { opacity: 0.35; }
 #particles {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  pointer-events: none;
-  z-index: 2;
 }
-.hero-scrim {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, #000000 0%, rgba(0, 0, 0, 0.86) 40%, rgba(0, 0, 0, 0.1) 74%, rgba(0, 0, 0, 0.25) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, transparent 22%, transparent 80%, #000000 100%);
-  pointer-events: none;
-  z-index: 2;
-}
-
-:global([data-theme="light"]) .eco-node {
-  background: var(--pill-bg);
-  border-color: var(--line);
-  color: var(--ink);
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
-}
-:global([data-theme="light"]) .eco-node img,
-:global([data-theme="light"]) .loop-item img {
-  background: var(--surface-alt);
-  border-color: var(--line-soft);
-}
-:global([data-theme="light"]) .core-hub {
-  background: radial-gradient(circle at 30% 25%, #ffffff, #e6f6ef 75%);
-  border-color: rgba(14, 121, 88, 0.45);
-  box-shadow: 0 16px 40px rgba(14, 121, 88, 0.18);
-}
-:global([data-theme="light"]) .hero-title {
-  background: var(--title-grad);
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-:global([data-theme="light"]) .rotating-row { color: var(--muted); }
-:global([data-theme="light"]) .rotate-pill {
-  background: rgba(14, 121, 88, 0.08);
-  border-color: rgba(14, 121, 88, 0.35);
-  color: #0e7958;
-}
-:global([data-theme="light"]) .btn-star-inner {
-  background: #0e7958;
-  color: #ffffff;
-}
-:global([data-theme="light"]) .btn-magnet,
-:global([data-theme="light"]) .tool-pill,
-:global([data-theme="light"]) .nav-item.active,
-:global([data-theme="light"]) .sponsor-nav-btn {
-  color: var(--ink);
-  border-color: var(--line);
-  background: var(--surface);
-}
-:global([data-theme="light"]) .loop-band,
-:global([data-theme="light"]) .tilted-card,
-:global([data-theme="light"]) .spotlight-card,
-:global([data-theme="light"]) .count-card,
-:global([data-theme="light"]) .gold-slot,
-:global([data-theme="light"]) .gold-compact-card,
-:global([data-theme="light"]) .gh-patron-bar,
-:global([data-theme="light"]) .patron-mode,
-:global([data-theme="light"]) .dock {
-  background: var(--surface);
-  border-color: var(--line);
-  color: var(--ink);
-  box-shadow: var(--shadow-card);
-}
-:global([data-theme="light"]) .loop-band::before { background: linear-gradient(90deg, var(--surface), transparent); }
-:global([data-theme="light"]) .loop-band::after { background: linear-gradient(270deg, var(--surface), transparent); }
-:global([data-theme="light"]) .screen-media { background: var(--surface-alt); }
-:global([data-theme="light"]) .count-num { color: var(--ink); }
-:global([data-theme="light"]) .hp-item,
-:global([data-theme="light"]) .gh-pill {
-  background: var(--surface-alt);
-  border-color: var(--line);
-  color: var(--ink);
-}
-:global([data-theme="light"]) .open-invite-banner {
-  background: radial-gradient(420px 180px at 0% 50%, rgba(14, 121, 88, 0.1), transparent 72%), #ffffff;
-  border-color: rgba(14, 121, 88, 0.32);
-  color: var(--ink);
-}
-:global([data-theme="light"]) .open-pill-btn {
-  background: #0e7958;
-  color: #ffffff;
-}
-:global([data-theme="light"]) .gold-info strong { color: var(--ink); }
-:global([data-theme="light"]) .pm-btn.active { background: #0e7958; color: #ffffff; }
-:global([data-theme="light"]) .compare-tag,
-:global([data-theme="light"]) .compare-knob {
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--ink);
-}
-
-.gcc-logo-dark { display: block; height: 24px; width: auto; object-fit: contain; }
-.gcc-logo-light { display: none; height: 24px; width: auto; object-fit: contain; }
-:global([data-theme="light"]) .gcc-logo-dark { display: none; }
-:global([data-theme="light"]) .gcc-logo-light { display: block; }
-.gcc-logo-sm { height: 16px; }
-
-.hero-content {
+.hero-grid {
   position: relative;
-  z-index: 5;
-  max-width: 630px;
-  padding-top: 28px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  gap: 44px;
+  align-items: center;
 }
-
-/* React Bits DecryptedText + ShinyText */
 .decrypt-badge {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   font-family: var(--font-mono);
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--jade);
-  margin: 0 0 20px;
-  cursor: pointer;
+  margin-bottom: 20px;
+  cursor: default;
 }
 .pulse-dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  background: #07c160;
-  box-shadow: 0 0 14px #07c160;
-  animation: pulseGlow 2.4s ease-in-out infinite;
+  border-radius: 999px;
+  background: var(--jade);
+  box-shadow: 0 0 12px var(--jade);
 }
-@keyframes pulseGlow {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.4); opacity: 0.55; }
-}
-
 .hero-title {
-  font-size: 66px;
-  font-weight: 750;
-  line-height: 1.06;
-  letter-spacing: -0.035em;
-  margin: 0 0 18px;
+  margin: 0 0 22px;
+  font-size: clamp(38px, 4.5vw, 56px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
   background: linear-gradient(110deg, #ffffff 35%, #a7f3d0 48%, #ffffff 60%);
   background-size: 220% 100%;
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: shinySweep 5.5s linear infinite;
 }
-.hero-title--en {
-  font-size: clamp(32px, 3.1vw, 44px);
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-}
-.hero-line {
-  display: block;
-}
-@media (min-width: 901px) {
-  .hero-line {
-    white-space: nowrap;
-  }
+:global([data-theme="light"]) .hero-title {
+  background: linear-gradient(110deg, #0f1720 35%, #0e7958 48%, #0f1720 60%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 @keyframes shinySweep {
   0% { background-position: 120% 0; }
   100% { background-position: -100% 0; }
 }
-
-/* React Bits RotatingText */
+.hero-title--en {
+  font-size: clamp(32px, 3.6vw, 48px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.hero-line { display: block; }
+@media (min-width: 641px) {
+  .hero-line { white-space: nowrap; }
+}
 .rotating-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 20px;
-  color: #b4c0cc;
-  margin: 0 0 32px;
+  font-size: 16px;
+  color: var(--muted);
+  margin-bottom: 28px;
 }
 .rotate-pill {
   position: relative;
@@ -612,12 +340,18 @@ const cap = document.querySelector('.cosmos-caption'), initial = cap.textContent
   height: 38px;
   width: 204px;
   padding: 0 16px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgba(105, 199, 165, 0.14);
   border: 1px solid rgba(105, 199, 165, 0.42);
   color: #b2f5dc;
   font-weight: 650;
+  font-size: 15px;
   overflow: hidden;
+}
+:global([data-theme="light"]) .rotate-pill {
+  background: rgba(14, 121, 88, 0.09);
+  border-color: color-mix(in srgb, var(--jade) 38%, transparent);
+  color: var(--jade);
 }
 .rotate-word {
   position: absolute;
@@ -628,10 +362,9 @@ const cap = document.querySelector('.cosmos-caption'), initial = cap.textContent
   white-space: nowrap;
   will-change: transform, opacity, filter;
 }
-
-/* React Bits StarBorder + Magnet CTA */
 .hero-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 16px;
 }
@@ -668,6 +401,10 @@ const cap = document.querySelector('.cosmos-caption'), initial = cap.textContent
   align-items: center;
   gap: 8px;
 }
+:global([data-theme="light"]) .btn-star-inner {
+  background: linear-gradient(180deg, #0e7958 0%, #096646 100%);
+  color: #ffffff;
+}
 .btn-magnet {
   height: 50px;
   padding: 0 24px;
@@ -675,7 +412,7 @@ const cap = document.querySelector('.cosmos-caption'), initial = cap.textContent
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(8, 10, 14, 0.6);
   backdrop-filter: blur(14px);
-  color: #fff;
+  color: #ffffff;
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
@@ -684,81 +421,214 @@ const cap = document.querySelector('.cosmos-caption'), initial = cap.textContent
   gap: 8px;
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s;
 }
-.btn-magnet:hover {
-  border-color: var(--jade);
+:global([data-theme="light"]) .btn-magnet {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink);
 }
+.btn-magnet:hover { border-color: var(--jade); }
+.btn-ico { width: 15px; height: 15px; flex-shrink: 0; }
 
-/* React Bits LogoLoop Infinite Marquee */
-.loop-band {
-  border-top: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line-soft);
-  background: #050709;
-  padding: 22px 0;
-  overflow: hidden;
+.weapp-cosmos {
   position: relative;
+  height: 452px;
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out;
 }
-.loop-band::before,
-.loop-band::after {
-  content: "";
+.orbit-ring-a, .orbit-ring-b {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 140px;
-  z-index: 4;
+  left: 50%;
+  top: 47%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-12deg);
   pointer-events: none;
 }
-.loop-band::before {
-  left: 0;
-  background: linear-gradient(90deg, #050709, transparent);
+.orbit-ring-a {
+  width: 446px;
+  height: 244px;
+  border: 1px solid rgba(105, 199, 165, 0.28);
+  box-shadow: inset 0 0 42px rgba(105, 199, 165, 0.1), 0 0 24px rgba(105, 199, 165, 0.08);
 }
-.loop-band::after {
+.orbit-ring-b {
+  width: 344px;
+  height: 312px;
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  transform: translate(-50%, -50%) rotate(20deg);
+}
+:global([data-theme="light"]) .orbit-ring-b { border-color: rgba(15, 23, 32, 0.13); }
+.filament-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.filament-line { stroke: rgba(105, 199, 165, 0.22); stroke-width: 1; fill: none; }
+.filament-pulse {
+  stroke: #9be8ca;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  fill: none;
+  stroke-dasharray: 22 240;
+  animation: pulseTravel 3.4s linear infinite;
+  filter: drop-shadow(0 0 4px rgba(105, 199, 165, 0.8));
+}
+.filament-pulse.p2 { animation-delay: -1.1s; animation-duration: 3.8s; }
+.filament-pulse.p3 { animation-delay: -2.2s; animation-duration: 3.2s; }
+@keyframes pulseTravel {
+  from { stroke-dashoffset: 262; }
+  to { stroke-dashoffset: 0; }
+}
+.core-hub {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%, -50%);
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(105, 199, 165, 0.24), transparent 70%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(10, 15, 19, 0.94));
+  border: 1px solid rgba(105, 199, 165, 0.48);
+  box-shadow: 0 0 68px rgba(105, 199, 165, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+:global([data-theme="light"]) .core-hub {
+  background: linear-gradient(155deg, #ffffff, #edf6f2);
+  box-shadow: 0 20px 44px rgba(14, 121, 88, 0.18);
+}
+.core-hub img {
+  width: 46px;
+  height: 46px;
+  filter: brightness(0) saturate(100%) invert(76%) sepia(24%) saturate(650%) hue-rotate(107deg) brightness(96%) contrast(92%);
+}
+:global([data-theme="light"]) .core-hub img {
+  filter: brightness(0) saturate(100%) invert(32%) sepia(54%) saturate(692%) hue-rotate(120deg) brightness(93%) contrast(94%);
+}
+.eco-node {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px 7px 8px;
+  border-radius: 999px;
+  background: rgba(12, 16, 21, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.44);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+  z-index: 3;
+}
+:global([data-theme="light"]) .eco-node {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 10px 24px rgba(15, 23, 32, 0.08);
+}
+.eco-node:hover, .eco-node.active {
+  transform: scale(1.06) translateY(-2px);
+  border-color: var(--jade);
+  box-shadow: 0 0 28px rgba(105, 199, 165, 0.34);
+}
+.eco-node img, .eco-node .eco-svg {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 3px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+:global([data-theme="light"]) .eco-node img, :global([data-theme="light"]) .eco-node .eco-svg {
+  background: var(--surface-alt);
+  border-color: var(--line-soft);
+}
+.eco-node span {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--jade);
+  font-weight: 500;
+}
+.cosmos-caption {
+  position: absolute;
+  left: 0;
   right: 0;
-  background: linear-gradient(270deg, #050709, transparent);
+  bottom: -8px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.loop-band {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 0;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+  background: rgba(255, 255, 255, 0.015);
 }
 .loop-track {
   display: flex;
   gap: 14px;
   width: max-content;
-  animation: marquee 28s linear infinite;
+  animation: marquee 36s linear infinite;
 }
-.loop-band:hover .loop-track {
-  animation-play-state: paused;
-}
+.loop-track:hover { animation-play-state: paused; }
 @keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 .loop-item {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
-  padding: 10px 18px 10px 12px;
+  gap: 10px;
+  padding: 8px 15px 8px 11px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--surface);
   border: 1px solid var(--line-soft);
+  color: var(--ink);
+  font-size: 13px;
+  text-decoration: none;
   white-space: nowrap;
+  transition: border-color 0.2s, transform 0.2s;
 }
-.loop-item img {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  padding: 3px;
-  object-fit: contain;
+.loop-item:hover { border-color: color-mix(in srgb, var(--jade) 38%, transparent); transform: translateY(-1px); }
+.loop-item img, .loop-item svg { width: 20px; height: 20px; object-fit: contain; }
+.loop-item span { font-size: 12px; color: var(--jade); }
+.loop-item.community span { color: var(--muted); }
+.hero { overflow: clip; perspective: 1100px; }
+.hero-line { white-space: nowrap; }
+.eco-node:nth-of-type(1), .eco-node:nth-of-type(2) { top: 4%; }
+.eco-node:nth-of-type(3), .eco-node:nth-of-type(4) { top: 43%; }
+.eco-node:nth-of-type(5), .eco-node:nth-of-type(6) { bottom: 10%; }
+.eco-node:nth-of-type(odd) { left: 2%; }
+.eco-node:nth-of-type(even) { right: 2%; }
+.loop-track { gap: 0; }
+.loop-group { display: flex; gap: 14px; padding-right: 14px; }
+.loop-band:hover .loop-track, .loop-band:focus-within .loop-track { animation-play-state: paused; }
+@media (max-width: 980px) { .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; } .weapp-cosmos { width: min(600px, 100%); margin: auto; } }
+@media (max-width: 640px) {
+  .hero { padding-top: 30px; } .hero-title--en { font-size: clamp(24px, 7.2vw, 42px); }
+  .hero-title:not(.hero-title--en) { font-size: clamp(32px, 10vw, 48px); }
+  .weapp-cosmos { height: 380px; } .orbit-ring-a { width: 84%; height: 45%; } .orbit-ring-b { width: 68%; height: 55%; }
+  .eco-node { gap: 4px; font-size: 12px; padding: 6px; } .eco-node img { width: 19px; height: 19px; } .eco-node span { font-size: 10px; }
+  .rotating-row { gap: 8px; } .rotate-pill { max-width: 56%; } .hero-actions { flex-wrap: wrap; }
 }
-.loop-item strong {
-  font-size: 13.5px;
-  font-weight: 600;
+@media (prefers-reduced-motion: reduce) {
+  .hero *, .hero ::before, .loop-track { animation: none !important; transition: none !important; }
+  .loop-band { overflow: auto; } .loop-group[aria-hidden='true'] { display: none; }
 }
-.loop-item span {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--jade);
+@media (prefers-reduced-motion: no-preference) {
+  .eco-node, .core-hub { animation: nodeBob 4.8s ease-in-out infinite alternate; }
+  .eco-node:nth-of-type(even) { animation-delay: -2s; }
+  .light-rays { transform-origin: 50% 0; animation: raySweep 10s ease-in-out infinite alternate; }
+  .pulse-dot { animation: pulseGlow 2.4s ease-in-out infinite; }
+  .orbit-ring-b { animation: slowSpin 36s linear infinite; }
 }
-
-
- .loop-band:focus-within .loop-track { animation-play-state: paused; }
- @media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:16px}.weapp-cosmos{max-width:600px;margin:auto}.hero-content{max-width:100%}.hero-title{font-size:clamp(40px,7vw,66px)}}
- @media(max-width:620px){.shell{padding:0 20px}.hero-content{padding-top:12px}.hero-actions{flex-wrap:wrap;gap:10px}.weapp-cosmos{height:340px}.eco-node{padding:6px 8px;gap:4px}.eco-node span{font-size:10px}.eco-node img{width:18px;height:18px}.eco-node:nth-of-type(3),.eco-node:nth-of-type(4){top:150px!important}.orbit-ring-a{width:92%}.orbit-ring-b{width:270px;height:270px}.core-hub{width:76px;height:76px}.loop-band::before,.loop-band::after{width:32px}}
+@keyframes nodeBob { to { translate: 0 -8px; } }
+@keyframes raySweep { from { transform: rotate(-10deg); } to { transform: rotate(10deg) scale(1.08); } }
+@keyframes pulseGlow { 50% { transform: scale(1.4); opacity: .55; } }
+@keyframes slowSpin { to { transform: translate(-50%, -50%) rotate(380deg); } }
 </style>

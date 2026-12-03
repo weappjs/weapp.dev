@@ -1,0 +1,132 @@
+---
+import type { Locale, ProjectMetricsMap } from '@weapp-io/project-catalog/types'
+
+interface Props {
+  locale: Locale
+  metrics: ProjectMetricsMap
+  projectCount: number
+}
+
+const { locale, metrics, projectCount } = Astro.props
+const zh = locale === 'zh-CN'
+const weekly = zh ? '/ 周' : '/ wk'
+const npmLabel = zh ? 'npm 下载' : 'npm downloads'
+const cells = [
+  { value: metrics['weapp-tailwindcss']?.weeklyDownloads, unit: weekly, label: `weapp-tailwindcss ${npmLabel}` },
+  { value: metrics['weapp-vite']?.weeklyDownloads, unit: weekly, label: `weapp-vite ${npmLabel}` },
+  { value: metrics['vue-mini']?.stars, unit: '★', label: 'Vue Mini GitHub Stars' },
+  { value: projectCount, unit: 'MIT', label: zh ? '纯开源生态项目' : 'Open-source projects' },
+]
+const number = new Intl.NumberFormat(locale)
+---
+
+<section class="proof-band" id="proof" aria-label={zh ? '生态数据' : 'Ecosystem metrics'}>
+  <div class="proof-rail">
+    {cells.map(({ value, unit, label }) => {
+      const display = value == null ? (zh ? '暂无' : 'N/A') : number.format(value)
+      const suffix = value == null ? '' : unit
+      return (
+        <button type="button" class="proof-cell" disabled title={zh ? '重播数字滚轮' : 'Replay number animation'}>
+          <span class="proof-val">
+            <span class="sr-only">{display}</span>
+            <span class="proof-num" aria-hidden="true">{Array.from(display, char => /\d/.test(char)
+              ? <span class="reel">{char}</span>
+              : <span>{char}</span>)}</span>
+            <span class="proof-unit">{suffix}</span>
+          </span>
+          <span class="proof-label">{label}</span>
+        </button>
+      )
+    })}
+  </div>
+</section>
+
+<script>
+  const rail = document.querySelector<HTMLElement>('#proof .proof-rail')
+  if (rail) {
+    const cells = rail.querySelectorAll<HTMLButtonElement>('.proof-cell')
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    function roll(cell: HTMLButtonElement) {
+      if (reduced.matches) return
+      cell.querySelectorAll<HTMLElement>('.reel').forEach((digit, i) => {
+        for (const animation of digit.getAnimations()) animation.cancel()
+        digit.animate([{ transform: 'translateY(1000%)' }, { transform: 'translateY(0)' }], {
+          duration: 950 + i * 110,
+          delay: i * 55,
+          fill: 'backwards',
+          easing: 'cubic-bezier(.16, 1, .3, 1)',
+        })
+      })
+    }
+    function updateMotion() {
+      for (const cell of cells) {
+        cell.disabled = reduced.matches || !cell.querySelector('.reel')
+        if (reduced.matches) cell.getAnimations({ subtree: true }).forEach(animation => animation.cancel())
+      }
+    }
+    updateMotion()
+    reduced.addEventListener('change', updateMotion)
+    for (const cell of cells) cell.addEventListener('click', () => roll(cell))
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some(entry => entry.isIntersecting)) return
+      observer.disconnect()
+      cells.forEach(roll)
+    }, { threshold: 0.25 })
+    observer.observe(rail)
+  }
+</script>
+
+<style>
+  .proof-band { padding: 44px max(32px, calc((100% - 1120px) / 2)); border-bottom: 1px solid var(--line-soft); }
+  .proof-rail {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--card-bg);
+    overflow: hidden;
+  }
+  .proof-cell {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 26px clamp(12px, 2vw, 28px);
+    text-align: start;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .proof-cell + .proof-cell { border-inline-start: 1px solid var(--line-soft); }
+  .proof-cell:disabled { cursor: default; opacity: 1; }
+  .proof-cell:enabled:hover { background: color-mix(in srgb, var(--jade) 6%, transparent); }
+  .proof-cell:focus-visible { outline-offset: -4px; }
+  .proof-val { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 7px; }
+  .proof-num {
+    display: inline-flex;
+    overflow: hidden;
+    font: 700 clamp(28px, 3vw, 40px)/1.12 'Space Grotesk', sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+  }
+  .reel { position: relative; }
+  .reel::before {
+    content: '0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9';
+    white-space: pre;
+    position: absolute;
+    bottom: 100%;
+    inset-inline-start: 0;
+  }
+  .reel, .reel::before {
+    background: linear-gradient(180deg, var(--ink) 20%, var(--jade)) 0 0 / 100% 1.12em;
+    background-clip: text;
+    color: transparent;
+  }
+  .proof-unit { font: 600 13px var(--font-mono); color: var(--jade); }
+  .proof-label { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  @media (max-width: 980px) {
+    .proof-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .proof-cell:nth-child(odd) { border-inline-start: 0; }
+    .proof-cell:nth-child(n+3) { border-top: 1px solid var(--line-soft); }
+  }
+  @media (max-width: 640px) { .proof-band { padding-inline: 18px; } }
+  @media (forced-colors: active) { .reel, .reel::before { color: CanvasText; } }
+</style>

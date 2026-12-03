@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+            <defs>
+              <linearGradient id="wevuG" x1="2" y1="3" x2="22" y2="21" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#69c7a5"/><stop offset="1" stop-color="#38bdf8"/>
+              </linearGradient>
+            </defs>
+            <path d="M2.5 4.5h4.3L12 13.8l5.2-9.3h4.3L12 20.5 2.5 4.5Z" fill="url(#wevuG)"/>
+            <path d="M7.6 4.5h2.9L12 7.4l1.5-2.9h2.9L12 12.2 7.6 4.5Z" fill="#04150e" fill-opacity="0.72"/>
+            <circle cx="12" cy="18.2" r="1.4" fill="#8be0c0"/>
+          </svg>

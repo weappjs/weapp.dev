@@ -1,0 +1,296 @@
+---
+import type { Locale, ProjectDefinition } from '@weapp-io/project-catalog/types'
+import wevu from './marks/wevu.svg?url'
+import container from './marks/container.svg?url'
+interface Props { locale: Locale; projects: { id: string; data: ProjectDefinition }[] }
+const { locale, projects } = Astro.props
+const zh = locale === 'zh-CN'
+const lang = zh ? 0 : 1
+const logos = new Map(projects.map(p => [p.id, p.data.logo]))
+logos.set('wevu', wevu)
+logos.set('weapp-container', container)
+const layers = [
+  {
+    id: 'varo', name: 'Varo',
+    lvl: ['L6 · UI','L6 · UI'],
+    mini: ['源码级组件','Source-owned UI'],
+    heading: ['Varo · 源码级可编辑组件','Varo · Source-owned UI'],
+    bad: ['黑盒组件库改样式难，整包引入拖慢体积。','Fragile style overrides and bloated bundles.'],
+    good: ['组件源码直接复制到仓库，按需引入，100% 自主修改。','Copy only what you need into your repo with full source control.'],
+  },
+  {
+    id: 'wevu', name: 'wevu',
+    lvl: ['L5 · 运行时','L5 · Runtime'],
+    mini: ['Vue 3 原生运行时','Vue 3 native runtime'],
+    heading: ['wevu · Vue 3 原生小程序运行时','wevu · Vue 3 native runtime'],
+    bad: ['原生写法样板重，手动 setData 繁琐、逻辑难复用。','Heavy native boilerplate and manual setData updates.'],
+    good: ['用 Vue 3 SFC 与组合式 API 驱动原生渲染，自动精准更新。','Vue 3 SFC and Composition API with automatic fine-grained diffing.'],
+  },
+  {
+    id: 'weapp-tailwindcss', name: 'tailwindcss / pandacss / stylex',
+    lvl: ['L4 · 样式','L4 · Styling'],
+    mini: ['三条现代样式路线','3 modern CSS paths'],
+    heading: ['weapp-tailwindcss / pandacss / stylex','weapp-tailwindcss / pandacss / stylex'],
+    bad: ['WXSS 冗余难维护，Tailwind / Panda CSS / StyleX 在小程序端不兼容。','Verbose WXSS; Tailwind, Panda CSS, and StyleX break on mini-programs.'],
+    good: ['提供 Tailwind v4、Panda CSS 类型安全样式、StyleX 编译时原子样式三条独立路线，按团队偏好自由选择。','Three independent paths: Tailwind v4, type-safe Panda CSS, and compile-time StyleX across all targets.'],
+  },
+  {
+    id: 'weapp-vite', name: 'weapp-vite',
+    lvl: ['L3 · 构建','L3 · Build'],
+    mini: ['Vite 六端构建','Vite 6-target builds'],
+    heading: ['weapp-vite · 现代 Vite 构建管线','weapp-vite · Vite build pipeline'],
+    bad: ['IDE 内置编译慢，缺少现代插件生态与多端工程能力。','Slow IDE compilers with no Vite plugin ecosystem.'],
+    good: ['秒级 HMR 与完整 Vite 插件生态，保留原生目录，一套配置六端输出。','Instant HMR and Vite plugins with native directories across six targets.'],
+  },
+  {
+    id: 'weapp-sqlite', name: 'weapp-sqlite',
+    lvl: ['L2 · 数据','L2 · Data'],
+    mini: ['端侧 SQLite 数据库','Local SQLite DB'],
+    heading: ['weapp-sqlite · 端侧本地数据库','weapp-sqlite · Local SQLite database'],
+    bad: ['Storage 仅支持 10MB 键值，缺少关联查询与离线事务。','10MB key-value Storage with no relational queries.'],
+    good: ['在端侧直接运行标准 SQLite，支持索引、事务与复杂 SQL 检索。','Standard SQLite with indexes, transactions, and SQL queries on device.'],
+  },
+  {
+    id: 'weapp-container', name: 'weapp-container',
+    lvl: ['L1 · 容器','L1 · Container'],
+    mini: ['跨端运行容器','Universal container'],
+    heading: ['weapp-container · 跨端运行容器','weapp-container · Universal container'],
+    bad: ['各平台宿主与原生 API 碎片化，跨端适配成本高。','Fragmented host runtimes and platform-specific workarounds.'],
+    good: ['统一跨端运行容器与标准能力抽象，摆脱单一宿主锁死。','Unified runtime container and standard capability bridge across hosts.'],
+  },
+] as const
+---
+<section id="strength" class="strength-sec" aria-labelledby="strength-heading">
+  <div class="shell">
+    <header class="theater-head"><h2 id="strength-heading">{zh ? '六层全栈自研' : 'Six layers, built in-house'}</h2><p>{zh ? '从构建管线到运行容器，逐层解决跨端难题。' : 'Solving cross-platform friction from build pipeline to container.'}</p></header>
+    <div class="bc-grid">
+      <nav class="stack-col" data-tabs aria-label={zh ? '六层架构' : 'Stack layers'}>
+        <span class="stack-beam" aria-hidden="true"></span>
+        {layers.map(layer => <a class="layer-card" id={'tab-' + layer.id} href={'#layer-' + layer.id}>
+          <span class="layer-ico"><img src={logos.get(layer.id)} alt="" width="19" height="19" loading="lazy" /></span>
+          <span class="layer-lvl">{layer.lvl[lang]}</span><strong class="layer-name">{layer.name}</strong><span class="layer-mini">{layer.mini[lang]}</span>
+        </a>)}
+      </nav>
+      <div class="bc-detail-wrap">
+        <div class="bc-detail" data-tilt>
+          {layers.map(layer => <div class="layer-panel" id={'layer-' + layer.id}>
+            <div class="bc-kicker"><span class="live-dot"></span>{layer.lvl[lang]}</div>
+            <h3>{layer.heading[lang]}</h3>
+            <div class="bc-compare">
+              <div class="bc-box bad"><small>{zh ? '旧方案' : 'Before'}</small><p>{layer.bad[lang]}</p></div>
+              <div class="bc-box good"><small>weapp</small><p>{layer.good[lang]}</p></div>
+            </div>
+          </div>)}
+          <div class="bc-manifesto">
+            <span>{zh ? '可按需单独接入，也可组合为完整的跨端工程底座。' : 'Adopt one tool at a time, or combine all six into one cross-platform stack.'}</span>
+            <nav aria-label={zh ? '全部生态项目' : 'Ecosystem projects'}>{projects.map(p => <a href={(zh ? '/' : '/en/') + 'projects/' + p.id + '/'}>{p.data.locales[locale].name}</a>)}</nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import { enhanceStage } from './home-stage'
+  enhanceStage(document.getElementById('strength')!, 3)
+</script>
+<style>
+.shell {
+  max-width: 1184px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+@media (max-width: 640px) { .shell { padding-inline: 18px; } }
+.theater-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.theater-head h2 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.theater-head p { margin: 0; font-size: 15px; color: var(--muted); }
+.strength-sec {
+  padding: 80px 0 76px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.bc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 24px;
+  align-items: stretch;
+}
+.stack-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 22px;
+}
+.stack-beam {
+  position: absolute;
+  left: 6px;
+  top: 18px;
+  bottom: 18px;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(105, 199, 165, 0.15), rgba(105, 199, 165, 0.55), rgba(125, 211, 252, 0.2));
+  overflow: hidden;
+}
+.stack-beam::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 70px;
+  background: linear-gradient(180deg, transparent, var(--jade), transparent);
+  animation: beamFlow 3.2s linear infinite;
+}
+@keyframes beamFlow {
+  0% { transform: translateY(-80px); }
+  100% { transform: translateY(420px); }
+}
+.layer-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px 76px minmax(140px, 1.15fr) minmax(0, 0.85fr);
+  gap: 12px;
+  align-items: center;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line-soft);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.035), rgba(10, 13, 17, 0.92));
+  color: var(--ink);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s, background 0.22s;
+}
+:global([data-theme="light"]) .layer-card { background: #ffffff; box-shadow: 0 6px 18px rgba(15, 23, 32, 0.04); }
+.layer-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(220px circle at var(--sx, 50%) var(--sy, 50%), rgba(105, 199, 165, 0.16), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.layer-card:hover::before, .layer-card.active::before { opacity: 1; }
+.layer-card:hover { transform: translateX(4px); border-color: color-mix(in srgb, var(--jade) 38%, transparent); }
+.layer-card.active {
+  border-color: var(--jade);
+  background: linear-gradient(120deg, rgba(105, 199, 165, 0.14), rgba(10, 14, 18, 0.94) 68%);
+  transform: translateX(6px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 22px rgba(105, 199, 165, 0.14);
+}
+:global([data-theme="light"]) .layer-card.active { background: linear-gradient(120deg, rgba(14, 121, 88, 0.1), #ffffff 68%); }
+.layer-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line-soft);
+  display: grid;
+  place-items: center;
+}
+.layer-ico img, .layer-ico svg { width: 19px; height: 19px; object-fit: contain; }
+.layer-lvl { font-family: var(--font-mono); font-size: 11.5px; color: var(--jade); font-weight: 600; }
+.layer-name { font-size: 14.5px; font-weight: 750; }
+.layer-mini { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.bc-detail-wrap {
+  position: relative;
+  border-radius: 20px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(105, 199, 165, 0.45), rgba(125, 211, 252, 0.18), rgba(255, 255, 255, 0.08));
+  display: flex;
+  perspective: 1000px;
+}
+.bc-detail {
+  flex: 1;
+  border-radius: 19px;
+  padding: 28px;
+  background:
+    radial-gradient(circle at 86% 14%, rgba(105, 199, 165, 0.15), transparent 52%),
+    linear-gradient(165deg, rgba(16, 22, 29, 0.96), rgba(8, 11, 15, 0.98));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  transition: transform 0.18s ease-out;
+}
+:global([data-theme="light"]) .bc-detail {
+  background: radial-gradient(circle at 86% 14%, rgba(14, 121, 88, 0.08), transparent 52%), #ffffff;
+}
+.bc-fade { transition: opacity 0.2s, filter 0.2s, transform 0.22s; }
+.bc-fade.swapping { opacity: 0; filter: blur(6px); transform: translateY(4px); }
+.bc-kicker {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--jade);
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bc-detail h3 {
+  margin: 0 0 14px;
+  font-size: 24px;
+  line-height: 1.28;
+  letter-spacing: -0.025em;
+}
+.bc-compare { display: grid; gap: 12px; margin: 6px 0 4px; }
+.bc-box {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line-soft);
+  background: rgba(255, 255, 255, 0.025);
+}
+.bc-box.good {
+  border-color: color-mix(in srgb, var(--jade) 38%, transparent);
+  background: linear-gradient(145deg, rgba(105, 199, 165, 0.12), rgba(255, 255, 255, 0.02));
+}
+.bc-box small {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+.bc-box.bad small { color: var(--comparison-pain, #f87171); }
+.bc-box.good small { color: var(--jade); }
+.bc-box p { margin: 0; font-size: 14px; line-height: 1.55; }
+.bc-box.bad p { color: var(--muted); text-decoration: line-through; opacity: 0.85; }
+.bc-manifesto {
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.live-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--jade); box-shadow: 0 0 10px var(--jade); }
+:global([data-theme='light']) .bc-box.bad small { color: #a82424; }
+.bc-manifesto nav { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.bc-manifesto a { color: var(--jade); font-size: 12px; text-underline-offset: 3px; }
+.bc-manifesto a:hover { text-decoration: underline; }
+.bc-detail, .layer-name { min-width: 0; overflow-wrap: anywhere; }
+.layer-panel { scroll-margin-top: 100px; }
+@media (max-width: 980px) { .bc-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .layer-card { grid-template-columns: 30px 64px minmax(0, 1fr); padding: 12px; gap: 8px; } .layer-mini { display: none; } .bc-detail { padding: 20px; } .strength-sec { padding: 52px 0; } }
+@media (prefers-reduced-motion: reduce) { .stack-beam::after { animation: none; } .layer-card, .bc-detail { transition: none; } }
+</style>
