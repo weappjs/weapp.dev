@@ -1,957 +1,275 @@
 ---
-import Check from '@lucide/astro/icons/check'
 import Copy from '@lucide/astro/icons/copy'
-import type { Locale, ProjectDefinition, ProjectMetricsMap } from '@weapp-io/project-catalog/types'
-interface Entry { id: string; data: ProjectDefinition }
-interface Props { locale: Locale; projects: Entry[]; metrics: ProjectMetricsMap }
+import type { Locale, ProjectDefinition } from '@weapp-io/project-catalog/types'
+interface Props { locale: Locale; projects: { id: string; data: ProjectDefinition }[] }
 const { locale, projects } = Astro.props
 const zh = locale === 'zh-CN'
-
+const lang = zh ? 0 : 1
 const exhibits = [
   {
-    id: 'weapp-vite',
-    file: 'vite-components',
-    cn: 'weapp-vite Web runtime 基础组件视觉矩阵',
-    en: 'weapp-vite Web runtime component matrix',
-    role: zh ? '工程构建' : 'Vite Builds',
-    desc: zh ? '告别 IDE 慢编译与工程割裂，保留原生目录边界，内置 Wevu / Vue SFC 支持。' : 'Replace slow IDE builds with Vite HMR, native boundaries, and Wevu / Vue SFC support.',
-    problem: zh ? '构建慢、缺少 Vite 插件生态与多端割裂' : 'Slow IDE builds & fragmented multi-target tooling',
-    solution: zh ? '秒级 HMR · 六端编译 · 原生兼容' : 'Instant HMR · Six targets · Zero lock-in',
+    id: 'weapp-vite', file: 'vite-components.webp',
+    label: ['weapp-vite Web runtime 组件矩阵', 'weapp-vite Web runtime components'],
+    role: ['工程构建', 'Vite Builds'],
+    desc: ['用 Vite 与热更新替代慢速 IDE 编译，保留原生目录。', 'Vite HMR instead of slow IDE builds, keeping native structure.'],
+    problem: ['IDE 编译慢、缺现代插件生态', 'Slow IDE builds & no Vite plugins'],
+    solution: ['Vite 秒级 HMR · 六端统一编译', 'Instant HMR · Six target outputs'],
   },
   {
-    id: 'weapp-tailwindcss',
-    file: 'tailwind-weapp',
-    cn: 'Tailwind CSS v4 小程序目标渲染结果',
-    en: 'Tailwind CSS v4 mini-program rendering',
-    role: zh ? '原子样式' : 'Atomic CSS',
-    desc: zh ? '终结 WXSS 冗余难维护，Tailwind v4 全端自动转义编译，多端视觉零漂移。' : 'End WXSS drift with automatic Tailwind CSS v4 compilation across every mini-program target.',
-    problem: zh ? 'WXSS 维护难、特殊字符不兼容、多端样式漂移' : 'Verbose WXSS & broken atomic selectors on mini-programs',
-    solution: zh ? 'Tailwind v4 · 全框架通吃 · 按需裁剪' : 'Tailwind v4 · Any framework · Minimal CSS',
+    id: 'weapp-tailwindcss', file: 'tailwind-weapp.webp',
+    label: ['Tailwind CSS v4 小程序渲染结果', 'Tailwind CSS v4 mini-program output'],
+    role: ['原子样式', 'Atomic CSS'],
+    desc: ['直接写 Tailwind v4 原子类，另有 weapp-pandacss 与 weapp-stylex 可选。', 'Write Tailwind v4 cleanly, with weapp-pandacss and weapp-stylex as alternatives.'],
+    problem: ['WXSS 难维护、多端样式漂移', 'Verbose WXSS & cross-target drift'],
+    solution: ['Tailwind v4 · Panda CSS · StyleX', 'Tailwind v4 · Panda CSS · StyleX'],
   },
   {
-    id: 'varo',
-    file: 'varo-home',
-    cn: 'Varo 可编辑组件源码展示界面',
-    en: 'Varo editable component source',
-    role: zh ? '源码组件' : 'Source UI',
-    desc: zh ? '打破传统黑盒组件库定制难题，组件源码直接复制进仓，100% 自主裁剪。' : 'Break free from black-box UI libraries. Copy editable component source straight into your repo.',
-    problem: zh ? '组件库黑盒难改样式、整包引入拖慢体积' : 'Black-box UI overrides & bloated bundle sizes',
-    solution: zh ? '源码进仓 · 零黑盒依赖 · 自由裁剪' : 'Own the source · Zero lock-in · Fully editable',
+    id: 'varo', file: 'varo-home.webp',
+    label: ['Varo 可编辑组件源码', 'Varo editable component source'],
+    role: ['源码组件', 'Source UI'],
+    desc: ['组件源码直接复制到仓库，自由修改无黑盒。', 'Copy component source into your repo with zero black-box overrides.'],
+    problem: ['黑盒组件难定制、整包体积大', 'Black-box overrides & heavy bundles'],
+    solution: ['源码进仓 · 按需裁剪零依赖', 'Own the source · Zero lock-in'],
   },
   {
-    id: 'weapp-sqlite',
-    file: 'vite-shell',
-    cn: 'weapp-vite 运行外壳与 SQLite 端侧数据能力',
-    en: 'weapp-vite shell and local SQLite data layer',
-    role: zh ? '端侧数据' : 'Local Data',
-    desc: zh ? '突破 Storage 10MB 键值局限，把标准 SQLite 关系查询与离线能力带到端侧。' : 'Move beyond 10MB key-value Storage with real local SQLite queries and offline persistence.',
-    problem: zh ? 'Storage 仅键值受限、复杂检索与离线能力弱' : 'Key-value storage limits & weak offline querying',
-    solution: zh ? '标准 SQL · 事务索引 · 离线优先' : 'Standard SQL · Transactions · Offline-first',
+    id: 'weapp-sqlite', file: 'vite-shell.webp',
+    label: ['weapp-vite 外壳与 SQLite 数据层', 'weapp-vite shell & local SQLite'],
+    role: ['端侧数据', 'Local Data'],
+    desc: ['在小程序端使用标准 SQLite，支持复杂查询与离线存储。', 'Standard SQLite queries and offline storage on mini-programs.'],
+    problem: ['Storage 10MB 键值受限、无关联查询', '10MB key-value limits & no SQL'],
+    solution: ['标准 SQLite · 事务与离线检索', 'Standard SQLite · Offline queries'],
   },
-].map((item) => {
-  const data = projects.find(p => p.id === item.id)!.data
-  return {
-    id: item.id,
-    src: `/media/projects/${item.file}.webp`,
-    label: zh ? item.cn : item.en,
-    role: item.role,
-    desc: item.desc,
-    problem: item.problem,
-    solution: item.solution,
-    title: data.locales[locale].name,
-    logo: data.logo,
-    cmd: data.installCommand ?? data.quickStart?.command ?? '',
-  }
+].map(item => {
+  const project = projects.find(p => p.id === item.id)!.data
+  return { ...item, title: project.locales[locale].name, logo: project.logo, cmd: project.installCommand ?? project.quickStart?.command }
 })
-
-const first = exhibits[0]
-const pillars = [
-  [
-    zh ? '全栈六层' : '6-Layer Stack',
-    zh ? 'weapp-vite · tailwindcss · wevu · Varo · sqlite · container 全线自研' : 'weapp-vite · tailwindcss · wevu · Varo · sqlite · container built in-house',
-  ],
-  [
-    zh ? '零黑盒锁死' : 'Zero Lock-In',
-    zh ? '保留原生目录边界与源码掌控权，旧项目按页即可渐进接入' : 'Keep native boundaries and source ownership, adopt incrementally page by page',
-  ],
-  [
-    zh ? '一套现代心智' : 'One Modern DX',
-    zh ? 'Vite + Tailwind v4 + Vue 3 SFC，统一小程序与多端开发体验' : 'Vite + Tailwind v4 + Vue 3 SFC unified across mini-programs and web',
-  ],
-  [
-    zh ? '把跨端做透' : 'Built to Last',
-    zh ? '从编译管线到本地数据与运行容器，纯开源长期投入底层基建' : 'From compiler pipelines to local DB and runtime container, pure MIT open source',
-  ],
-] as const
 ---
 
-<section class="theater" id="theater">
+<section class="theater" id="theater" aria-labelledby="theater-heading">
   <div class="shell">
-    <div class="theater-head">
-      <h2>{zh ? '直击痛点，看真实产出' : 'Real problems solved, live outputs'}</h2>
-      <p>{zh ? '不堆版本号，点击切换查看每一层如何破局跨端开发。' : 'No version noise. Switch layers to see what each tool fixes.'}</p>
-    </div>
-
-    <div class="theater-grid" id="theater-grid">
-      <div class="rail-col" role="tablist" aria-label={zh ? '切换展示项目' : 'Switch showcased project'}>
-        {exhibits.map((p, i) => (
-          <button
-            type="button"
-            role="tab"
-            aria-selected={i === 0 ? 'true' : 'false'}
-            class:list={['spotlight-card', { active: i === 0 }]}
-            data-id={p.id}
-            data-src={p.src}
-            data-label={p.label}
-            data-cmd={p.cmd}
-            data-role={p.role}
-            data-problem={p.problem}
-            data-solution={p.solution}
-          >
-            <span class="rail-icon"><img src={p.logo} alt="" width="24" height="24" loading="lazy" decoding="async" /></span>
-            <span class="rail-copy">
-              <strong>{p.title}</strong>
-              <p>{p.desc}</p>
-              <span class="spot-meta">{p.role} · {p.solution}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-
+    <header class="theater-head"><h2 id="theater-heading">{zh ? '真实运行效果' : 'Built for real apps'}</h2><p>{zh ? '每个工具都面向真实业务场景。' : 'Production outputs across build, styling, UI, and data.'}</p></header>
+    <div class="theater-grid">
+      <nav class="rail-col" data-tabs aria-label={zh ? '核心工具演示' : 'Project demos'}>
+        {exhibits.map(p => <a class="spotlight-card" id={'show-' + p.id} href={'#demo-' + p.id}>
+          <span class="rail-icon"><img src={p.logo} alt="" width="22" height="22" loading="lazy" /></span>
+          <div class="rail-copy"><strong>{p.title}</strong><p>{p.desc[lang]}</p><span class="spot-meta">{p.role[lang]} · {p.solution[lang]}</span></div>
+        </a>)}
+      </nav>
       <div class="tilt-stage">
-        <div class="tilted-card" id="tilt-card">
-          <div class="tilt-glare" aria-hidden="true"></div>
-          <div class="screen-bar">
-            <span class="bar-left">
-              <span class="live-dot" aria-hidden="true"></span>
-              <span id="t-label">{first.label}</span>
-            </span>
-            <span class="bar-ver" id="t-ver">{first.role}</span>
-          </div>
+        {exhibits.map(p => <div class="tilted-card" id={'demo-' + p.id} data-tilt>
+          <div class="screen-bar"><span class="bar-left"><span class="live-dot"></span>{p.label[lang]}</span><span class="bar-ver">{p.role[lang]}</span></div>
           <div class="stage-canvas">
-            <div class="screen-media">
-              <img id="t-img" src={first.src} alt={first.label} decoding="async" />
-            </div>
+            <div class="screen-media"><img src={'/media/projects/' + p.file} alt={p.label[lang]} loading="lazy" decoding="async" /></div>
             <aside class="stage-aside">
-              <div class="aside-stat">
-                <small>{zh ? '解决什么痛点' : 'Problem solved'}</small>
-                <strong id="t-stat-ver" class="problem-val">{first.problem}</strong>
-              </div>
-              <div class="aside-stat">
-                <small>{zh ? 'weapp 核心解法' : 'weapp solution'}</small>
-                <strong id="t-stat-metric" class="metric-val">{first.solution}</strong>
-              </div>
-              <button
-                type="button"
-                class="cmd-copy-btn"
-                id="t-cmd-btn"
-                data-cmd={first.cmd}
-                data-copy-label={zh ? '复制安装命令' : 'Copy install command'}
-                data-copied-label={zh ? '已复制到剪贴板' : 'Copied to clipboard'}
-              >
-                <span class="cmd-head">
-                  <span id="t-copy-hint">{zh ? '复制安装命令' : 'Copy install command'}</span>
-                  <span class="cmd-icons" aria-hidden="true">
-                    <Copy class="icon-copy" size={14} />
-                    <Check class="icon-check" size={14} />
-                  </span>
-                </span>
-                <code id="t-pkg">{first.cmd}</code>
+              <div class="aside-stat"><small>{zh ? '痛点' : 'Pain point'}</small><strong>{p.problem[lang]}</strong></div>
+              <div class="aside-stat"><small>{zh ? '解法' : 'Solution'}</small><strong class="metric-val">{p.solution[lang]}</strong></div>
+              <button type="button" class="cmd-copy-btn" title={zh ? '复制安装命令' : 'Copy install command'} data-copied={zh ? '已复制' : 'Copied'} data-manual={zh ? '请选择并复制' : 'Select and copy'}>
+                <span class="cmd-head"><span aria-live="polite">{zh ? '安装命令' : 'Install'}</span><Copy size={14} aria-hidden="true" /></span>
+                <code>{p.cmd}</code>
               </button>
             </aside>
           </div>
-        </div>
+        </div>)}
       </div>
     </div>
   </div>
 </section>
-
-<section class="compare-section" id="compare">
-  <div class="shell">
-    <div class="count-row" id="count-row">
-      {pillars.map(([title, desc]) => (
-        <article class="count-card">
-          <span class="count-num">{title}</span>
-          <span class="count-label">{desc}</span>
-        </article>
-      ))}
-    </div>
-
-    <div class="compare-layout">
-      <div class="compare-copy">
-        <h2>{zh ? 'VPT 热更新对比' : 'VPT hot reload'}</h2>
-        <p>{zh ? 'Taro 项目无缝接入 Vite，无需重写业务代码。' : 'Drop Vite into existing Taro apps with zero rewrites.'}</p>
-        <div class="slider-control">
-          <span>{zh ? '迁移前' : 'Before'}</span>
-          <input id="hmr-slider" type="range" min="10" max="90" value="50" aria-label={zh ? '对比 VPT 迁移前后' : 'Compare before and after VPT'} />
-          <span>{zh ? '接入 VPT 后' : 'With VPT'}</span>
-        </div>
-      </div>
-      <div class="compare-box" id="compare-box">
-        <img src="/media/projects/vpt-hmr-before.webp" alt={zh ? 'VPT 迁移前' : 'Before VPT'} />
-        <img id="after-img" class="compare-after" src="/media/projects/vpt-hmr-after.webp" alt={zh ? '接入 VPT 后' : 'With VPT'} />
-        <div id="divider" class="compare-divider"><span class="compare-knob" aria-hidden="true">↔</span></div>
-        <span class="compare-tag" style="left: 14px">{zh ? '迁移前' : 'Before'}</span>
-        <span class="compare-tag" style="right: 14px; border-color: rgba(105, 199, 165, 0.55); color: var(--jade)">{zh ? '接入 VPT 后' : 'With VPT'}</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<script is:inline>
-{
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-
-  if (!reduce) {
-    // 1. React Bits 3D TiltedCard + Specular Glare
-    const tilt = document.getElementById('tilt-card')
-    if (tilt) {
-      tilt.addEventListener('mousemove', e => {
-        const r = tilt.getBoundingClientRect()
-        const px = (e.clientX - r.left) / r.width
-        const py = (e.clientY - r.top) / r.height
-        const rx = (0.5 - py) * 5.5
-        const ry = (px - 0.5) * 5.5
-        tilt.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`
-        tilt.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`)
-        tilt.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`)
-      })
-      tilt.addEventListener('mouseleave', () => {
-        tilt.style.transform = 'rotateX(0deg) rotateY(0deg)'
-      })
-    }
-
-    // 2. React Bits SpotlightCard pointer tracking + staggered scroll entrance
-    const railCards = document.querySelectorAll('#theater .spotlight-card')
-    railCards.forEach(card => {
-      card.addEventListener('mousemove', e => {
-        const r = card.getBoundingClientRect()
-        card.style.setProperty('--sx', `${e.clientX - r.left}px`)
-        card.style.setProperty('--sy', `${e.clientY - r.top}px`)
-      })
-    })
-    const theaterGrid = document.getElementById('theater-grid')
-    if ('IntersectionObserver' in window && theaterGrid) {
-      let shown = false
-      const tio = new IntersectionObserver(entries => {
-        if (entries.some(e => e.isIntersecting) && !shown) {
-          shown = true
-          railCards.forEach((card, i) => {
-            card.animate(
-              [
-                { opacity: 0.3, transform: 'translateY(12px)', filter: 'blur(3px)' },
-                { opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)' },
-              ],
-              { duration: 440, delay: i * 65, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' },
-            )
-          })
-          tio.disconnect()
-        }
-      }, { threshold: 0.18 })
-      tio.observe(theaterGrid)
-    }
-
-    // 3. Spotlight + Staggered Entrance on Engineering Pillar Cards
-    const countCards = document.querySelectorAll('.count-card')
-    countCards.forEach(card => {
-      card.addEventListener('mousemove', e => {
-        const r = card.getBoundingClientRect()
-        card.style.setProperty('--cx', `${e.clientX - r.left}px`)
-        card.style.setProperty('--cy', `${e.clientY - r.top}px`)
-      })
-    })
-    const countRow = document.getElementById('count-row')
-    if ('IntersectionObserver' in window && countRow) {
-      let wasVisible = false
-      const io = new IntersectionObserver(entries => {
-        const isNow = entries.some(e => e.isIntersecting)
-        if (isNow && !wasVisible) {
-          countCards.forEach((card, i) => {
-            card.animate(
-              [
-                { opacity: 0.25, transform: 'translateY(18px)', filter: 'blur(4px)' },
-                { opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)' },
-              ],
-              { duration: 520, delay: i * 80, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' },
-            )
-          })
-        }
-        wasVisible = isNow
-      }, { threshold: 0.2 })
-      io.observe(countRow)
-    }
-  }
-
-  // 4. Unified Rail Switching with Blur-Scale Crossfade + Problem/Solution Update
-  let swapTimer = 0
-  const tabs = [...document.querySelectorAll('#theater .spotlight-card')]
-  const tImg = document.getElementById('t-img')
-  const tLabel = document.getElementById('t-label')
-  const tVer = document.getElementById('t-ver')
-  const tStatVer = document.getElementById('t-stat-ver')
-  const tStatMetric = document.getElementById('t-stat-metric')
-  const tPkg = document.getElementById('t-pkg')
-  const tCmdBtn = document.getElementById('t-cmd-btn')
-  const tCopyHint = document.getElementById('t-copy-hint')
-
-  for (const tab of tabs) {
-    tab.addEventListener('click', () => {
-      if (tab.classList.contains('active')) return
-      for (const item of tabs) {
-        const active = item === tab
-        item.classList.toggle('active', active)
-        item.setAttribute('aria-selected', String(active))
-      }
-      const { src, label, cmd, role, problem, solution } = tab.dataset
-      clearTimeout(swapTimer)
-      if (tImg) tImg.classList.toggle('swapping', !reduce)
-      swapTimer = window.setTimeout(() => {
-        if (tImg && src) {
-          tImg.src = src
-          tImg.alt = label || ''
-          tImg.classList.remove('swapping')
-        }
-        if (tLabel) tLabel.textContent = label || ''
-        if (tVer) tVer.textContent = role || ''
-        if (tStatVer) tStatVer.textContent = problem || ''
-        if (tStatMetric) tStatMetric.textContent = solution || ''
-        if (tPkg) tPkg.textContent = cmd || ''
-        if (tCmdBtn) {
-          tCmdBtn.dataset.cmd = cmd || ''
-          tCmdBtn.classList.remove('is-copied')
-          if (tCopyHint) tCopyHint.textContent = tCmdBtn.dataset.copyLabel || ''
-        }
-      }, reduce ? 0 : 160)
+<script>
+  import { copyCode } from '../../scripts/copy-code'
+  import { enhanceStage } from './home-stage'
+  const theater = document.getElementById('theater')!
+  enhanceStage(theater, 0)
+  for (const button of theater.querySelectorAll<HTMLButtonElement>('.cmd-copy-btn')) {
+    const label = button.querySelector<HTMLElement>('[aria-live]')!
+    const initial = label.textContent
+    let timer = 0
+    button.addEventListener('click', async () => {
+      const copied = await copyCode(button.querySelector('code')!)
+      label.textContent = copied ? button.dataset.copied! : button.dataset.manual!
+      clearTimeout(timer)
+      timer = window.setTimeout(() => { label.textContent = initial }, 1800)
     })
   }
-
-  // 5. One-click copy command
-  let copyTimer = 0
-  if (tCmdBtn) {
-    tCmdBtn.addEventListener('click', async () => {
-      const text = tCmdBtn.dataset.cmd || ''
-      if (!text) return
-      try {
-        await navigator.clipboard.writeText(text)
-      } catch {
-        // Ignore clipboard denial in restricted environments
-      }
-      tCmdBtn.classList.add('is-copied')
-      if (tCopyHint) tCopyHint.textContent = tCmdBtn.dataset.copiedLabel || ''
-      clearTimeout(copyTimer)
-      copyTimer = window.setTimeout(() => {
-        tCmdBtn.classList.remove('is-copied')
-        if (tCopyHint) tCopyHint.textContent = tCmdBtn.dataset.copyLabel || ''
-      }, 1800)
-    })
-  }
-
-  // 6. Draggable VPT HMR Before/After Slider + Direct Canvas Pointer Drag
-  const slider = document.getElementById('hmr-slider')
-  const compareBox = document.getElementById('compare-box')
-  function setCompare(pct) {
-    const clamped = Math.max(10, Math.min(90, pct))
-    document.getElementById('after-img').style.clipPath = `inset(0 0 0 ${clamped}%)`
-    document.getElementById('divider').style.left = `${clamped}%`
-    slider.value = String(Math.round(clamped))
-  }
-  let touched = false
-  slider.addEventListener('input', e => { touched = true; setCompare(Number(e.target.value)) })
-  let dragging = false
-  compareBox.addEventListener('pointerdown', e => {
-    touched = true
-    dragging = true
-    compareBox.setPointerCapture(e.pointerId)
-    const r = compareBox.getBoundingClientRect()
-    setCompare(((e.clientX - r.left) / r.width) * 100)
-  })
-  window.addEventListener('pointermove', e => {
-    if (!dragging) return
-    const r = compareBox.getBoundingClientRect()
-    setCompare(((e.clientX - r.left) / r.width) * 100)
-  })
-  compareBox.addEventListener('lostpointercapture', () => (dragging = false))
-  if (!reduce && 'IntersectionObserver' in window && compareBox) {
-    let peeked = false
-    const cio = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting) && !peeked) {
-        peeked = true
-        const t0 = performance.now()
-        function peek(now) {
-          if (dragging || touched) return
-          const p = Math.min(1, (now - t0) / 1300)
-          setCompare(50 + Math.sin(p * Math.PI * 2) * 16)
-          if (p < 1) requestAnimationFrame(peek)
-          else setCompare(50)
-        }
-        requestAnimationFrame(peek)
-        cio.disconnect()
-      }
-    }, { threshold: 0.35 })
-    cio.observe(compareBox)
-  }
-}
 </script>
-
 <style>
-  .shell {
-    width: 100%;
-    max-width: 1184px;
-    margin: 0 auto;
-    padding: 0 36px;
-    position: relative;
-    z-index: 3;
-  }
+.shell {
+  max-width: 1184px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+@media (max-width: 640px) { .shell { padding-inline: 18px; } }
+.theater {
+  padding: 80px 0 76px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.theater-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.theater-head h2 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.theater-head p { margin: 0; font-size: 15px; color: var(--muted); }
+.theater-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  gap: 24px;
+  align-items: stretch;
+}
+.rail-col { display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.spotlight-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--line-soft);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.035), rgba(10, 13, 17, 0.9));
+  color: var(--ink);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.22s, background 0.22s;
+}
+:global([data-theme="light"]) .spotlight-card { background: #ffffff; box-shadow: 0 8px 22px rgba(15, 23, 32, 0.04); }
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(240px circle at var(--sx, 50%) var(--sy, 50%), rgba(105, 199, 165, 0.16), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.spotlight-card:hover::before, .spotlight-card.active::before { opacity: 1; }
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--jade);
+  transform: scaleY(0);
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.spotlight-card.active {
+  border-color: color-mix(in srgb, var(--jade) 38%, transparent);
+  background: linear-gradient(135deg, rgba(105, 199, 165, 0.13), rgba(11, 15, 19, 0.94) 68%);
+}
+:global([data-theme="light"]) .spotlight-card.active { background: linear-gradient(135deg, rgba(14, 121, 88, 0.09), #ffffff 70%); }
+.spotlight-card.active::after { transform: scaleY(1); }
+.rail-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line-soft);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.rail-icon img { width: 22px; height: 22px; object-fit: contain; }
+.rail-copy strong { display: block; font-size: 16px; font-weight: 750; margin-bottom: 5px; }
+.rail-copy p { margin: 0 0 8px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.spot-meta { font-family: var(--font-mono); font-size: 12px; color: var(--jade); }
 
-  /* Option B: Aligned Rail + Parameter Stage with React Bits Motion */
-  .theater {
-    padding: 84px 0;
-    border-bottom: 1px solid var(--line-soft);
-  }
-  .theater-head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    margin-bottom: 32px;
-    gap: 28px;
-    flex-wrap: wrap;
-  }
-  .theater-head h2 {
-    font-size: clamp(28px, 3.2vw, 38px);
-    font-weight: 750;
-    letter-spacing: -0.03em;
-    line-height: 1.12;
-    margin: 0;
-  }
-  .theater-head p {
-    font-size: 14.5px;
-    line-height: 1.65;
-    color: var(--muted);
-    margin: 0;
-    max-width: 460px;
-  }
-
-  .theater-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
-    gap: 20px;
-    align-items: stretch;
-  }
-
-  /* Left SpotlightCard Rail */
-  .rail-col {
-    display: grid;
-    gap: 10px;
-  }
-  .spotlight-card {
-    position: relative;
-    text-align: left;
-    border-radius: 18px;
-    padding: 18px 20px;
-    background: var(--surface);
-    border: 1px solid var(--line-soft);
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr);
-    gap: 14px;
-    align-items: start;
-    overflow: hidden;
-    cursor: pointer;
-    transition: border-color 0.22s, background-color 0.22s, transform 0.22s;
-  }
-  .spotlight-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(260px circle at var(--sx, 50%) var(--sy, 50%), rgba(105, 199, 165, 0.16), transparent 65%);
-    opacity: 0;
-    transition: opacity 0.25s;
-    pointer-events: none;
-  }
-  .spotlight-card::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 22%;
-    bottom: 22%;
-    width: 3px;
-    border-radius: 0 3px 3px 0;
-    background: var(--jade);
-    opacity: 0;
-    transform: scaleY(0.4);
-    transition: opacity 0.22s, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .spotlight-card:hover::before,
-  .spotlight-card.active::before {
-    opacity: 1;
-  }
-  .spotlight-card.active {
-    border-color: rgba(105, 199, 165, 0.52);
-    background: color-mix(in srgb, var(--jade) 7%, var(--surface));
-  }
-  .spotlight-card.active::after {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-  .rail-icon {
-    position: relative;
-    z-index: 1;
-    width: 40px;
-    height: 40px;
-    border-radius: 11px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    padding: 7px;
-    display: grid;
-    place-items: center;
-  }
-  .rail-icon img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-  .rail-copy {
-    position: relative;
-    z-index: 1;
-    min-width: 0;
-  }
-  .spotlight-card strong {
-    display: block;
-    font-size: 15.5px;
-    color: var(--ink);
-    margin-bottom: 4px;
-  }
-  .spotlight-card p {
-    margin: 0 0 8px;
-    font-size: 13px;
-    line-height: 1.52;
-    color: var(--muted);
-  }
-  .spot-meta {
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    color: var(--jade);
-  }
-  .spot-meta.beta {
-    color: var(--amber);
-  }
-
-  /* Right 3D TiltedCard + Specular Glare + Parameter Aside */
-  .tilt-stage {
-    perspective: 1100px;
-    display: flex;
-  }
-  .tilted-card {
-    position: relative;
-    width: 100%;
-    border-radius: 22px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    overflow: hidden;
-    transform-style: preserve-3d;
-    transition: transform 0.18s ease-out;
-    box-shadow: 0 28px 68px rgba(0, 0, 0, 0.62);
-    display: flex;
-    flex-direction: column;
-  }
-  .tilt-glare {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgba(105, 199, 165, 0.18), transparent 60%);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.25s;
-    z-index: 4;
-  }
-  .tilted-card:hover .tilt-glare {
-    opacity: 1;
-  }
-  .screen-bar {
-    min-height: 46px;
-    padding: 8px 20px;
-    border-bottom: 1px solid var(--line-soft);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .bar-left {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    min-width: 0;
-  }
-  .live-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--jade);
-    box-shadow: 0 0 10px rgba(105, 199, 165, 0.75);
-    flex-shrink: 0;
-  }
-  .bar-ver {
-    color: var(--jade);
-    font-weight: 600;
-    flex-shrink: 0;
-  }
-  .stage-canvas {
-    flex: 1;
-    background:
-      radial-gradient(380px 260px at 38% 12%, rgba(105, 199, 165, 0.12), transparent 70%),
-      #06090d;
-    padding: 24px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 232px;
-    gap: 22px;
-    align-items: center;
-  }
-  .screen-media {
-    height: 390px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .screen-media img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
-    transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), filter 0.24s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .screen-media img.swapping {
-    opacity: 0;
-    filter: blur(8px);
-    transform: scale(0.96);
-  }
-
-  .stage-aside {
-    display: grid;
-    gap: 12px;
-  }
-  .aside-stat {
-    padding: 15px 16px;
-    border-radius: 14px;
-    background: rgba(11, 14, 18, 0.78);
-    border: 1px solid var(--line-soft);
-    backdrop-filter: blur(10px);
-  }
-  .aside-stat small {
-    display: block;
-    font-size: 11.5px;
-    color: var(--muted);
-    margin-bottom: 5px;
-  }
-  .aside-stat strong {
-    display: block;
-    font-family: var(--font-sans);
-    font-size: 13.5px;
-    font-weight: 650;
-    line-height: 1.5;
-    color: var(--ink);
-  }
-  .aside-stat .metric-val {
-    color: var(--jade);
-  }
-
-  .cmd-copy-btn {
-    position: relative;
-    overflow: hidden;
-    text-align: left;
-    padding: 14px 16px;
-    border-radius: 14px;
-    background: rgba(11, 14, 18, 0.86);
-    border: 1px solid rgba(105, 199, 165, 0.34);
-    color: var(--ink);
-    cursor: pointer;
-    display: grid;
-    gap: 8px;
-    transition: border-color 0.2s, box-shadow 0.2s, transform 0.18s;
-  }
-  .cmd-copy-btn:hover {
-    border-color: var(--jade);
-    box-shadow: 0 0 24px rgba(105, 199, 165, 0.2);
-    transform: translateY(-1px);
-  }
-  .cmd-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11.5px;
-    color: var(--muted);
-  }
-  .cmd-icons {
-    display: inline-flex;
-    color: var(--jade);
-  }
-  .cmd-copy-btn .icon-check { display: none; }
-  .cmd-copy-btn.is-copied .icon-copy { display: none; }
-  .cmd-copy-btn.is-copied .icon-check { display: block; }
-  .cmd-copy-btn.is-copied .cmd-head { color: var(--jade); }
-  .cmd-copy-btn code {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    line-height: 1.45;
-    color: var(--jade);
-    overflow-wrap: anywhere;
-  }
-
-  /* CountUp Telemetry + Spotlight + Specular Border */
-  .compare-section {
-    padding: 80px 0;
-    border-bottom: 1px solid var(--line-soft);
-  }
-  .count-row {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
-    margin-bottom: 56px;
-  }
-  .count-card {
-    position: relative;
-    padding: 24px 24px 22px;
-    border-radius: 20px;
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(10, 13, 16, 0.92));
-    border: 1px solid var(--line-soft);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    overflow: hidden;
-    cursor: pointer;
-    text-align: left;
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s, box-shadow 0.22s;
-  }
-  .count-card span { display: block; }
-  .count-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(240px circle at var(--cx, 50%) var(--cy, 50%), rgba(105, 199, 165, 0.22), transparent 65%);
-    opacity: 0;
-    transition: opacity 0.25s;
-    pointer-events: none;
-  }
-  .count-card::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 16%;
-    right: 16%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(105, 199, 165, 0.7), transparent);
-    opacity: 0.45;
-    transition: opacity 0.25s;
-  }
-  .count-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(105, 199, 165, 0.5);
-    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 28px rgba(105, 199, 165, 0.14);
-  }
-  .count-card:hover::before,
-  .count-card:hover::after {
-    opacity: 1;
-  }
-  .count-num {
-    position: relative;
-    z-index: 1;
-    font-family: var(--font-sans);
-    font-size: clamp(22px, 2.2vw, 28px);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.2;
-    line-height: 1.05;
-    color: #ffffff;
-    margin-bottom: 10px;
-    white-space: nowrap;
-  }
-  .count-label {
-    position: relative;
-    z-index: 1;
-    font-size: 13px;
-    color: var(--muted);
-  }
-
-  .compare-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-    gap: 44px;
-    align-items: center;
-  }
-  .compare-copy h2 {
-    font-size: 34px;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    margin: 0 0 14px;
-  }
-  .compare-copy p {
-    font-size: 15px;
-    color: var(--muted);
-    margin: 0 0 22px;
-  }
-  .slider-control {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-    color: var(--jade);
-  }
-  .slider-control input[type="range"] {
-    flex: 1;
-    accent-color: var(--jade);
-  }
-  .compare-box {
-    position: relative;
-    height: 350px;
-    border-radius: 20px;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    background: #0b0d10;
-    cursor: ew-resize;
-    user-select: none;
-    touch-action: pan-y;
-  }
-  .compare-box img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    pointer-events: none;
-  }
-  .compare-after {
-    clip-path: inset(0 0 0 50%);
-  }
-  .compare-divider {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 2px;
-    background: var(--jade);
-    box-shadow: 0 0 20px rgba(105, 199, 165, 0.9);
-    pointer-events: none;
-  }
-  .compare-knob {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: rgba(6, 14, 11, 0.92);
-    border: 1.5px solid var(--jade);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 18px rgba(105, 199, 165, 0.45);
-    color: #e2fff4;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    display: grid;
-    place-items: center;
-  }
-  .compare-tag {
-    position: absolute;
-    bottom: 14px;
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.78);
-    border: 1px solid var(--line);
-    font-family: var(--font-mono);
-    font-size: 12px;
-  }
-
-  /* Light Theme Overrides */
-  :global([data-theme='light']) .rail-icon {
-    background: var(--surface-alt);
-    border-color: var(--line-soft);
-  }
-  :global([data-theme='light']) .spotlight-card:hover,
-  :global([data-theme='light']) .spotlight-card.active {
-    border-color: rgb(14 121 88 / 38%);
-    background: rgb(14 121 88 / 4%);
-    box-shadow: 0 10px 24px rgb(15 23 42 / 5%);
-  }
-  :global([data-theme='light']) .tilted-card {
-    box-shadow: 0 22px 50px rgb(15 23 42 / 8%), 0 2px 8px rgb(15 23 42 / 4%);
-  }
-  :global([data-theme='light']) .stage-canvas {
-    background:
-      radial-gradient(420px 260px at 38% 0%, rgb(14 121 88 / 7%), transparent 72%),
-      #f2f4f7;
-  }
-  :global([data-theme='light']) .screen-media img {
-    border-color: rgb(15 23 42 / 8%);
-    box-shadow: 0 14px 36px rgb(15 23 42 / 10%), 0 2px 6px rgb(15 23 42 / 5%);
-  }
-  :global([data-theme='light']) .aside-stat,
-  :global([data-theme='light']) .cmd-copy-btn {
-    background: rgb(255 255 255 / 92%);
-    border-color: var(--line);
-  }
-  :global([data-theme='light']) .cmd-copy-btn:hover {
-    border-color: var(--jade);
-    box-shadow: 0 8px 20px rgb(14 121 88 / 12%);
-  }
-  :global([data-theme='light']) .count-card {
-    background: linear-gradient(160deg, #fff, #f7f9fb);
-    border-color: var(--line);
-    box-shadow: 0 10px 28px rgb(15 23 42 / 5%);
-  }
-  :global([data-theme='light']) .count-card:hover {
-    border-color: rgb(14 121 88 / 38%);
-    box-shadow: 0 16px 36px rgb(15 23 42 / 9%);
-  }
-  :global([data-theme='light']) .count-num { color: var(--ink); }
-  :global([data-theme='light']) .compare-box {
-    background: #f2f4f7;
-    box-shadow: 0 16px 38px rgb(15 23 42 / 8%);
-  }
-  :global([data-theme='light']) .compare-knob {
-    background: rgb(255 255 255 / 96%);
-    color: var(--jade);
-    box-shadow: 0 6px 18px rgb(15 23 42 / 14%), 0 0 0 3px rgb(14 121 88 / 12%);
-  }
-  :global([data-theme='light']) .compare-tag {
-    background: rgb(255 255 255 / 92%);
-    color: var(--ink);
-    backdrop-filter: blur(8px);
-  }
-
-  @media (max-width: 1020px) {
-    .theater-grid,
-    .stage-canvas {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .stage-aside {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .cmd-copy-btn {
-      grid-column: 1 / -1;
-    }
-  }
-  @media (max-width: 820px) {
-    .compare-layout {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 28px;
-    }
-    .count-row {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .shell {
-      padding-inline: 20px;
-    }
-    .theater,
-    .compare-section {
-      padding: 48px 0;
-    }
-    .screen-media {
-      height: 300px;
-    }
-  }
-  @media (max-width: 520px) {
-    .stage-aside {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
+.tilt-stage { perspective: 1100px; display: flex; }
+.tilted-card {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(60% 70% at 38% 54%, rgba(105, 199, 165, 0.12), transparent 72%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.03), rgba(8, 12, 16, 0.96));
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.62);
+  overflow: hidden;
+  transition: transform 0.16s ease-out;
+}
+:global([data-theme="light"]) .tilted-card {
+  background: radial-gradient(60% 70% at 38% 54%, rgba(14, 121, 88, 0.08), transparent 72%), #f2f7f5;
+  box-shadow: 0 22px 48px rgba(15, 23, 32, 0.09);
+}
+.screen-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line-soft);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.bar-left { display: inline-flex; align-items: center; gap: 9px; }
+.live-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--jade); box-shadow: 0 0 10px var(--jade); }
+.bar-ver { color: var(--jade); font-weight: 600; }
+.stage-canvas {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(210px, 0.72fr);
+  gap: 20px;
+  padding: 24px;
+  align-items: center;
+}
+.screen-media { display: grid; place-items: center; height: 410px; }
+.screen-media img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.56);
+  transition: opacity 0.22s, transform 0.24s, filter 0.22s;
+}
+.screen-media img.swapping { opacity: 0; filter: blur(8px); transform: scale(0.96); }
+.stage-aside { display: grid; gap: 12px; }
+.aside-stat {
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(11, 14, 18, 0.78);
+  border: 1px solid var(--line-soft);
+  backdrop-filter: blur(10px);
+}
+:global([data-theme="light"]) .aside-stat { background: rgba(255, 255, 255, 0.92); }
+.aside-stat small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.aside-stat strong { display: block; font-size: 14px; font-weight: 650; line-height: 1.5; color: var(--ink); }
+.aside-stat .metric-val { color: var(--jade); }
+.cmd-copy-btn {
+  text-align: left;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(11, 14, 18, 0.88);
+  border: 1px solid color-mix(in srgb, var(--jade) 38%, transparent);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  display: grid;
+  gap: 8px;
+  transition: border-color 0.2s;
+}
+.cmd-copy-btn:hover { border-color: var(--jade); }
+:global([data-theme="light"]) .cmd-copy-btn { background: rgba(14, 121, 88, 0.08); }
+.cmd-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.cmd-copy-btn code { font-family: var(--font-mono); font-size: 12.5px; color: var(--jade); }
+.tilt-stage { flex-direction: column; gap: 12px; min-width: 0; }
+.tilted-card[hidden] { display: none; }
+.screen-media { min-height: 0; } .screen-media img { height: 100%; min-height: 0; }
+.cmd-copy-btn, .stage-aside { min-width: 0; } .cmd-copy-btn code { overflow-wrap: anywhere; }
+.tilted-card { scroll-margin-top: 100px; }
+@media (max-width: 980px) { .theater-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .theater { padding: 52px 0; } .stage-canvas { grid-template-columns: minmax(0, 1fr); padding: 16px; } .screen-media { height: 290px; } .screen-bar { gap: 10px; } }
+@media (prefers-reduced-motion: reduce) { .tilted-card, .spotlight-card::after { transition: none; } }
 </style>

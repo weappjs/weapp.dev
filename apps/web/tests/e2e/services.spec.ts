@@ -6,7 +6,7 @@ for (const prefix of ['', '/en']) {
     await page.goto(`${prefix}/`)
     await expect(page.locator('#home-hero-title')).toBeVisible()
     await expect(page.locator('#theater')).toBeVisible()
-    await expect(page.locator('#compare')).toBeVisible()
+    await expect(page.locator('#strength')).toBeVisible()
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://weapp.dev${prefix}/`)
 
     await page.goto(`${prefix}/projects/`)

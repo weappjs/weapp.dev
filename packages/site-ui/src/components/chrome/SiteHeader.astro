@@ -25,7 +25,7 @@ const navLabel = zh ? '主导航' : 'Primary navigation'
       {links.map(link => <a href={link.href} class:list={{ active: link.active }} aria-current={currentPath === link.href ? 'page' : undefined}>{link.label}{link.count && <span class="nav-count">{link.count}</span>}</a>)}
     </nav>}
     <div class="tools">
-      <a class="tool language" href={languageUrl} data-locale-choice={zh ? 'en' : 'zh-CN'} aria-label={zh ? 'EN — Switch to English' : '中文 — 切换到中文'}>
+      <a class="tool language" href={languageUrl} data-locale-choice={zh ? 'en' : 'zh-CN'} aria-label={zh ? 'EN: Switch to English' : '中文：切换到中文'}>
         <Languages size={14} aria-hidden="true" /><span>{zh ? 'EN' : '中文'}</span>
       </a>
       <a class="tool github" href={github} data-analytics-event="click_outbound" data-analytics-target="site_source"><GitFork size={14} aria-hidden="true" />GitHub</a>

@@ -1,0 +1,59 @@
+---
+import type { SponsorTier } from '../../lib/sponsors'
+interface Props { tier: SponsorTier }
+const { tier } = Astro.props
+const glyph = {
+  gold: 'M3 18h18v2H3v-2Zm0-2L5 7l4.5 4L12 5l2.5 6L19 7l2 9H3Z',
+  silver: 'M12 2 14.9 8.6 22 9.3l-5.3 4.7 1.6 7L12 17.3 5.7 21l1.6-7L2 9.3l7.1-.7L12 2Z',
+  bronze: 'M12 2 4 5.5v6c0 5.1 3.4 9.6 8 10.5 4.6-.9 8-5.4 8-10.5v-6L12 2Zm0 4.5 2 3.8 4.2.6-3 3 .7 4.1-3.9-2-3.9 2 .7-4.1-3-3 4.2-.6 2-3.8Z',
+  supporter: 'M12 20.5 4.6 13.3a5.2 5.2 0 0 1 7.4-7.3 5.2 5.2 0 0 1 7.4 7.3L12 20.5Z',
+} satisfies Record<SponsorTier, string>
+---
+<span class:list={['tier-badge', tier]} aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d={glyph[tier]} /></svg></span>
+<style>
+.tier-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.tier-badge.gold {
+  background: linear-gradient(145deg, rgba(247, 212, 102, 0.22), rgba(212, 155, 36, 0.1));
+  border: 1px solid rgba(242, 201, 76, 0.45);
+  color: #f2c94c;
+  box-shadow: 0 0 12px rgba(242, 201, 76, 0.18);
+}
+:global([data-theme="light"]) .tier-badge.gold {
+  background: linear-gradient(145deg, rgba(242, 201, 76, 0.26), rgba(180, 120, 0, 0.08));
+  border-color: rgba(180, 120, 0, 0.35);
+  color: #b47800;
+  box-shadow: none;
+}
+.tier-badge.silver {
+  background: linear-gradient(145deg, rgba(226, 232, 240, 0.2), rgba(148, 163, 184, 0.08));
+  border: 1px solid rgba(203, 213, 225, 0.4);
+  color: #cbd5e1;
+}
+:global([data-theme="light"]) .tier-badge.silver {
+  background: rgba(100, 116, 139, 0.1);
+  border-color: rgba(100, 116, 139, 0.3);
+  color: #475569;
+}
+.tier-badge.bronze {
+  background: linear-gradient(145deg, rgba(217, 138, 84, 0.22), rgba(168, 92, 44, 0.1));
+  border: 1px solid rgba(217, 138, 84, 0.45);
+  color: #d98a54;
+}
+:global([data-theme="light"]) .tier-badge.bronze {
+  background: rgba(180, 96, 42, 0.1);
+  border-color: rgba(180, 96, 42, 0.34);
+  color: #9a4c1d;
+}
+.tier-badge.supporter {
+  background: linear-gradient(145deg, rgba(105, 199, 165, 0.2), rgba(14, 121, 88, 0.1));
+  border: 1px solid rgba(105, 199, 165, 0.42);
+  color: var(--jade);
+}
+</style>

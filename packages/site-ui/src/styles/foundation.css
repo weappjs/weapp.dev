@@ -55,11 +55,14 @@
 }
 
 :root:not([data-theme='light'])[data-page='home'] {
-  --bg: var(--void);
-  --surface: #0a0c0f;
-  --muted: #9aa5b1;
+  --bg: #040608;
+  --surface: #0b0f14;
+  --surface-alt: #10161d;
+  --ink: #f3f7fa;
+  --muted: #96a6b6;
+  --dim: #8898a8;
   --line: rgb(255 255 255 / 11%);
-  --line-soft: rgb(255 255 255 / 6.5%);
+  --line-soft: rgb(255 255 255 / 7%);
 }
 
 :root[data-theme='light'] {
@@ -88,6 +91,14 @@
   --card-bg: linear-gradient(160deg, #fff, #f6f7f9);
   --pill-bg: rgb(255 255 255 / 92%);
   --title-grad: linear-gradient(110deg, #0d1210 35%, #0e7958 48%, #0d1210 60%);
+}
+
+:root[data-theme='light'][data-page='home'] {
+  --bg: #f6f8f7;
+  --surface-alt: #eff4f1;
+  --ink: #0f1720;
+  --muted: #4b5c6b;
+  --dim: #566775;
 }
 
 html {

@@ -5,6 +5,23 @@ import { applyTheme } from './theme'
 
 test.skip(isOpenSourceSite, 'Sponsorship pages are retired on weapp.js.org')
 
+test('opens only one homepage partner and closes it outside the cards', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const showcase = page.locator('#patrons')
+  const gcc = showcase.getByRole('button', { name: /GCC/ })
+  const easysearch = showcase.getByRole('button', { name: /Easysearch/i })
+  await gcc.press('Enter')
+  await expect(gcc).toHaveAttribute('aria-expanded', 'true')
+  await easysearch.press('Space')
+  await expect(gcc).toHaveAttribute('aria-expanded', 'false')
+  await expect(easysearch).toHaveAttribute('aria-expanded', 'true')
+  await expect(showcase.getByRole('link', { name: /easysearch\.cn/ })).toHaveAttribute('href', 'https://easysearch.cn/')
+  await showcase.getByRole('heading').click()
+  await expect(easysearch).toHaveAttribute('aria-expanded', 'false')
+  await expect(showcase.getByRole('link', { name: /easysearch\.cn/ })).toHaveCount(0)
+})
+
 for (const route of ['/sponsors/', '/en/sponsors/']) {
   test(`passes automated accessibility checks on ${route}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })

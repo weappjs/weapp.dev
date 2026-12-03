@@ -17,20 +17,42 @@ for (const prefix of ['', '/en']) {
     expect(chartRequests).toEqual([])
   })
 
-  test(`renders OrbitHero and HomeTheater interactions on ${prefix || 'zh-CN'}`, async ({ page }) => {
+  test(`shows the full ecosystem and switches live examples on ${prefix || 'zh-CN'}`, async ({ page, context, isMobile }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
+    if (isMobile) {
+      await page.setViewportSize({ width: 390, height: 844 })
+    }
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.goto(`${prefix}/`)
-    await expect(page.locator('#home-hero-title')).toBeVisible()
-    await expect(page.locator('#theater .spotlight-card')).toHaveCount(4)
+    const lines = page.locator('#home-hero-title .hero-line')
+    await expect(lines).toHaveText(zh ? ['用现代前端技术', '重做跨端开发'] : ['Modern frontend stack', 'for cross-platform apps'])
+    expect(await lines.evaluateAll(spans => spans.every((span) => {
+      const range = document.createRange()
+      range.selectNodeContents(span)
+      const box = range.getBoundingClientRect()
+      return range.getClientRects().length === 1 && box.left >= 0 && box.right <= innerWidth
+    }))).toBe(true)
+    const marks = page.locator('.loop-band').getByRole('link')
+    await expect(marks.locator('strong')).toHaveText(['weapp-vite', 'weapp-tailwindcss', 'weapp-pandacss', 'weapp-stylex', 'wevu', 'Varo', 'weapp-sqlite', 'weapp-container', 'Vue Mini', 'VPT', 'Rezor', 'Uni Helper', 'Wot UI'])
+    const theater = page.locator('#theater')
+    await theater.getByRole('tab', { name: /weapp-tailwindcss/ }).click()
+    const exhibit = theater.getByRole('tabpanel')
+    await expect(exhibit.getByRole('img')).toHaveAttribute('src', /tailwind-weapp\.webp$/)
+    await expect(exhibit.locator('.metric-val')).toHaveText('Tailwind v4 · Panda CSS · StyleX')
+    await exhibit.getByRole('button').click()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('pnpm add -D weapp-tailwindcss')
 
-    const secondTab = page.locator('#theater .spotlight-card').nth(1)
-    await secondTab.click()
-    await expect(secondTab).toHaveAttribute('aria-selected', 'true')
-    await expect(page.locator('#t-pkg')).toContainText('weapp-tailwindcss')
-    await expect(page.locator('#t-label')).toContainText('Tailwind CSS v4')
-
-    await expect(page.locator('#compare #hmr-slider')).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    await page.locator('.eco-node[href="#layer-wevu"]').click()
+    const stack = page.locator('#strength')
+    await expect(stack.getByRole('tabpanel').locator('h3')).toContainText('wevu')
+    const runtime = stack.getByRole('tab', { name: /wevu/ })
+    await runtime.press('ArrowDown')
+    await expect(stack.getByRole('tabpanel')).toContainText('StyleX')
+    await expect(stack.getByRole('tabpanel').locator('.good small')).toHaveText('weapp')
+    await expect(stack.getByRole('navigation').getByRole('link')).toHaveCount(11)
+    const metrics = page.locator('#proof .proof-num')
+    await expect(metrics).toHaveText(['11,561', '3,178', '2,080', '11'])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
   })
 
   test(`filters project cards and recovers from empty search on ${prefix}/projects/`, async ({ page }) => {
