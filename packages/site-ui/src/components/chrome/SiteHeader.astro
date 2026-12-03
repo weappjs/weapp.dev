@@ -68,8 +68,8 @@ const navLabel = zh ? '主导航' : 'Primary navigation'
   :global([data-theme='light']) .action { color: var(--jade); background: linear-gradient(180deg, rgb(14 121 88 / 14%), rgb(14 121 88 / 6%)); border-color: rgb(14 121 88 / 36%); }
   .action:hover { box-shadow: 0 0 22px rgb(105 199 165 / 28%); }
   .theme span { gap: 5px; }
-  .theme .to-dark, :global([data-theme='light']) .to-light, :global(html:not([data-motion])) .theme { display: none; }
-  :global([data-theme='light']) .to-dark { display: flex; }
+  .theme .to-dark, :global([data-theme='light']) .theme .to-light, :global(html:not([data-motion])) .theme { display: none; }
+  :global([data-theme='light']) .theme .to-dark { display: flex; }
   .mobile-menu { display: none; position: relative; }
   .mobile-menu summary { display: grid; width: 40px; height: 40px; place-items: center; list-style: none; border-radius: 50%; cursor: pointer; color: var(--ink); }
   summary::-webkit-details-marker { display: none; }

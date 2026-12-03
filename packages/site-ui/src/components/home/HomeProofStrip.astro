@@ -18,6 +18,7 @@ const cells = [
   { value: projectCount, unit: 'MIT', label: zh ? '纯开源生态项目' : 'Open-source projects' },
 ]
 const number = new Intl.NumberFormat(locale)
+const digits = Array.from({ length: 20 }, (_, index) => index % 10)
 ---
 
 <section class="proof-band" id="proof" aria-label={zh ? '生态数据' : 'Ecosystem metrics'}>
@@ -30,8 +31,12 @@ const number = new Intl.NumberFormat(locale)
           <span class="proof-val">
             <span class="sr-only">{display}</span>
             <span class="proof-num" aria-hidden="true">{Array.from(display, char => /\d/.test(char)
-              ? <span class="reel">{char}</span>
-              : <span>{char}</span>)}</span>
+              ? (
+                <span class="reel" data-digit={char} style={`--digit-stop: ${10 + Number(char)}`}>
+                  {digits.map(digit => <span class="reel-digit">{digit}</span>)}
+                </span>
+              )
+              : <span class="reel-sep">{char}</span>)}</span>
             <span class="proof-unit">{suffix}</span>
           </span>
           <span class="proof-label">{label}</span>
@@ -48,14 +53,21 @@ const number = new Intl.NumberFormat(locale)
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     function roll(cell: HTMLButtonElement) {
       if (reduced.matches) return
-      cell.querySelectorAll<HTMLElement>('.reel').forEach((digit, i) => {
-        for (const animation of digit.getAnimations()) animation.cancel()
-        digit.animate([{ transform: 'translateY(1000%)' }, { transform: 'translateY(0)' }], {
-          duration: 950 + i * 110,
-          delay: i * 55,
-          fill: 'backwards',
-          easing: 'cubic-bezier(.16, 1, .3, 1)',
-        })
+      cell.querySelectorAll<HTMLElement>('.reel').forEach((reel, i) => {
+        const stop = 10 + Number(reel.dataset.digit ?? 0)
+        for (const animation of reel.getAnimations()) animation.cancel()
+        reel.animate(
+          [
+            { transform: 'translateY(0)' },
+            { transform: `translateY(${-stop * 1.12}em)` },
+          ],
+          {
+            duration: 950 + i * 110,
+            delay: i * 55,
+            fill: 'both',
+            easing: 'cubic-bezier(.16, 1, .3, 1)',
+          },
+        )
       })
     }
     function updateMotion() {
@@ -71,7 +83,7 @@ const number = new Intl.NumberFormat(locale)
       if (!entries.some(entry => entry.isIntersecting)) return
       observer.disconnect()
       cells.forEach(roll)
-    }, { threshold: 0.25 })
+    }, { threshold: 0.2 })
     observer.observe(rail)
   }
 </script>
@@ -102,23 +114,37 @@ const number = new Intl.NumberFormat(locale)
   .proof-val { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 7px; }
   .proof-num {
     display: inline-flex;
+    align-items: flex-start;
+    height: 1.12em;
     overflow: hidden;
     font: 700 clamp(28px, 3vw, 40px)/1.12 'Space Grotesk', sans-serif;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.04em;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
   }
-  .reel { position: relative; }
-  .reel::before {
-    content: '0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9';
-    white-space: pre;
-    position: absolute;
-    bottom: 100%;
-    inset-inline-start: 0;
+  .reel {
+    display: inline-flex;
+    flex-direction: column;
+    height: 1.12em;
+    line-height: 1.12em;
+    transform: translateY(calc(var(--digit-stop, 10) * -1.12em));
+    will-change: transform;
   }
-  .reel, .reel::before {
-    background: linear-gradient(180deg, var(--ink) 20%, var(--jade)) 0 0 / 100% 1.12em;
+  .reel-digit {
+    display: block;
+    height: 1.12em;
+    line-height: 1.12em;
+    background: linear-gradient(180deg, var(--ink) 20%, var(--jade));
     background-clip: text;
+    -webkit-background-clip: text;
     color: transparent;
+  }
+  .reel-sep {
+    display: block;
+    height: 1.12em;
+    line-height: 1.12em;
+    color: var(--muted);
   }
   .proof-unit { font: 600 13px var(--font-mono); color: var(--jade); }
   .proof-label { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
@@ -128,5 +154,5 @@ const number = new Intl.NumberFormat(locale)
     .proof-cell:nth-child(n+3) { border-top: 1px solid var(--line-soft); }
   }
   @media (max-width: 640px) { .proof-band { padding-inline: 18px; } }
-  @media (forced-colors: active) { .reel, .reel::before { color: CanvasText; } }
+  @media (forced-colors: active) { .reel-digit { color: CanvasText; } }
 </style>
