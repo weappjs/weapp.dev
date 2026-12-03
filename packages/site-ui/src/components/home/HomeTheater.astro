@@ -4,54 +4,92 @@ import Copy from '@lucide/astro/icons/copy'
 import type { Locale, ProjectDefinition, ProjectMetricsMap } from '@weapp-io/project-catalog/types'
 interface Entry { id: string; data: ProjectDefinition }
 interface Props { locale: Locale; projects: Entry[]; metrics: ProjectMetricsMap }
-const { locale, projects, metrics } = Astro.props
+const { locale, projects } = Astro.props
 const zh = locale === 'zh-CN'
 
 const exhibits = [
-  ['weapp-vite', 'vite-components', 'weapp-vite Web runtime 基础组件视觉矩阵', 'weapp-vite Web runtime component matrix', '现代 Vite 构建管线与 Vue SFC / Wevu 支持，保留原生目录边界。'],
-  ['weapp-tailwindcss', 'tailwind-weapp', 'Tailwind CSS v4 小程序目标渲染结果', 'Tailwind CSS v4 mini-program rendering', 'Tailwind CSS v4 小程序编译输出，另有 Panda CSS 与 StyleX 可选。'],
-  ['varo', 'varo-home', 'Varo 可编辑组件源码展示界面', 'Varo editable component source', '源码复制交付，直接进入业务仓库自由裁剪，无黑盒依赖。'],
-  ['weapp-sqlite', 'vite-shell', 'weapp-vite 运行外壳与 SQLite 测试版边界', 'weapp-vite shell and SQLite beta scope', '推荐包 @weapp-sqlite/weapp-vite，Web 与微信开发者工具已验收，真机待验证。'],
-].map(([id, file, cn, en, desc]) => {
-  const data = projects.find(p => p.id === id)!.data
-  const m = metrics[id]
-  const isBeta = id === 'weapp-sqlite'
-  const dlNum = !isBeta && id !== 'varo' && m?.weeklyDownloads != null ? m.weeklyDownloads : 0
-  const metricText = isBeta
-    ? (zh ? 'Beta 测试版' : 'Beta')
-    : id === 'varo'
-      ? (zh ? '稳定版' : 'Stable')
-      : `${(m?.weeklyDownloads ?? 0).toLocaleString('en-US')}${zh ? ' 周下载' : ' /wk'}`
+  {
+    id: 'weapp-vite',
+    file: 'vite-components',
+    cn: 'weapp-vite Web runtime 基础组件视觉矩阵',
+    en: 'weapp-vite Web runtime component matrix',
+    role: zh ? '工程构建' : 'Vite Builds',
+    desc: zh ? '告别 IDE 慢编译与工程割裂，保留原生目录边界，内置 Wevu / Vue SFC 支持。' : 'Replace slow IDE builds with Vite HMR, native boundaries, and Wevu / Vue SFC support.',
+    problem: zh ? '构建慢、缺少 Vite 插件生态与多端割裂' : 'Slow IDE builds & fragmented multi-target tooling',
+    solution: zh ? '秒级 HMR · 六端编译 · 原生兼容' : 'Instant HMR · Six targets · Zero lock-in',
+  },
+  {
+    id: 'weapp-tailwindcss',
+    file: 'tailwind-weapp',
+    cn: 'Tailwind CSS v4 小程序目标渲染结果',
+    en: 'Tailwind CSS v4 mini-program rendering',
+    role: zh ? '原子样式' : 'Atomic CSS',
+    desc: zh ? '终结 WXSS 冗余难维护，Tailwind v4 全端自动转义编译，多端视觉零漂移。' : 'End WXSS drift with automatic Tailwind CSS v4 compilation across every mini-program target.',
+    problem: zh ? 'WXSS 维护难、特殊字符不兼容、多端样式漂移' : 'Verbose WXSS & broken atomic selectors on mini-programs',
+    solution: zh ? 'Tailwind v4 · 全框架通吃 · 按需裁剪' : 'Tailwind v4 · Any framework · Minimal CSS',
+  },
+  {
+    id: 'varo',
+    file: 'varo-home',
+    cn: 'Varo 可编辑组件源码展示界面',
+    en: 'Varo editable component source',
+    role: zh ? '源码组件' : 'Source UI',
+    desc: zh ? '打破传统黑盒组件库定制难题，组件源码直接复制进仓，100% 自主裁剪。' : 'Break free from black-box UI libraries. Copy editable component source straight into your repo.',
+    problem: zh ? '组件库黑盒难改样式、整包引入拖慢体积' : 'Black-box UI overrides & bloated bundle sizes',
+    solution: zh ? '源码进仓 · 零黑盒依赖 · 自由裁剪' : 'Own the source · Zero lock-in · Fully editable',
+  },
+  {
+    id: 'weapp-sqlite',
+    file: 'vite-shell',
+    cn: 'weapp-vite 运行外壳与 SQLite 端侧数据能力',
+    en: 'weapp-vite shell and local SQLite data layer',
+    role: zh ? '端侧数据' : 'Local Data',
+    desc: zh ? '突破 Storage 10MB 键值局限，把标准 SQLite 关系查询与离线能力带到端侧。' : 'Move beyond 10MB key-value Storage with real local SQLite queries and offline persistence.',
+    problem: zh ? 'Storage 仅键值受限、复杂检索与离线能力弱' : 'Key-value storage limits & weak offline querying',
+    solution: zh ? '标准 SQL · 事务索引 · 离线优先' : 'Standard SQL · Transactions · Offline-first',
+  },
+].map((item) => {
+  const data = projects.find(p => p.id === item.id)!.data
   return {
-    id,
-    src: `/media/projects/${file}.webp`,
-    label: zh ? cn : en,
-    desc: zh ? desc : data.locales.en.tagline,
+    id: item.id,
+    src: `/media/projects/${item.file}.webp`,
+    label: zh ? item.cn : item.en,
+    role: item.role,
+    desc: item.desc,
+    problem: item.problem,
+    solution: item.solution,
     title: data.locales[locale].name,
     logo: data.logo,
     cmd: data.installCommand ?? data.quickStart?.command ?? '',
-    version: `v${m?.version ?? '1.0.0'}`,
-    dlNum,
-    dlSuffix: zh ? ' 周下载' : ' /wk',
-    metricText,
-    isBeta,
   }
 })
 
 const first = exhibits[0]
-const counters = [
-  [metrics['weapp-tailwindcss']?.weeklyDownloads, zh ? 'weapp-tailwindcss 周下载快照' : 'weapp-tailwindcss weekly downloads'],
-  [metrics['weapp-vite']?.weeklyDownloads, zh ? 'weapp-vite 周下载快照' : 'weapp-vite weekly downloads'],
-  [metrics['vue-mini']?.stars, 'Vue Mini GitHub Stars'],
-  [projects.length, zh ? '纯开源收录项目（MIT）' : 'Open-source projects'],
+const pillars = [
+  [
+    zh ? '全栈六层' : '6-Layer Stack',
+    zh ? 'weapp-vite · tailwindcss · wevu · Varo · sqlite · container 全线自研' : 'weapp-vite · tailwindcss · wevu · Varo · sqlite · container built in-house',
+  ],
+  [
+    zh ? '零黑盒锁死' : 'Zero Lock-In',
+    zh ? '保留原生目录边界与源码掌控权，旧项目按页即可渐进接入' : 'Keep native boundaries and source ownership, adopt incrementally page by page',
+  ],
+  [
+    zh ? '一套现代心智' : 'One Modern DX',
+    zh ? 'Vite + Tailwind v4 + Vue 3 SFC，统一小程序与多端开发体验' : 'Vite + Tailwind v4 + Vue 3 SFC unified across mini-programs and web',
+  ],
+  [
+    zh ? '把跨端做透' : 'Built to Last',
+    zh ? '从编译管线到本地数据与运行容器，纯开源长期投入底层基建' : 'From compiler pipelines to local DB and runtime container, pure MIT open source',
+  ],
 ] as const
 ---
 
 <section class="theater" id="theater">
   <div class="shell">
     <div class="theater-head">
-      <h2>{zh ? '核心工具，真实产出' : 'Core tools, real outputs'}</h2>
-      <p>{zh ? '切换查看实际运行界面，一键复制安装命令。' : 'Switch projects to preview live outputs and copy install commands.'}</p>
+      <h2>{zh ? '直击痛点，看真实产出' : 'Real problems solved, live outputs'}</h2>
+      <p>{zh ? '不堆版本号，点击切换查看每一层如何破局跨端开发。' : 'No version noise. Switch layers to see what each tool fixes.'}</p>
     </div>
 
     <div class="theater-grid" id="theater-grid">
@@ -66,17 +104,15 @@ const counters = [
             data-src={p.src}
             data-label={p.label}
             data-cmd={p.cmd}
-            data-ver={p.version}
-            data-metric={p.metricText}
-            data-dl={p.dlNum}
-            data-suffix={p.dlSuffix}
-            data-beta={p.isBeta ? 'true' : 'false'}
+            data-role={p.role}
+            data-problem={p.problem}
+            data-solution={p.solution}
           >
             <span class="rail-icon"><img src={p.logo} alt="" width="24" height="24" loading="lazy" decoding="async" /></span>
             <span class="rail-copy">
               <strong>{p.title}</strong>
               <p>{p.desc}</p>
-              <span class:list={['spot-meta', { beta: p.isBeta }]}>{p.version} · {p.metricText}</span>
+              <span class="spot-meta">{p.role} · {p.solution}</span>
             </span>
           </button>
         ))}
@@ -90,20 +126,20 @@ const counters = [
               <span class="live-dot" aria-hidden="true"></span>
               <span id="t-label">{first.label}</span>
             </span>
-            <span class="bar-ver" id="t-ver">{first.version}</span>
+            <span class="bar-ver" id="t-ver">{first.role}</span>
           </div>
           <div class="stage-canvas">
             <div class="screen-media">
               <img id="t-img" src={first.src} alt={first.label} decoding="async" />
             </div>
-            <aside class="stage-aside tabular-nums">
+            <aside class="stage-aside">
               <div class="aside-stat">
-                <small>{zh ? '当前版本' : 'Current version'}</small>
-                <strong id="t-stat-ver">{first.version}</strong>
+                <small>{zh ? '解决什么痛点' : 'Problem solved'}</small>
+                <strong id="t-stat-ver" class="problem-val">{first.problem}</strong>
               </div>
               <div class="aside-stat">
-                <small>{zh ? '生态指标' : 'Ecosystem metric'}</small>
-                <strong id="t-stat-metric" class="metric-val">{first.metricText}</strong>
+                <small>{zh ? 'weapp 核心解法' : 'weapp solution'}</small>
+                <strong id="t-stat-metric" class="metric-val">{first.solution}</strong>
               </div>
               <button
                 type="button"
@@ -132,12 +168,12 @@ const counters = [
 
 <section class="compare-section" id="compare">
   <div class="shell">
-    <div class="count-row tabular-nums" id="count-row">
-      {counters.map(([value, label]) => (
-        <button type="button" class="count-card">
-          <span class="count-num" data-target={value}>{value?.toLocaleString('en-US') ?? 'N/A'}</span>
-          <span class="count-label">{label}</span>
-        </button>
+    <div class="count-row" id="count-row">
+      {pillars.map(([title, desc]) => (
+        <article class="count-card">
+          <span class="count-num">{title}</span>
+          <span class="count-label">{desc}</span>
+        </article>
       ))}
     </div>
 
@@ -165,48 +201,6 @@ const counters = [
 <script is:inline>
 {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-
-  // React Bits DecryptedText micro-scramble for version badge
-  let decryptTimer = 0
-  function scrambleText(el, target) {
-    if (!el) return
-    clearInterval(decryptTimer)
-    if (reduce) {
-      el.textContent = target
-      return
-    }
-    const chars = '0123456789.v'
-    let iter = 0
-    decryptTimer = window.setInterval(() => {
-      el.textContent = target
-        .split('')
-        .map((ch, idx) => (idx < iter || ch === '.' ? ch : chars[Math.floor(Math.random() * chars.length)]))
-        .join('')
-      iter += 0.7
-      if (iter >= target.length) {
-        el.textContent = target
-        clearInterval(decryptTimer)
-      }
-    }, 24)
-  }
-
-  // React Bits CountUp for numeric metrics
-  function animateCount(el, target, suffix = '') {
-    if (!el) return
-    if (reduce) {
-      el.textContent = target.toLocaleString('en-US') + suffix
-      return
-    }
-    const dur = 680
-    const start = performance.now()
-    function step(now) {
-      const p = Math.min(1, (now - start) / dur)
-      const eased = 1 - Math.pow(1 - p, 4)
-      el.textContent = Math.round(target * eased).toLocaleString('en-US') + suffix
-      if (p < 1) requestAnimationFrame(step)
-    }
-    requestAnimationFrame(step)
-  }
 
   if (!reduce) {
     // 1. React Bits 3D TiltedCard + Specular Glare
@@ -257,17 +251,13 @@ const counters = [
       tio.observe(theaterGrid)
     }
 
-    // 3. CountUp + Spotlight on Telemetry Cards
+    // 3. Spotlight + Staggered Entrance on Engineering Pillar Cards
     const countCards = document.querySelectorAll('.count-card')
     countCards.forEach(card => {
       card.addEventListener('mousemove', e => {
         const r = card.getBoundingClientRect()
         card.style.setProperty('--cx', `${e.clientX - r.left}px`)
         card.style.setProperty('--cy', `${e.clientY - r.top}px`)
-      })
-      card.addEventListener('click', () => {
-        const num = card.querySelector('.count-num')
-        if (num) animateCount(num, Number(num.dataset.target || 0))
       })
     })
     const countRow = document.getElementById('count-row')
@@ -284,8 +274,6 @@ const counters = [
               ],
               { duration: 520, delay: i * 80, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' },
             )
-            const num = card.querySelector('.count-num')
-            if (num) setTimeout(() => animateCount(num, Number(num.dataset.target || 0)), i * 80)
           })
         }
         wasVisible = isNow
@@ -294,7 +282,7 @@ const counters = [
     }
   }
 
-  // 4. Unified Rail Switching with Blur-Scale Crossfade + Parameter Animation
+  // 4. Unified Rail Switching with Blur-Scale Crossfade + Problem/Solution Update
   let swapTimer = 0
   const tabs = [...document.querySelectorAll('#theater .spotlight-card')]
   const tImg = document.getElementById('t-img')
@@ -314,7 +302,7 @@ const counters = [
         item.classList.toggle('active', active)
         item.setAttribute('aria-selected', String(active))
       }
-      const { src, label, cmd, ver, metric, dl, suffix, beta } = tab.dataset
+      const { src, label, cmd, role, problem, solution } = tab.dataset
       clearTimeout(swapTimer)
       if (tImg) tImg.classList.toggle('swapping', !reduce)
       swapTimer = window.setTimeout(() => {
@@ -324,14 +312,9 @@ const counters = [
           tImg.classList.remove('swapping')
         }
         if (tLabel) tLabel.textContent = label || ''
-        if (tVer) tVer.textContent = ver || ''
-        if (tStatVer) scrambleText(tStatVer, ver || '')
-        if (tStatMetric) {
-          tStatMetric.classList.toggle('is-beta', beta === 'true')
-          const dlCount = Number(dl || 0)
-          if (dlCount > 0) animateCount(tStatMetric, dlCount, suffix || '')
-          else tStatMetric.textContent = metric || ''
-        }
+        if (tVer) tVer.textContent = role || ''
+        if (tStatVer) tStatVer.textContent = problem || ''
+        if (tStatMetric) tStatMetric.textContent = solution || ''
         if (tPkg) tPkg.textContent = cmd || ''
         if (tCmdBtn) {
           tCmdBtn.dataset.cmd = cmd || ''
@@ -664,16 +647,14 @@ const counters = [
   }
   .aside-stat strong {
     display: block;
-    font-family: var(--font-mono);
-    font-size: 16px;
-    font-weight: 700;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 650;
+    line-height: 1.5;
     color: var(--ink);
   }
   .aside-stat .metric-val {
     color: var(--jade);
-  }
-  .aside-stat .metric-val.is-beta {
-    color: var(--amber);
   }
 
   .cmd-copy-btn {
@@ -774,10 +755,11 @@ const counters = [
   .count-num {
     position: relative;
     z-index: 1;
-    font-family: "Syne", sans-serif;
-    font-size: clamp(30px, 2.8vw, 38px);
+    font-family: var(--font-sans);
+    font-size: clamp(22px, 2.2vw, 28px);
     font-weight: 800;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
     line-height: 1.05;
     color: #ffffff;
     margin-bottom: 10px;
