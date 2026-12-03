@@ -358,11 +358,23 @@ const fmt = n => '¥' + n.toLocaleString('zh-CN')
     place-items: center;
   }
   .ring-wrap svg { position: absolute; inset: 0; transform: rotate(-90deg); }
-  .ring-pct { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+  .ring-pct {
+    font-family: 'Space Grotesk', var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+  }
   .node-info { flex: 1; min-width: 0; }
   .node-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px; }
   .node-head strong { font-size: 15px; }
-  .node-amt { font-family: var(--font-mono); font-size: 14px; font-weight: 700; }
+  .node-amt {
+    font-family: 'Space Grotesk', var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
   .node-desc { font-size: 12px; color: var(--muted); }
   .mini-logos { display: flex; gap: 6px; margin-top: 8px; }
   .mini-logos img {

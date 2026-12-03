@@ -14,7 +14,7 @@ const npmLabel = zh ? 'npm 下载' : 'npm downloads'
 const cells = [
   { value: metrics['weapp-tailwindcss']?.weeklyDownloads, unit: weekly, label: `weapp-tailwindcss ${npmLabel}` },
   { value: metrics['weapp-vite']?.weeklyDownloads, unit: weekly, label: `weapp-vite ${npmLabel}` },
-  { value: metrics['vue-mini']?.stars, unit: '★', label: 'Vue Mini GitHub Stars' },
+  { value: metrics['weapp-tailwindcss']?.stars, unit: '★', label: 'weapp-tailwindcss GitHub Stars' },
   { value: projectCount, unit: 'MIT', label: zh ? '纯开源生态项目' : 'Open-source projects' },
 ]
 const number = new Intl.NumberFormat(locale)

@@ -55,9 +55,9 @@ const navLabel = zh ? '主导航' : 'Primary navigation'
   .brand img { width: 24px; height: 24px; }
   .site-nav { padding: 4px; gap: 4px; border-radius: 999px; background: rgb(255 255 255 / 3.5%); border: 1px solid var(--line-soft); font-size: 13.5px; color: var(--muted); }
   :global([data-theme='light']) .site-nav { background: rgb(15 23 42 / 3.5%); }
-  .site-nav a { display: inline-flex; align-items: center; gap: 6px; padding: 0 13px; height: 34px; border-radius: 999px; font-weight: 500; white-space: nowrap; transition: color .18s, background-color .18s; }
+  .site-nav a { display: inline-flex; align-items: center; gap: 6px; padding: 0 13px; height: 34px; border-radius: 999px; font-weight: 550; font-synthesis-weight: none; white-space: nowrap; transition: color .18s, background-color .18s, box-shadow .18s; }
   .site-nav a:hover { color: var(--ink); background: var(--line-soft); }
-  .site-nav .active { color: var(--ink); font-weight: 600; background: rgb(105 199 165 / 16%); box-shadow: inset 0 0 0 1px rgb(105 199 165 / 35%); }
+  .site-nav .active { color: var(--ink); background: rgb(105 199 165 / 16%); box-shadow: inset 0 0 0 1px rgb(105 199 165 / 35%); }
   :global([data-theme='light']) .site-nav .active { color: var(--jade); background: rgb(14 121 88 / 10%); box-shadow: inset 0 0 0 1px rgb(14 121 88 / 26%); }
   .nav-count { padding: 1px 6px; color: var(--jade); background: rgb(105 199 165 / 18%); border-radius: 999px; font: 500 11px/1.55 var(--font-mono); }
   .tools { gap: 7px; }
