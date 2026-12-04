@@ -41,7 +41,11 @@ const brandName = (p: DisplaySponsor) => p.brandName || p.login || (zh ? '匿名
   {supporters.length > 0 && <div class="supporters">{supporters.map(p => <a href={p.profileUrl || graph + '#ledger'}><SponsorTierMark tier={p.tier} />{brandName(p)}</a>)}</div>}
   <div class="patron-bar">
     <div class="tier-legend">{(['gold', 'silver', 'bronze', 'supporter'] as const).map(tier => <span class="tier-legend-item"><SponsorTierMark {tier} />{tierLabels[tier]}</span>)}</div>
-    <span><strong>60%</strong> {zh ? '核心维护' : 'Core'} · <strong>25%</strong> {zh ? '贡献者基金' : 'Contributors'} · <strong>15%</strong> {zh ? '周边生态' : 'Ecosystem'}</span>
+    <div class="alloc-list" aria-label={zh ? '赞助资金分配比例' : 'Sponsorship allocation'}>
+      <span class="alloc-item"><strong class="alloc-pct is-core">60%</strong><span>{zh ? '核心维护' : 'Core'}</span></span>
+      <span class="alloc-item"><strong class="alloc-pct is-fund">25%</strong><span>{zh ? '贡献者基金' : 'Contributors'}</span></span>
+      <span class="alloc-item"><strong class="alloc-pct is-eco">15%</strong><span>{zh ? '周边生态' : 'Ecosystem'}</span></span>
+    </div>
     <div class="fund-links"><a class="patron-link" href={graph}>{zh ? '赞助图谱' : 'Sponsor graph'}</a><a class="patron-link" href={localizePath(locale, '/contributors/')}>{zh ? '基金规则' : 'Fund rules'}</a></div>
   </div>
 </div></section>}
@@ -251,7 +255,36 @@ const brandName = (p: DisplaySponsor) => p.brandName || p.login || (zh ? '匿名
   font-size: 13.5px;
   color: var(--muted);
 }
-.patron-bar strong { color: var(--ink); }
+.alloc-list {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.alloc-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.alloc-item + .alloc-item {
+  padding-inline-start: 14px;
+  border-inline-start: 1px solid var(--line-soft);
+}
+.alloc-pct {
+  font-family: 'Space Grotesk', var(--font-sans);
+  font-size: 15.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.alloc-pct.is-core { color: var(--jade); }
+.alloc-pct.is-fund { color: var(--cyan); }
+.alloc-pct.is-eco { color: var(--amber); }
+:global([data-theme="light"]) .alloc-pct.is-fund { color: #0369a1; }
+:global([data-theme="light"]) .alloc-pct.is-eco { color: #9a5b00; }
 .fund-links, .supporters, .supporters a { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .supporters { margin-block: 16px; } .patron-card .patron-name { color: var(--jade); }
 .flip-card { position: relative; }

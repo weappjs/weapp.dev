@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
+import snapshot from '@weapp-io/project-catalog/snapshot' with { type: 'json' }
 import { expectSiteLink, siteOrigin } from './site-target'
 import { expect, test } from './test'
 
@@ -50,8 +51,15 @@ for (const prefix of ['', '/en']) {
     await expect(stack.getByRole('tabpanel')).toContainText('StyleX')
     await expect(stack.getByRole('tabpanel').locator('.good small')).toHaveText('weapp')
     await expect(stack.getByRole('navigation').getByRole('link')).toHaveCount(11)
-    const metrics = page.locator('#proof .proof-num')
-    await expect(metrics).toHaveText(['11,561', '3,178', '2,080', '11'])
+    const format = new Intl.NumberFormat(zh ? 'zh-CN' : 'en').format
+    const week = zh ? '/ 周' : '/ wk'
+    const downloads = zh ? 'npm 下载' : 'npm downloads'
+    await expect(page.getByRole('region', { name: zh ? '生态数据' : 'Ecosystem metrics' })).toMatchAriaSnapshot(`
+      - button "${format(snapshot['weapp-tailwindcss'].weeklyDownloads)} ${week} weapp-tailwindcss ${downloads}" [disabled]
+      - button "${format(snapshot['weapp-vite'].weeklyDownloads)} ${week} weapp-vite ${downloads}" [disabled]
+      - button "${format(snapshot['weapp-tailwindcss'].stars)} ★ weapp-tailwindcss GitHub Stars" [disabled]
+      - button "11 MIT ${zh ? '纯开源生态项目' : 'Open-source projects'}" [disabled]
+    `)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
   })
 
