@@ -7,32 +7,32 @@ const zh = locale === 'zh-CN'
 const lang = zh ? 0 : 1
 const exhibits = [
   {
-    id: 'weapp-vite', file: 'vite-components.webp',
-    label: ['weapp-vite Web runtime 组件矩阵', 'weapp-vite Web runtime components'],
+    id: 'weapp-vite', file: 'theater-weapp-vite',
+    label: ['weapp-vite HMR 与六端编译矩阵', 'weapp-vite HMR & six-target build'],
     role: ['工程构建', 'Vite Builds'],
     desc: ['用 Vite 与热更新替代慢速 IDE 编译，保留原生目录。', 'Vite HMR instead of slow IDE builds, keeping native structure.'],
     problem: ['IDE 编译慢、缺现代插件生态', 'Slow IDE builds & no Vite plugins'],
     solution: ['Vite 秒级 HMR · 六端统一编译', 'Instant HMR · Six target outputs'],
   },
   {
-    id: 'weapp-tailwindcss', file: 'tailwind-weapp.webp',
-    label: ['Tailwind CSS v4 小程序渲染结果', 'Tailwind CSS v4 mini-program output'],
+    id: 'weapp-tailwindcss', file: 'theater-weapp-tailwindcss',
+    label: ['Tailwind CSS v4 小程序原子样式转译', 'Tailwind CSS v4 mini-program styling'],
     role: ['原子样式', 'Atomic CSS'],
     desc: ['直接写 Tailwind v4 原子类，另有 weapp-pandacss 与 weapp-stylex 可选。', 'Write Tailwind v4 cleanly, with weapp-pandacss and weapp-stylex as alternatives.'],
     problem: ['WXSS 难维护、多端样式漂移', 'Verbose WXSS & cross-target drift'],
     solution: ['Tailwind v4 · Panda CSS · StyleX', 'Tailwind v4 · Panda CSS · StyleX'],
   },
   {
-    id: 'varo', file: 'varo-home.webp',
-    label: ['Varo 可编辑组件源码', 'Varo editable component source'],
+    id: 'varo', file: 'theater-varo',
+    label: ['Varo Registry 可编辑源码组件', 'Varo Registry editable component source'],
     role: ['源码组件', 'Source UI'],
     desc: ['组件源码直接复制到仓库，自由修改无黑盒。', 'Copy component source into your repo with zero black-box overrides.'],
     problem: ['黑盒组件难定制、整包体积大', 'Black-box overrides & heavy bundles'],
     solution: ['源码进仓 · 按需裁剪零依赖', 'Own the source · Zero lock-in'],
   },
   {
-    id: 'weapp-sqlite', file: 'vite-shell.webp',
-    label: ['weapp-vite 外壳与 SQLite 数据层', 'weapp-vite shell & local SQLite'],
+    id: 'weapp-sqlite', file: 'theater-weapp-sqlite',
+    label: ['weapp-sqlite 端侧 SQLite 数据层', 'weapp-sqlite local SQLite data layer'],
     role: ['端侧数据', 'Local Data'],
     desc: ['在小程序端使用标准 SQLite，支持复杂查询与离线存储。', 'Standard SQLite queries and offline storage on mini-programs.'],
     problem: ['Storage 10MB 键值受限、无关联查询', '10MB key-value limits & no SQL'],
@@ -40,7 +40,17 @@ const exhibits = [
   },
 ].map(item => {
   const project = projects.find(p => p.id === item.id)!.data
-  return { ...item, title: project.locales[locale].name, logo: project.logo, cmd: project.installCommand ?? project.quickStart?.command }
+  const suffix = zh ? '' : '-en'
+  return {
+    ...item,
+    darkAvif: `/media/projects/${item.file}${suffix}.avif`,
+    darkWebp: `/media/projects/${item.file}${suffix}.webp`,
+    lightAvif: `/media/projects/${item.file}${suffix}-light.avif`,
+    lightWebp: `/media/projects/${item.file}${suffix}-light.webp`,
+    title: project.locales[locale].name,
+    logo: project.logo,
+    cmd: project.installCommand ?? project.quickStart?.command,
+  }
 })
 ---
 
@@ -58,7 +68,16 @@ const exhibits = [
         {exhibits.map(p => <div class="tilted-card" id={'demo-' + p.id} data-tilt>
           <div class="screen-bar"><span class="bar-left"><span class="live-dot"></span>{p.label[lang]}</span><span class="bar-ver">{p.role[lang]}</span></div>
           <div class="stage-canvas">
-            <div class="screen-media"><img src={'/media/projects/' + p.file} alt={p.label[lang]} loading="lazy" decoding="async" /></div>
+            <div class="screen-media">
+              <picture class="stage-picture stage-picture--for-dark">
+                <source srcset={p.lightAvif} type="image/avif" />
+                <img src={p.lightWebp} alt={p.label[lang]} width="800" height="960" loading="lazy" decoding="async" />
+              </picture>
+              <picture class="stage-picture stage-picture--for-light">
+                <source srcset={p.darkAvif} type="image/avif" />
+                <img src={p.darkWebp} alt={p.label[lang]} width="800" height="960" loading="lazy" decoding="async" />
+              </picture>
+            </div>
             <aside class="stage-aside">
               <div class="aside-stat"><small>{zh ? '痛点' : 'Pain point'}</small><strong>{p.problem[lang]}</strong></div>
               <div class="aside-stat"><small>{zh ? '解法' : 'Solution'}</small><strong class="metric-val">{p.solution[lang]}</strong></div>
@@ -85,8 +104,12 @@ const exhibits = [
     button.addEventListener('click', async () => {
       const copied = await copyCode(button.querySelector('code')!)
       label.textContent = copied ? button.dataset.copied! : button.dataset.manual!
+      button.dataset.state = copied ? 'copied' : 'manual'
       clearTimeout(timer)
-      timer = window.setTimeout(() => { label.textContent = initial }, 1800)
+      timer = window.setTimeout(() => {
+        label.textContent = initial
+        delete button.dataset.state
+      }, 1800)
     })
   }
 </script>
@@ -150,6 +173,7 @@ const exhibits = [
   transition: opacity 0.25s;
   pointer-events: none;
 }
+.spotlight-card:hover { border-color: color-mix(in srgb, var(--jade) 24%, var(--line)); }
 .spotlight-card:hover::before, .spotlight-card.active::before { opacity: 1; }
 .spotlight-card::after {
   content: "";
@@ -179,8 +203,12 @@ const exhibits = [
   place-items: center;
   flex-shrink: 0;
 }
+:global([data-theme="light"]) .rail-icon {
+  background: rgba(15, 23, 42, 0.03);
+  border-color: var(--line);
+}
 .rail-icon img { width: 22px; height: 22px; object-fit: contain; }
-.rail-copy strong { display: block; font-size: 16px; font-weight: 750; margin-bottom: 5px; }
+.rail-copy strong { display: block; font-size: 16px; font-weight: 750; letter-spacing: -0.015em; line-height: 1.25; margin-bottom: 5px; }
 .rail-copy p { margin: 0 0 8px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 .spot-meta { font-family: var(--font-mono); font-size: 12px; color: var(--jade); }
 
@@ -219,9 +247,9 @@ const exhibits = [
 .stage-canvas {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.16fr) minmax(210px, 0.72fr);
-  gap: 20px;
-  padding: 24px;
+  grid-template-columns: minmax(0, 1.12fr) minmax(236px, 0.82fr);
+  gap: 22px;
+  padding: 24px 26px;
   align-items: center;
 }
 .screen-media { display: grid; place-items: center; height: 410px; }
@@ -229,47 +257,76 @@ const exhibits = [
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.56);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 52px -12px rgba(0, 0, 0, 0.68), 0 6px 18px rgba(0, 0, 0, 0.36);
   transition: opacity 0.22s, transform 0.24s, filter 0.22s;
+}
+:global([data-theme="light"]) .screen-media img {
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 18px 38px -10px rgba(15, 23, 42, 0.24), 0 4px 12px -2px rgba(15, 23, 42, 0.1);
 }
 .screen-media img.swapping { opacity: 0; filter: blur(8px); transform: scale(0.96); }
 .stage-aside { display: grid; gap: 12px; }
 .aside-stat {
-  padding: 16px;
+  padding: 15px 16px;
   border-radius: 12px;
-  background: rgba(11, 14, 18, 0.78);
+  background: rgba(11, 14, 18, 0.8);
   border: 1px solid var(--line-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   backdrop-filter: blur(10px);
 }
-:global([data-theme="light"]) .aside-stat { background: rgba(255, 255, 255, 0.92); }
-.aside-stat small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-.aside-stat strong { display: block; font-size: 14px; font-weight: 650; line-height: 1.5; color: var(--ink); }
+:global([data-theme="light"]) .aside-stat {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: var(--line);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+.aside-stat small { display: block; font-size: 12px; font-weight: 500; letter-spacing: 0.01em; color: var(--muted); margin-bottom: 6px; }
+.aside-stat strong { display: block; font-size: 14px; font-weight: 650; line-height: 1.5; color: var(--ink); font-variant-numeric: tabular-nums; }
 .aside-stat .metric-val { color: var(--jade); }
 .cmd-copy-btn {
   text-align: left;
-  padding: 16px;
+  padding: 15px 16px;
   border-radius: 12px;
-  background: rgba(11, 14, 18, 0.88);
+  background: rgba(11, 14, 18, 0.9);
   border: 1px solid color-mix(in srgb, var(--jade) 38%, transparent);
+  box-shadow: inset 0 1px 0 rgba(105, 199, 165, 0.08);
   color: var(--ink);
   font-family: var(--font-sans);
   cursor: pointer;
   display: grid;
   gap: 8px;
-  transition: border-color 0.2s;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.14s ease;
 }
-.cmd-copy-btn:hover { border-color: var(--jade); }
-:global([data-theme="light"]) .cmd-copy-btn { background: rgba(14, 121, 88, 0.08); }
-.cmd-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
-.cmd-copy-btn code { font-family: var(--font-mono); font-size: 12.5px; color: var(--jade); }
+.cmd-copy-btn:hover {
+  border-color: var(--jade);
+  background: rgba(16, 22, 29, 0.96);
+}
+.cmd-copy-btn:active { transform: scale(0.99); }
+.cmd-copy-btn[data-state="copied"] {
+  border-color: var(--jade);
+  background: color-mix(in srgb, var(--jade) 14%, rgba(11, 14, 18, 0.94));
+}
+:global([data-theme="light"]) .cmd-copy-btn {
+  background: rgba(14, 121, 88, 0.07);
+  box-shadow: none;
+}
+:global([data-theme="light"]) .cmd-copy-btn:hover { background: rgba(14, 121, 88, 0.12); }
+:global([data-theme="light"]) .cmd-copy-btn[data-state="copied"] { background: rgba(14, 121, 88, 0.16); }
+.cmd-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 500; color: var(--muted); }
+.cmd-copy-btn:hover .cmd-head, .cmd-copy-btn[data-state="copied"] .cmd-head { color: var(--jade); }
+.cmd-copy-btn code { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.45; color: var(--jade); }
 .tilt-stage { flex-direction: column; gap: 12px; min-width: 0; }
 .tilted-card[hidden] { display: none; }
-.screen-media { min-height: 0; } .screen-media img { height: 100%; min-height: 0; }
+.screen-media { min-height: 0; }
+.screen-media .stage-picture { display: contents; }
+.screen-media .stage-picture--for-light { display: none; }
+:global([data-theme="light"]) .screen-media .stage-picture--for-dark { display: none; }
+:global([data-theme="light"]) .screen-media .stage-picture--for-light { display: contents; }
+.screen-media img { width: auto; height: 100%; min-height: 0; }
 .cmd-copy-btn, .stage-aside { min-width: 0; } .cmd-copy-btn code { overflow-wrap: anywhere; }
 .tilted-card { scroll-margin-top: 100px; }
 @media (max-width: 980px) { .theater-grid { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 640px) { .theater { padding: 52px 0; } .stage-canvas { grid-template-columns: minmax(0, 1fr); padding: 16px; } .screen-media { height: 290px; } .screen-bar { gap: 10px; } }
-@media (prefers-reduced-motion: reduce) { .tilted-card, .spotlight-card::after { transition: none; } }
+@media (max-width: 640px) { .theater { padding: 52px 0; } .stage-canvas { grid-template-columns: minmax(0, 1fr); padding: 16px; gap: 16px; } .screen-media { height: 360px; } .screen-bar { gap: 10px; } }
+@media (prefers-reduced-motion: reduce) { .tilted-card, .spotlight-card::after, .cmd-copy-btn { transition: none; } }
 </style>

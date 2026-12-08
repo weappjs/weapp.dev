@@ -38,7 +38,7 @@ for (const prefix of ['', '/en']) {
     const theater = page.locator('#theater')
     await theater.getByRole('tab', { name: /weapp-tailwindcss/ }).click()
     const exhibit = theater.getByRole('tabpanel')
-    await expect(exhibit.getByRole('img')).toHaveAttribute('src', /tailwind-weapp\.webp$/)
+    await expect(exhibit.getByRole('img')).toHaveAttribute('src', zh ? /theater-weapp-tailwindcss-light\.webp$/ : /theater-weapp-tailwindcss-en-light\.webp$/)
     await expect(exhibit.locator('.metric-val')).toHaveText('Tailwind v4 · Panda CSS · StyleX')
     await exhibit.getByRole('button').click()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('pnpm add -D weapp-tailwindcss')
