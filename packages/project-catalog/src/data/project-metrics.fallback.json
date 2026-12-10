@@ -1,79 +1,79 @@
 {
   "weapp-tailwindcss": {
-    "version": "5.3.5",
-    "releasedAt": "2026-08-25T03:07:36.077Z",
-    "stars": 1849,
-    "weeklyDownloads": 11561,
-    "fetchedAt": "2026-08-26T00:00:00.000Z"
+    "version": "5.8.0",
+    "releasedAt": "2026-12-01T15:07:13.828Z",
+    "stars": 1867,
+    "weeklyDownloads": 23772,
+    "fetchedAt": "2026-12-07T09:31:30.443Z"
   },
   "weapp-vite": {
-    "version": "6.22.0",
-    "releasedAt": "2026-08-24T15:07:11.946Z",
-    "stars": 465,
-    "weeklyDownloads": 3178,
-    "fetchedAt": "2026-08-26T00:00:00.000Z"
+    "version": "7.13.0",
+    "releasedAt": "2026-12-02T07:29:20.727Z",
+    "stars": 534,
+    "weeklyDownloads": 6542,
+    "fetchedAt": "2026-12-07T09:31:30.105Z"
   },
   "varo": {
-    "version": "2.1.0",
-    "releasedAt": "2026-09-13T15:45:51.579Z",
-    "stars": 2,
-    "weeklyDownloads": 195,
-    "fetchedAt": "2026-09-16T00:00:00.000Z"
+    "version": "3.0.1",
+    "releasedAt": "2026-11-25T08:06:33.460Z",
+    "stars": 4,
+    "weeklyDownloads": 55,
+    "fetchedAt": "2026-12-07T09:31:30.035Z"
   },
   "vite-plugin-taro": {
-    "version": "0.7.1",
-    "releasedAt": "2026-09-07T16:45:56.067Z",
-    "stars": 50,
-    "weeklyDownloads": 934,
-    "fetchedAt": "2026-09-09T11:13:25.620Z"
+    "version": "0.8.16",
+    "releasedAt": "2026-12-05T08:09:34.451Z",
+    "stars": 67,
+    "weeklyDownloads": 1299,
+    "fetchedAt": "2026-12-07T09:31:30.002Z"
   },
   "vue-mini": {
-    "version": "1.2.15",
-    "releasedAt": "2026-08-06T07:39:20.963Z",
-    "stars": 2080,
-    "weeklyDownloads": 111,
-    "fetchedAt": "2026-09-21T00:00:00.000Z"
+    "version": "1.2.16",
+    "releasedAt": "2026-09-25T13:46:25.693Z",
+    "stars": 2082,
+    "weeklyDownloads": 225,
+    "fetchedAt": "2026-12-07T09:31:29.993Z"
   },
   "rezor": {
     "version": "0.6.1",
     "releasedAt": "2026-09-03T05:22:38.014Z",
-    "stars": 31,
+    "stars": 40,
     "weeklyDownloads": 44,
-    "fetchedAt": "2026-09-21T00:00:00.000Z"
+    "fetchedAt": "2026-12-07T09:31:29.987Z"
   },
   "uni-helper": {
-    "version": "2.17.1",
-    "releasedAt": "2026-09-14T02:54:35.528Z",
-    "stars": 309,
-    "weeklyDownloads": 817,
-    "fetchedAt": "2026-09-16T12:00:00.000Z"
+    "version": "3.0.0",
+    "releasedAt": "2026-12-07T02:30:11.165Z",
+    "stars": 308,
+    "weeklyDownloads": 1301,
+    "fetchedAt": "2026-12-07T09:31:30.105Z"
   },
   "wot-ui": {
     "version": "1.14.0",
     "releasedAt": "2026-01-04T11:19:40.319Z",
-    "stars": 360,
-    "weeklyDownloads": 2378,
-    "fetchedAt": "2026-09-16T12:00:00.000Z"
+    "stars": 476,
+    "weeklyDownloads": 5708,
+    "fetchedAt": "2026-12-07T09:31:30.053Z"
   },
   "weapp-pandacss": {
-    "version": "2.0.1",
-    "releasedAt": "2026-10-09T05:24:35.278Z",
-    "stars": 17,
-    "weeklyDownloads": 71,
-    "fetchedAt": "2026-10-09T09:24:09.413578Z"
+    "version": "2.4.1",
+    "releasedAt": "2026-11-12T03:56:03.019Z",
+    "stars": 18,
+    "weeklyDownloads": 163,
+    "fetchedAt": "2026-12-07T09:31:30.109Z"
   },
   "weapp-stylex": {
-    "version": "0.1.0",
-    "releasedAt": "2026-10-09T05:12:51.758Z",
-    "stars": 0,
-    "weeklyDownloads": null,
-    "fetchedAt": "2026-10-09T09:24:12.596923Z"
+    "version": "0.3.2",
+    "releasedAt": "2026-11-03T12:19:41.927Z",
+    "stars": 2,
+    "weeklyDownloads": 38,
+    "fetchedAt": "2026-12-07T09:31:30.042Z"
   },
   "weapp-sqlite": {
-    "version": "0.3.0",
-    "releasedAt": "2026-10-03T04:27:51.676Z",
+    "version": "0.3.4",
+    "releasedAt": "2026-11-23T01:40:23.353Z",
     "stars": 2,
-    "weeklyDownloads": 21,
-    "fetchedAt": "2026-10-16T03:48:21.857Z"
+    "weeklyDownloads": 920,
+    "fetchedAt": "2026-12-07T09:31:30.081Z"
   }
 }
